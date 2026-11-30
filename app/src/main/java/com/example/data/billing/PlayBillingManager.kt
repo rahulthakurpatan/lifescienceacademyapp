@@ -95,6 +95,7 @@ class PlayBillingManager(
             queryActiveSubscriptions()
             return
         }
+        verifyPurchase(null)
         _state.update { it.copy(isLoading = true, statusMessage = null) }
         billingClient.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(billingResult: BillingResult) {
@@ -242,6 +243,7 @@ class PlayBillingManager(
     }
 
     private fun verifyPurchase(token: String?) {
+        if (com.example.BuildConfig.DEBUG) return
         if (verificationInFlight) {
             if (token != null) pendingToken = token
             return

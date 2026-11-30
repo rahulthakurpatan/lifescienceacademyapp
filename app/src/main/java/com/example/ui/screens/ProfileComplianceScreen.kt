@@ -218,7 +218,9 @@ fun ProfileComplianceScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Button(
                             onClick = {
-                                if (hasPro) {
+                                if (com.example.BuildConfig.DEBUG) {
+                                    onOpenProPaywall()
+                                } else if (hasPro) {
                                     val intent = Intent(
                                         Intent.ACTION_VIEW,
                                         Uri.parse("https://play.google.com/store/account/subscriptions")
@@ -230,7 +232,7 @@ fun ProfileComplianceScreen(
                             },
                             modifier = Modifier.testTag("profile_subscription_button")
                         ) {
-                            Text(if (hasPro) "Manage in Play Store" else "Get 12-Month Access")
+                            Text(if (com.example.BuildConfig.DEBUG) "Preview plan" else if (hasPro) "Manage in Play Store" else "Get 12-Month Access")
                         }
                         OutlinedButton(
                             onClick = onRestorePurchases,

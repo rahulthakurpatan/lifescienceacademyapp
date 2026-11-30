@@ -343,6 +343,10 @@ private fun AuthenticatedAcademyShell(currentUserId: String) {
                                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                     CircularProgressIndicator()
                                 }
+                            } else if (chapterItem.isLocked) {
+                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    Text("Premium access has ended or requires online verification. Restore access in Profile.")
+                                }
                             } else {
                                 ChapterReaderScreen(
                                     chapterItem = chapterItem,
