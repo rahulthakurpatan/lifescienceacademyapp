@@ -1,0 +1,123 @@
+# Life Science Academy — Project Master
+
+**Owner-approved project direction and handover record. Last verified: 2026-11-30 (IST).**
+This file is the permanent project memory for future development sessions. It records decisions separately from implementation and verified outcomes. Always inspect the latest repository and build status before acting: a historical success does not prove the current release is working on a device. Never store credentials, private signing keys, service-account JSON, tokens, personal student data or private support details here.
+
+## 1. Project identity and mission
+
+- Android application: https://github.com/rahulthakurpatan/lifescienceacademyapp (production development branch: main).
+- Authoritative curriculum and textbook source: https://github.com/rahulthakurpatan/lifescienceacademy (main).
+- Existing website: https://rahulthakurpatan.github.io/lifescienceacademy/
+- Audience: CSIR-UGC NET Life Sciences & Biotechnology and State SET Life Sciences aspirants.
+- Mission: a high-quality, affordable, self-contained offline digital textbook library. Keep the established native Android design and Google authentication; no need to return to Google AI Studio for further code development.
+- App package: `com.aistudio.lifescienceacademy.kqvzbm`; Kotlin namespace: `com.example`.
+- Kotlin/Jetpack Compose UI, Room local catalog, local HTML WebView reader (not a website wrapper), Firebase Authentication/Firestore, Google Play Billing.
+
+## 2. Owner-approved business model (current; supersedes earlier lifetime/monthly plans)
+
+| Decision | Requirement |
+|---|---|
+| Free access | Unit 1 |
+| Paid access | Units 2–14 |
+| Product | One upfront payment for 12 months, annual prepaid Google Play subscription |
+| Product ID | `lsa_premium_annual` |
+| Base plan ID | `annual-prepaid` |
+| Automatic renewal | No; manual purchase/top-up through Play |
+| India target consumer price | INR 299; actual price must come from Google Play Console |
+| Revenue objective | Approximately INR 200 net per paid student per 12 months |
+| Restore purchases | Original linked Firebase identity and Play account; no second charge for valid access |
+| Superseded | INR 200 lifetime access; monthly and auto-renewing annual offers |
+
+Illustrative pricing only: INR 299 / 1.18 × 0.85 ≈ INR 215.38 before additional applicable taxes, withholding or fee adjustments. Assumes tax-inclusive price, 18% GST and 15% Play fee on pre-tax value. Verify merchant tax treatment, eligibility, current Play fees and actual settlements; not a guarantee of net receipts. No live payment until configuration, security and end-to-end testing succeed.
+
+## 3. Curriculum and offline content
+
+Source of truth: Academy website `index.html`, curriculum node maps and approved published chapter HTML, not AI Studio sample syllabus. Current pinned snapshot: `b24c3c72ef7455f4487995468bfabe7f8442f4ef`.
+Verified manifest: 14 units, 97 subunits, 723 unique nodes, 654 published HTML chapters, 69 pending. Source chapter bytes: 134,258,262. Pending nodes are explicitly labelled; never fabricate teaching content or mark them as published.
+
+| Unit | Title |
+|---|---|
+| 1 | Structure and Function of Biomolecules |
+| 2 | Cellular Organization |
+| 3 | Fundamental Processes |
+| 4 | Cell Communication and Cell Signaling |
+| 5 | Developmental Biology |
+| 6 | System Physiology – Plant |
+| 7 | System Physiology – Animal |
+| 8 | Inheritance Biology |
+| 9 | Evolution and Diversity of Life Forms |
+| 10 | Ecology and Behavioural Biology |
+| 11 | Bioinformatics and Computational Biology |
+| 12 | Biochemical Engineering and Industrial Biotechnology |
+| 13 | Advances in Biotechnology |
+| 14 | Methods in Biology |
+
+- `app/src/main/assets/notes/manifest.json`: mapped catalog. Canonical node ID e.g. 1.A.01; storage chapterId e.g. 1_A_01 for existing Firestore ID compatibility. Preserve identity/order across updates.
+- `tools/bundle_academy.py`: copies exact linked published HTML from pinned Academy checkout at CI build time; verifies counts, file existence, HTML and SHA-256; writes bundle audit.
+- `BundledNotesHydrator` and Room schema v2 replace old catalog; chapter HTML loaded from packaged assets on demand rather than copying all into Room. Current search covers catalog metadata, not all chapter body text.
+- No runtime website or syllabus sync required for offline reading. Retain this invariant. New content is delivered by a new APK/AAB update; update the manifest, source pin, validation counts and database catalog migration/version strategy together. Current build still depends on GitHub at build time.
+- Preserve SVG, scientific tables, equations, questions and revision material. Test actual WebView rendering and interactive content; JavaScript is disabled by design in the offline reader, so website-specific JS behaviour is not automatically supported.
+- Academy chapter creation belongs in the website repository and follows its own editorial/QA protocols. Do not silently rewrite or lower those standards.
+
+## 4. Online versus offline architecture
+
+Offline: syllabus, bundled published chapters, reader theme/font, metadata search, legal notices. Desired: durable local bookmarks and progress, later cloud reconciliation. Current cloud-dependent progress flows need offline persistence testing/improvement. Initial catalog loading also needs improvement (owner reported a refresh was necessary on the syllabus screen).
+Online: first sign-in, Google Play checkout, server purchase verification/restore, Firebase profile/progress sync, account deletion and Play app updates. No runtime chapter hosting needed.
+Security decision: server-verified premium expiry plus a maximum 30-day offline entitlement lease (then reverify online; never extend beyond purchase expiry). This is a proposed implementation policy chosen during development, subject to owner review. Refund/revocation may remain effective only after lease refresh. Do not claim full DRM or indefinite offline entitlement.
+
+## 5. Firebase and billing implementation
+
+Firebase project `gen-lang-client-0931013854`; named Firestore database `ai-studio-android-lifescie-0d2324f2-b312-4f96-8e28-d3cd0470cf1c`. Public identifiers only. Google configuration supplied via GitHub Actions secret `GOOGLE_SERVICES_JSON`; never print its contents.
+- Billing code: `data/billing/PlayBillingManager.kt`, `AnnualEntitlement.kt`. Query annual prepaid product, reject recurring/wrong offers, bind Play purchase to UID hash, call HTTPS verifier, encrypted Keystore-backed entitlement cache; debug checkout disabled.
+- Backend source: `functions/index.js`, `functions/entitlement.js`; validates Firebase identity and Google Play subscriptionsv2 response, annual prepaid product/base plan, ownership and Play expiry, acknowledges verified purchase and stores token ownership. Named Firestore collections `billingEntitlements` and `billingTokenOwners` are client-denied under repository rules. Backend must be deployed and tested before trusting it.
+- Endpoint: `https://us-central1-gen-lang-client-0931013854.cloudfunctions.net/verifyAnnualAccess` (configured in client, not confirmed deployed).
+- `PAYMENTS_ENABLED=true` only after safe configuration; use a separate test environment or documented test purchase setting for license testing. No real checkout in debug.
+- Old client-written PRO values are not trusted. Repository rules remove client entitlement writes; **rules deployment has not been verified**.
+- Release checklist: [annual payment deployment](docs/ANNUAL-PAYMENT-SETUP.md). Verify actual Play entitlement lifecycle, purchase acknowledgment, restore, refunds, expiry, replay, offline lease, reconnect and account deletion/retention. RTDN, operational monitoring and abuse prevention remain open.
+
+## 6. Development history and latest verified state
+
+| Change | Commit / evidence |
+|---|---|
+| Build workflow established, Firebase secret configuration, runner SDK workaround | `b74ac26a0b9ab00d0a26f5d005d4727672264473`; run 46447246140 successful |
+| Authoritative mapping, offline bundle, debug unlock, five legal notices | `0e1e6709501cfb8171e3ee5cb17705b25ca4fa37`; run 46466959945 successful |
+| Annual prepaid client/server code | `d65fa5810c205e264290ea346ac5cdde713ab957` |
+| Existing named Firebase database and activation guard | `714192f0b2be5600a26f85b7164bc6e1dbc450ff` |
+| Expired reader guard and safe debug plan preview | `f136dd8b477e60a0ad99f49ab3bd9da5f44ba134` |
+| Latest verified build (2026-11-30) | [run 46476041423](https://github.com/rahulthakurpatan/lifescienceacademyapp/actions/runs/46476041423), successful; bundle audit, entitlement logic tests, compilation, APK signature verification and publishing succeeded |
+
+Latest test APK: [download](https://github.com/rahulthakurpatan/lifescienceacademyapp/releases/download/test-46476041423-1/lifescienceacademy-test.apk), 73,471,237 bytes (~73.47 MB). This is a debug prerelease, all units unlocked, no real checkout; not a production APK/AAB. Latest signing certificate (public fingerprints):
+- SHA-1: 5F:E8:23:73:A4:5C:F3:C3:2D:FC:52:3D:28:AE:59:8A:7E:CB:64:85
+- SHA-256: 75:29:9B:28:E8:60:7E:34:72:14:ED:93:41:FF:0C:F0:D1:B2:B1:52:22:FA:26:8F:7B:52:05:F7:83:D2:01:83
+
+Owner confirmed installation, Google login (after fingerprint registration) and full syllabus display after refresh on **previous** mapping build 46466959945. Latest annual build not yet device-tested. No end-to-end live payment or Play Store release confirmed. CI generates a different debug key on each run, so new test releases may need uninstall/reinstall and OAuth fingerprint registration. Avoid unnecessary APK builds until fixed.
+
+## 7. Legal and publishing
+
+Five in-app test notices: Privacy, Terms/Payments/Refunds, Exam Non-Affiliation, Copyright/Academic Integrity, Account/Data Deletion. Privacy and terms on login screen, all five in Profile. Drafts do not establish legal compliance.
+Before commercial launch: confirm publisher identity, support email/address and grievance contact, public privacy policy and working external deletion request route (independent of any deleted GitHub Pages site), actual deletion/retention implementation incl. billing data, Play Data Safety and audience disclosures, review Indian consumer/privacy obligations and applicable DPDP commencement phases. Do not invent legal/contact details.
+
+## 8. Prioritized pending work and launch gates
+
+1. Permanent test signing key via protected secret or equivalent; separate protected production upload key and Play App Signing. Back up keys securely outside GitHub. Verify stable fingerprint and update installation without losing data.
+2. Device-test latest APK, annual plan preview, all unit navigation, offline rendering, scientific figures, questions and initial catalog loading. Improve local durable progress/bookmarks and metadata/full-content search as required. Test low-memory and low-storage devices.
+3. Complete/publish remaining 69 nodes (recheck latest website). Rebuild authoritative manifest and bundle, verify all approved nodes. Ensure upgrade path refreshes existing catalog without losing genuine progress.
+4. Firebase/Play account setup: owner configures annual prepaid plan and price, billing/service-account permissions, backend deployment and Firestore rules. Confirm test product availability, expiry and restore. No payment before actual verified testing.
+5. Protect premium content: raw bundled HTML is extractable today; encrypted entitlement cache is NOT chapter encryption. Design/test content protection, obfuscation and access controls. No 100% piracy protection promise.
+6. Complete legal gates, release UI and accessibility, crash/performance checks, data deletion tests. Prepare signed production AAB, increment versionCode, internal/closed testing as applicable, Play Console review and release.
+7. Secure source repositories: both currently public. Owner proposed exporting/backing up both and deleting after successful launch; preferred alternative is private repositories to preserve Git history and future updates. Final decision requires owner approval. First make verified complete backups (including git history), ensure CI can fetch private curriculum, establish independent public legal/support URLs, close public premium pages/remove old debug assets, review forks/cache exposure. Do not delete, privatize or change hosting without explicit approval and recovery plan.
+
+## 9. Mandatory workflow for future assistants
+
+- Read this file, the repo-specific `AGENTS.md` and relevant current code first. Inspect latest HEAD, manifest, actions/releases and open blockers. The repository is the project memory; chat summaries can be incomplete.
+- Do actual repository work only when requested; explain only when user says not to act. Preserve existing app design, auth, curriculum and approved business decisions. No Google AI Studio dependency.
+- Treat counts, prices, deployment, logs and payment status as facts only after verification. Separate source implementation, build verification, actual device tests and external deployment. Never call a queued build complete.
+- Use atomic commits with expected branch head to preserve concurrent work. Avoid force pushes, destructive actions, secret disclosure and unsolicited infrastructure changes.
+- Update this master file with each material decision, build/release result, device test and blocker. Use dated evidence and mark superseded decisions. Keep it concise enough for handover; link to detailed docs.
+- Documentation-only changes should not trigger Android build. Do not regenerate signing keys unnecessarily.
+- User prefers Hindi/Hinglish communication, practical testing and concrete completion reports. Final report should name changed files/commit, actual verification, outstanding actions and limitations.
+
+## 10. Resume prompt for any future chat
+
+"Continue Life Science Academy Android development. Read PROJECT-MASTER.md and AGENTS.md in rahulthakurpatan/lifescienceacademyapp, verify latest main and releases, then continue my requested task without changing the approved offline annual-prepaid model. Report actual work, verification and remaining blockers."
+

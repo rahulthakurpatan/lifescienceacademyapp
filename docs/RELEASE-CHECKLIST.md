@@ -1,7 +1,9 @@
 # Release blockers and legal checklist
 
-- Test build only: all content unlocked via BuildConfig.DEBUG; do not sell or publish as production.
-- 14 units, 97 subunits, 723 unique syllabus nodes; 654 published HTML chapters and 69 pending, pinned to Academy commit b24c3c72ef7455f4487995468bfabe7f8442f4ef.
-- Confirm publisher legal identity, verified support email/address and grievance contact; publish public privacy policy and functional external account deletion request route before Play release. Complete Data Safety and age audience disclosures; assess India DPDP phased requirements and consumer obligations with counsel.
-- Deploy reviewed Firestore rules (Unit 14 support); not deployed by this repository commit. Server-side payment verification, one-time purchase and stable signing still pending. Offline progress persistence and full-content search require separate testing/implementation. Do not confuse a test unlock with verified paid entitlement.
-- Raw bundled HTML can be extracted from an APK: production encryption/entitlement design not implemented in this change.
+See [PROJECT-MASTER.md](../PROJECT-MASTER.md) for authoritative decisions, dated evidence and current priorities. See [annual payment setup](ANNUAL-PAYMENT-SETUP.md) for billing configuration.
+- Debug test build only: all content unlocked; real checkout disabled. Do not sell or publish as production.
+- Snapshot b24c3c72ef7455f4487995468bfabe7f8442f4ef: 14 units, 97 subunits, 723 unique nodes; 654 published, 69 pending. Refresh and verify complete content before production.
+- Annual prepaid billing replaces lifetime/monthly/auto-renewal plans. INR 299 target India price, 12 months, no auto-renewal. Client and backend source committed, CI tests and latest debug build succeeded. External Play product setup, backend/rules deployment and end-to-end testing remain unverified.
+- Confirm publisher identity, verified support email/address and grievance contact; public privacy policy, functional external account/data deletion route, billing-record retention/deletion, Data Safety and audience disclosures; review applicable India legal requirements.
+- Stable test/production signing, durable offline progress, full-content search, premium chapter protection and device QA remain open. Raw HTML is extractable; encrypted entitlement cache does not encrypt chapters.
+- Confirm secure backup/restore and private-repo CI before any repository visibility or website changes.

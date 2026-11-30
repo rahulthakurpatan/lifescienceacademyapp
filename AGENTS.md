@@ -1,0 +1,9 @@
+# Life Science Academy Android — repository instructions
+
+Read [PROJECT-MASTER.md](PROJECT-MASTER.md) before planning or editing. It is the owner-approved direction and dated handover record, not proof of the present runtime state. Inspect current main, relevant source and CI before changes.
+
+- Preserve native Compose UI, offline-first reading, canonical curriculum node IDs and annual prepaid billing model. Website repository is the authoritative curriculum source.
+- Do not activate checkout, expose credentials, alter repository visibility, delete history, deploy cloud functions/rules, or publish production releases without the applicable owner authorization and verification.
+- Never treat debug unlock as paid entitlement or raw bundled HTML as encrypted content. Do not claim production readiness from CI alone.
+- Use atomic changes, preserve concurrent commits, validate actual files, and distinguish build, device and production deployment status.
+- Update PROJECT-MASTER.md after material decisions or completed work; include verified evidence, pending gates, and superseded decisions. Docs-only edits must not need a new APK.
