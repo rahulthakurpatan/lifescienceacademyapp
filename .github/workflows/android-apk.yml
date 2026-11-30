@@ -42,8 +42,11 @@ jobs:
               d = json.load(f)
           assert any(c.get("client_info", {}).get("android_client_info", {}).get("package_name") == "com.aistudio.lifescienceacademy.kqvzbm" for c in d.get("client", [])), "Firebase Android package name mismatch"
           PY
+      - uses: android-actions/setup-android@v3
       - name: Install Android SDK
-        run: sdkmanager 'platforms;android-36.1' 'build-tools;36.0.0'
+        run: |
+          sdkmanager --install 'platforms;android-36.1' 'build-tools;36.0.0'
+          sdkmanager --list_installed
       - name: Generate test signing key
         run: |
           if [ ! -f debug.keystore ]; then
