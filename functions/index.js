@@ -5,7 +5,7 @@ const {getFirestore}=require("firebase-admin/firestore");
 const {GoogleAuth}=require("google-auth-library");
 const {PRODUCT,hash,assess}=require("./entitlement");
 initializeApp();
-const db=getFirestore();
+const db=getFirestore("ai-studio-android-lifescie-0d2324f2-b312-4f96-8e28-d3cd0470cf1c");
 const PACKAGE="com.aistudio.lifescienceacademy.kqvzbm";
 const play=new GoogleAuth({scopes:["https://www.googleapis.com/auth/androidpublisher"]});
 exports.verifyAnnualAccess=onRequest({region:"us-central1",maxInstances:5,timeoutSeconds:30},async(req,res)=>{
@@ -20,7 +20,10 @@ exports.verifyAnnualAccess=onRequest({region:"us-central1",maxInstances:5,timeou
     const supplied=req.body?.purchaseToken;
     if(supplied!==undefined && (typeof supplied!=="string" || supplied.length<10 || supplied.length>4096)) return res.status(400).json({error:"token"});
     const token=supplied||saved?.token;
-    if(!token) return res.json({status:"inactive"});
+    if(!token) {
+      if(process.env.PAYMENTS_ENABLED!=="true") return res.status(503).json({error:"payments-not-enabled"});
+      return res.json({status:"inactive"});
+    }
     const client=await play.getClient();
     const path="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/"+PACKAGE+"/purchases/";
     const encoded=encodeURIComponent(token);

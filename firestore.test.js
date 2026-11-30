@@ -130,11 +130,11 @@ test("UserProfile: Kotlin create, preferences update, Play Billing update, and a
     })
   );
 
-  // Mirror UserCloudRepository.syncSubscriptionEntitlement
-  await assertSucceeds(
+  // Client may never grant its own paid entitlement.
+  await assertFails(
     aliceDb.collection("users").doc(ALICE_UID).update({
       subscriptionTier: "PRO",
-      subscriptionProductId: "lsa_pro_yearly",
+      subscriptionProductId: "lsa_premium_annual",
       updatedAt: new Date(Date.now() - 1000),
     })
   );
