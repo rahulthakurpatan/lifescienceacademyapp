@@ -224,31 +224,6 @@ class UserCloudRepository(
         }
     }
 
-    suspend fun syncSubscriptionEntitlement(
-        userId: String,
-        tier: SubscriptionTier,
-        productId: String?
-    ): Result<Unit> {
-        val path = "users/$userId"
-        return try {
-            val uid = requireMatchingUid(userId)
-            val updates = mutableMapOf<String, Any>(
-                "subscriptionTier" to tier.name,
-                "updatedAt" to FieldValue.serverTimestamp()
-            )
-            if (!productId.isNullOrBlank()) {
-                updates["subscriptionProductId"] = productId.trim().take(128)
-            }
-            db.collection("users").document(uid).update(updates).await()
-            Result.success(Unit)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            handleFirestoreError(e, OperationType.UPDATE, path)
-            Result.failure(e)
-        }
-    }
-
     suspend fun deleteAllUserCloudData(userId: String): Result<Unit> {
         val path = "users/$userId"
         return try {

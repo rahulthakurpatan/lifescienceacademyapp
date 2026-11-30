@@ -70,6 +70,8 @@ jobs:
           git -C "$RUNNER_TEMP/academy-source" fetch --depth 1 origin b24c3c72ef7455f4487995468bfabe7f8442f4ef
           git -C "$RUNNER_TEMP/academy-source" checkout --detach FETCH_HEAD
           python3 tools/bundle_academy.py "$RUNNER_TEMP/academy-source"
+      - name: Test annual entitlement logic
+        run: node --test functions/entitlement.test.js
       - name: Compile debug APK
         run: gradle :app:assembleDebug --no-daemon --no-configuration-cache
       - name: Verify APK signature

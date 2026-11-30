@@ -319,9 +319,9 @@ fun LegalDocumentDialog(
         LegalDocType.TERMS -> """
             Life Science Academy — Terms of Use, Payments and Refunds (India)
             
-            This is an independent educational app for personal study. Unit 1 is intended to be free; the developer test build unlocks the remaining units without payment. Do not purchase anything in this test version. The current Google Play subscription integration is not the planned one-time premium product. Commercial price, entitlement duration and checkout terms must be finalised before sale.
+            This is an independent educational app for personal study. Unit 1 is intended to be free; the developer test build unlocks the remaining units without payment. Do not purchase anything in this test version. The intended commercial plan is a single 12-month prepaid Google Play subscription with no automatic renewal; the actual price appears at checkout. Target India price: INR 299. Payment is disabled in debug builds. Verified access ends at expiry; an online entitlement check is required at least every 30 days.
             
-            When paid access is launched, the actual price, tax and product terms shown by Google Play at checkout will govern the purchase, subject to applicable consumer law. Refunds may be requested through Google Play or the publisher's confirmed support channel; statutory consumer remedies are not excluded. No blanket no-refund rule applies to defective or misdescribed services. Account deletion does not automatically cancel or refund a Google Play purchase.
+            When paid access is launched, the actual price, tax and product terms shown by Google Play at checkout will govern the purchase, subject to applicable consumer law. Refunds may be requested through Google Play or the publisher's confirmed support channel; statutory consumer remedies are not excluded. No blanket no-refund rule applies to defective or misdescribed services. Account deletion does not automatically refund a Google Play purchase. Restore access with the original linked app account and Google Play account.
             
             Content is for your personal learning; do not resell, scrape or redistribute copyrighted material without permission. Statutory exceptions remain unaffected. Educational materials may contain errors or become outdated; no exam result or selection is guaranteed.
             
@@ -342,7 +342,7 @@ fun LegalDocumentDialog(
         LegalDocType.DELETION -> """
             Account and Data Deletion
             
-            In the app: sign in, open Profile, select Delete Data and confirm the deletion request. Internet and recent Google authentication may be necessary. Cloud profile and chapter progress are targeted for deletion; locally cached data can be cleared in Android Settings > Apps > Life Science Academy > Storage. Google Play purchase history and any records required by law may remain. Manage any existing subscriptions in Google Play separately. A functional external deletion request link and verified support contact are required before public Play Store release.
+            In the app: sign in, open Profile, select Delete Data and confirm the deletion request. Internet and recent Google authentication may be necessary. Cloud profile and chapter progress are targeted for deletion; locally cached data can be cleared in Android Settings > Apps > Life Science Academy > Storage. Google Play purchase history and any records required by law may remain. Manage prepaid access in Google Play separately; it does not auto-renew. A functional external deletion request link and verified support contact are required before public Play Store release.
         """.trimIndent()
     }
 

@@ -81,7 +81,7 @@ fun ProfileComplianceScreen(
 ) {
     val context = LocalContext.current
     val profile = uiState.profile
-    val hasPro = com.example.BuildConfig.DEBUG || profile?.hasProAccess == true || uiState.billingState.activePlayProductId != null
+    val hasPro = com.example.BuildConfig.DEBUG || uiState.billingState.activePlayProductId != null
 
     var githubUrlInput by remember(profile?.githubPagesUrl) {
         mutableStateOf(profile?.githubPagesUrl ?: UserProfile.DEFAULT_GITHUB_PAGES_URL)
@@ -202,15 +202,15 @@ fun ProfileComplianceScreen(
                             tint = MaterialTheme.colorScheme.tertiary
                         )
                         Text(
-                            text = "Google Play Subscription",
+                            text = "12-Month Premium Access",
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
                     Text(
                         text = if (hasPro) {
-                            "Your Pro Scholar access is active across all 14 Life Sciences Units."
+                            if (com.example.BuildConfig.DEBUG) "Developer test mode: all chapters unlocked. Real payments disabled." else "Verified access until ${java.text.DateFormat.getDateInstance().format(java.util.Date(uiState.billingState.expiryMs ?: 0L))}."
                         } else {
-                            "Unit 1 is free forever. Subscribe through Google Play Billing to unlock Units 2–14 offline."
+                            "Unit 1 is free. Pay once for 12 months of premium access. No automatic renewal."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -230,7 +230,7 @@ fun ProfileComplianceScreen(
                             },
                             modifier = Modifier.testTag("profile_subscription_button")
                         ) {
-                            Text(if (hasPro) "Manage in Play Store" else "Upgrade to Pro")
+                            Text(if (hasPro) "Manage in Play Store" else "Get 12-Month Access")
                         }
                         OutlinedButton(
                             onClick = onRestorePurchases,

@@ -64,7 +64,7 @@ fun HomeDashboardScreen(
     val firstName = profile?.displayName?.substringBefore(" ")?.takeIf { it.isNotBlank() } ?: "Scholar"
     val streak = profile?.streakDays ?: 0L
     val examLabel = profile?.parsedTargetExam?.shortLabel ?: "CSIR NET"
-    val hasPro = com.example.BuildConfig.DEBUG || profile?.hasProAccess == true || uiState.billingState.activePlayProductId != null
+    val hasPro = com.example.BuildConfig.DEBUG || uiState.billingState.activePlayProductId != null
 
     LazyColumn(
         modifier = modifier

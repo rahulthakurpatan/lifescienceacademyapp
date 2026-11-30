@@ -94,7 +94,7 @@ fun SubscriptionPaywallSheet(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Complete CSIR NET & State SET Offline Syllabus",
+                        text = "12 months · One payment · No auto-renewal",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -113,8 +113,8 @@ fun SubscriptionPaywallSheet(
                 ) {
                     PaywallBenefitRow("Unit 1 (Biochemistry) stays 100% Free forever")
                     PaywallBenefitRow("Unlock Units 2–14: Cell Bio, Mol Bio, Genetics, Ecology & Methods")
-                    PaywallBenefitRow("Full offline reading & instant search across all 14 units")
-                    PaywallBenefitRow("Cloud sync of chapter mastery & bookmarks across devices")
+                    PaywallBenefitRow("Offline reading and syllabus search")
+                    PaywallBenefitRow("Restore verified access with your original account")
                 }
             }
 
@@ -211,6 +211,7 @@ fun SubscriptionPaywallSheet(
                         onSubscribe(activity, selectedPlan)
                     }
                 },
+                enabled = !com.example.BuildConfig.DEBUG && billingState.verifierReachable && billingState.playStoreConfigured && selectedPlan?.offerToken != null,
                 shape = MaterialTheme.shapes.medium,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -222,7 +223,7 @@ fun SubscriptionPaywallSheet(
                     .testTag("subscribe_play_billing_button")
             ) {
                 Text(
-                    text = "Continue with Google Play",
+                    text = "Pay once with Google Play",
                     style = MaterialTheme.typography.labelLarge
                 )
             }
@@ -244,7 +245,7 @@ fun SubscriptionPaywallSheet(
             }
 
             Text(
-                text = "Subscriptions are billed securely via your Google Play account and renew automatically unless cancelled at least 24 hours before renewal in Google Play Subscriptions.",
+                text = "One upfront payment grants 12 months from the verified Google Play purchase. No automatic renewal. Offline access requires online verification at least every 30 days and stops at expiry. Renew manually via Google Play. Debug builds cannot charge.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

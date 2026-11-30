@@ -95,7 +95,7 @@ service cloud.firestore {
                        incoming().createdAt <= request.time &&
                        incoming().updatedAt is timestamp &&
                        incoming().updatedAt <= request.time &&
-                       isValidUserProfile(incoming());
+                       isValidUserProfile(incoming()) && incoming().subscriptionTier == 'FREE' && (!('subscriptionProductId' in incoming()) || incoming().subscriptionProductId == null);
 
       allow update: if isSignedIn() &&
                        isValidId(userId) &&
@@ -117,12 +117,6 @@ service cloud.firestore {
                            'lastStudiedChapterId',
                            'lastStudiedDateKey',
                            'githubPagesUrl',
-                           'updatedAt'
-                         ]) ||
-                         // Action: Sync Google Play Billing subscription entitlement
-                         incoming().diff(existing()).affectedKeys().hasOnly([
-                           'subscriptionTier',
-                           'subscriptionProductId',
                            'updatedAt'
                          ])
                        );

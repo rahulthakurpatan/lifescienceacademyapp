@@ -181,7 +181,7 @@ class AcademyViewModel(
     ) { catalog, cloud, prefs, billing, flags ->
         val profile = (cloud as? CloudSnapshot.Ready)?.profile
         val progressMap = (cloud as? CloudSnapshot.Ready)?.progressMap.orEmpty()
-        val hasPro = com.example.BuildConfig.DEBUG || (profile?.hasProAccess == true) || (billing.activePlayProductId != null)
+        val hasPro = com.example.BuildConfig.DEBUG || (billing.activePlayProductId != null)
 
         val unitFreeLookup = catalog.units.associate { it.unitId to it.isFree }
         val chaptersWithProgress = catalog.chapters.map { ch ->
@@ -425,7 +425,7 @@ class AcademyViewModel(
         viewModelScope.launch {
             _transientState.update { it.copy(isSyncingSite = true) }
             cloudRepository.updateStudyPreferences(userId = currentUserId, githubPagesUrl = url)
-            val onlyFree = !(uiState.value.profile?.hasProAccess == true)
+            val onlyFree = !(com.example.BuildConfig.DEBUG || uiState.value.billingState.activePlayProductId != null)
             val result = siteSyncRepository.syncFromGithubPages(url, onlyFreeUnit = onlyFree)
             _transientState.update {
                 it.copy(isSyncingSite = false, snackbarMessage = result.message)
@@ -439,7 +439,7 @@ class AcademyViewModel(
 
     fun restorePurchases() {
         billingManager.queryActiveSubscriptions()
-        showSnackbar("Checking Google Play subscription status...")
+        showSnackbar("Checking verified annual access...")
     }
 
     fun deleteAccountAndCloudData(onAccountDeleted: () -> Unit) {
@@ -498,15 +498,7 @@ class AcademyViewModel(
                 val siteSyncRepo = HtmlSiteSyncRepository(dao)
 
                 lateinit var vmRef: AcademyViewModel
-                val billingManager = PlayBillingManager(app) { isPro, productId ->
-                    vmRef.viewModelScope.launch {
-                        cloudRepo.syncSubscriptionEntitlement(
-                            userId = currentUserId,
-                            tier = if (isPro) SubscriptionTier.PRO else SubscriptionTier.FREE,
-                            productId = productId
-                        )
-                    }
-                }
+                val billingManager = PlayBillingManager(app, currentUserId)
                 vmRef = AcademyViewModel(
                     currentUserId = currentUserId,
                     syllabusDao = dao,

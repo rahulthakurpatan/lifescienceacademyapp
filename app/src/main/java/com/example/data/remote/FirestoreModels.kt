@@ -69,7 +69,7 @@ data class UserProfile(
         get() = SubscriptionTier.fromWire(subscriptionTier)
 
     val hasProAccess: Boolean
-        get() = parsedTier == SubscriptionTier.PRO
+        get() = false // Legacy client-written subscription tier is not an entitlement.
 
     companion object {
         const val DEFAULT_GITHUB_PAGES_URL = "https://rahulthakurpatan.github.io/lifescienceacademy/"
