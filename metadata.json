@@ -1,0 +1,6 @@
+{
+  "name": "Life Science Academy",
+  "description": "Native offline CSIR NET and State SET Life Sciences study app with progress tracking, instant search, Google Sign-In, and Google Play subscriptions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
