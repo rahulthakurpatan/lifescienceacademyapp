@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Enzyme Kinetics, Michaelis-Menten &amp; Inhibition</title>
+</head>
+<body>
+  <article class="lsa-chapter">
+    <p class="eyebrow">UNIT 01 · SUBUNIT 1.C · HIGH-YIELD MONOGRAPH</p>
+    <h1>Enzyme Kinetics, Michaelis–Menten &amp; Inhibition</h1>
+    <p class="lead">Enzymes accelerate reactions by lowering activation energy (&Delta;G<sup>&ddagger;</sup>) through transition-state stabilization without altering the overall reaction equilibrium (&Delta;G&deg; or K<sub>eq</sub>).</p>
+
+    <h2>1. Michaelis–Menten &amp; Lineweaver–Burk Equations</h2>
+    <pre>v0 = (Vmax · [S]) / (Km + [S])
+1/v0 = (Km / Vmax) · (1/[S]) + (1 / Vmax)</pre>
+    <ul>
+      <li><strong>K<sub>m</sub>:</strong> Substrate concentration at which v<sub>0</sub> = &frac12; V<sub>max</sub>. Lower K<sub>m</sub> generally reflects higher substrate affinity (when k<sub>&minus;1</sub> &gg; k<sub>2</sub>).</li>
+      <li><strong>k<sub>cat</sub> (Turnover Number):</strong> V<sub>max</sub> / [E]<sub>total</sub> (units: s<sup>&minus;1</sup>).</li>
+      <li><strong>Catalytic Efficiency:</strong> <strong>k<sub>cat</sub> / K<sub>m</sub></strong> (units: M<sup>&minus;1</sup>s<sup>&minus;1</sup>); diffusion-controlled perfection approaches 10<sup>8</sup>–10<sup>9</sup> M<sup>&minus;1</sup>s<sup>&minus;1</sup> (e.g., Triose phosphate isomerase, Carbonic anhydrase).</li>
+    </ul>
+
+    <h2>2. Reversible Enzyme Inhibition Matrix</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Inhibition Type</th>
+          <th>Binding Site</th>
+          <th>Apparent V<sub>max</sub></th>
+          <th>Apparent K<sub>m</sub></th>
+          <th>Lineweaver–Burk Pattern</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Competitive</strong></td>
+          <td>Free Enzyme (E) active site</td>
+          <td>Unchanged</td>
+          <td>Increases (&alpha;K<sub>m</sub>)</td>
+          <td>Lines intersect on Y-axis</td>
+        </tr>
+        <tr>
+          <td><strong>Uncompetitive</strong></td>
+          <td>ES complex only</td>
+          <td>Decreases (V<sub>max</sub>/&alpha;&prime;)</td>
+          <td>Decreases (K<sub>m</sub>/&alpha;&prime;)</td>
+          <td>Parallel lines (same slope)</td>
+        </tr>
+        <tr>
+          <td><strong>Pure Non-competitive</strong></td>
+          <td>E and ES equally (&alpha; = &alpha;&prime;)</td>
+          <td>Decreases (V<sub>max</sub>/&alpha;)</td>
+          <td>Unchanged</td>
+          <td>Lines intersect on X-axis</td>
+        </tr>
+        <tr>
+          <td><strong>Mixed</strong></td>
+          <td>E and ES unequally (&alpha; &ne; &alpha;&prime;)</td>
+          <td>Decreases</td>
+          <td>Increases or Decreases</td>
+          <td>Intersect left of Y-axis</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>CSIR NET Trap Alert:</strong> In <em>uncompetitive</em> inhibition, both V<sub>max</sub> and K<sub>m</sub> decrease by the exact same factor (&alpha;&prime;), so the slope (K<sub>m</sub>/V<sub>max</sub>) remains constant — producing strictly parallel Lineweaver–Burk plots!
+    </div>
+  </article>
+</body>
+</html>

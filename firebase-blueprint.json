@@ -1,0 +1,134 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated learner profile, study streak, exam target, and Play Billing subscription status.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the signed-in learner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Learner display name from Google Sign-In."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Optional email address from Google account."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional profile avatar URL."
+        },
+        "targetExam": {
+          "type": "string",
+          "enum": ["CSIR_NET", "MH_SET", "GSET", "WB_SET", "K_SET", "TN_SET", "AP_SET", "OTHER_SET"],
+          "description": "Selected primary exam target."
+        },
+        "dailyGoalMinutes": {
+          "type": "integer",
+          "description": "Daily study goal in minutes (15 to 480)."
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Current consecutive study days."
+        },
+        "lastStudiedChapterId": {
+          "type": "string",
+          "description": "Document ID of the last opened chapter."
+        },
+        "lastStudiedDateKey": {
+          "type": "string",
+          "description": "ISO date key (yyyy-MM-dd) of last study activity for streak tracking."
+        },
+        "githubPagesUrl": {
+          "type": "string",
+          "description": "Optional source GitHub Pages URL for one-time local import."
+        },
+        "subscriptionTier": {
+          "type": "string",
+          "enum": ["FREE", "PRO"],
+          "description": "Current subscription access tier."
+        },
+        "subscriptionProductId": {
+          "type": "string",
+          "description": "Optional Google Play Billing product ID for active subscription."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "targetExam",
+        "dailyGoalMinutes",
+        "streakDays",
+        "subscriptionTier",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChapterProgress": {
+      "title": "ChapterProgress",
+      "description": "Per-chapter mastery progress, reading scroll percentage, and bookmark state for a learner.",
+      "type": "object",
+      "properties": {
+        "unitId": {
+          "type": "integer",
+          "description": "Parent CSIR NET Life Sciences unit number (1 to 13)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["NOT_STARTED", "IN_PROGRESS", "MASTERED"],
+          "description": "Mastery state of the chapter."
+        },
+        "scrollPercent": {
+          "type": "integer",
+          "description": "Reading progress percentage from 0 to 100."
+        },
+        "bookmarked": {
+          "type": "boolean",
+          "description": "Whether the learner bookmarked this chapter for quick revision."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when progress record was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when progress record was updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "unitId",
+        "status",
+        "scrollPercent",
+        "bookmarked",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user profile, learning path settings, streak, and subscription tier."
+    },
+    "/users/{userId}/chapterProgress/{chapterId}": {
+      "schema": { "$ref": "#/entities/ChapterProgress" },
+      "description": "Per-user study progress and bookmarks for each Life Sciences chapter node."
+    }
+  }
+}

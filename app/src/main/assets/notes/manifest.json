@@ -1,0 +1,510 @@
+{
+  "bundleVersion": 1,
+  "defaultGithubPagesUrl": "https://rahulthakurpatan.github.io/lifescienceacademy/",
+  "units": [
+    {
+      "unitId": 1,
+      "code": "U01",
+      "title": "Molecules and their Interaction Relevant to Biology",
+      "shortTitle": "Biochemistry & Molecules",
+      "weightage": "12–15% CSIR NET · High-Yield",
+      "isFree": true,
+      "subunits": [
+        {
+          "subunitId": "u01_s01",
+          "code": "1.A",
+          "title": "Atomic Structure, Bonds & Aqueous Solutions",
+          "chapters": [
+            {
+              "chapterId": "u01_s01_c01",
+              "title": "Structure of Atoms, Molecules & Chemical Bonds",
+              "summary": "Covalent vs. non-covalent bonds, Coulomb's law, Van der Waals forces, and entropy-driven hydrophobic effect.",
+              "estimatedMinutes": 14,
+              "assetPath": "notes/unit01/u01_s01_c01.html",
+              "remoteRelativePath": "unit1/chemical-bonds.html"
+            },
+            {
+              "chapterId": "u01_s01_c02",
+              "title": "Water, pH, Buffers & Henderson-Hasselbalch Equation",
+              "summary": "Kw, pKa titration midpoints, physiological bicarbonate/phosphate buffers, and CSIR NET numerical shortcuts.",
+              "estimatedMinutes": 12,
+              "assetPath": "notes/unit01/u01_s01_c02.html",
+              "remoteRelativePath": "unit1/ph-buffers.html"
+            }
+          ]
+        },
+        {
+          "subunitId": "u01_s02",
+          "code": "1.B",
+          "title": "Biomolecule Architecture & Conformation",
+          "chapters": [
+            {
+              "chapterId": "u01_s02_c01",
+              "title": "Protein Conformation & Ramachandran Plot",
+              "summary": "Peptide bond resonance, phi/psi quadrants, Glycine vs. Proline steric constraints, and alpha-helix geometry.",
+              "estimatedMinutes": 16,
+              "assetPath": "notes/unit01/u01_s02_c01.html",
+              "remoteRelativePath": "unit1/ramachandran-plot.html"
+            },
+            {
+              "chapterId": "u01_s02_c02",
+              "title": "Nucleic Acid Helices (A, B, Z-DNA) & RNA Folding",
+              "summary": "Comparative geometry of A, B, and Z-DNA, glycosidic syn/anti conformation, Tm melting curves, and ribozymes.",
+              "estimatedMinutes": 15,
+              "assetPath": "",
+              "remoteRelativePath": "unit1/nucleic-acids.html"
+            }
+          ]
+        },
+        {
+          "subunitId": "u01_s03",
+          "code": "1.C",
+          "title": "Bioenergetics, Enzymes & Metabolism",
+          "chapters": [
+            {
+              "chapterId": "u01_s03_c01",
+              "title": "Enzyme Kinetics, Michaelis-Menten & Inhibition",
+              "summary": "Km, kcat/Km catalytic perfection, Lineweaver-Burk plots, and competitive/uncompetitive/mixed inhibition.",
+              "estimatedMinutes": 18,
+              "assetPath": "notes/unit01/u01_s03_c01.html",
+              "remoteRelativePath": "unit1/enzyme-kinetics.html"
+            },
+            {
+              "chapterId": "u01_s03_c02",
+              "title": "Glycolysis, TCA Cycle & Oxidative Phosphorylation",
+              "summary": "Rate-limiting regulatory enzymes, ATP stoichiometry, mitochondrial ETC complexes I–IV, and uncouplers.",
+              "estimatedMinutes": 20,
+              "assetPath": "",
+              "remoteRelativePath": "unit1/metabolism-bioenergetics.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": 2,
+      "code": "U02",
+      "title": "Cellular Organization",
+      "shortTitle": "Cell Biology",
+      "weightage": "10–12% CSIR NET",
+      "isFree": false,
+      "subunits": [
+        {
+          "subunitId": "u02_s01",
+          "code": "2.A",
+          "title": "Membrane Structure, Lipid Rafts & Transport",
+          "chapters": [
+            {
+              "chapterId": "u02_s01_c01",
+              "title": "Fluid Mosaic Model, Lipid Asymmetry & FRAP",
+              "summary": "Phospholipid bilayer dynamics, flippases/floppases/scramblases, cholesterol buffering, and FRAP recovery.",
+              "estimatedMinutes": 15,
+              "assetPath": "",
+              "remoteRelativePath": "unit2/membrane-structure.html"
+            },
+            {
+              "chapterId": "u02_s01_c02",
+              "title": "Ion Channels, Pumps (P/V/F/ABC) & Active Transport",
+              "summary": "Na+/K+ ATPase mechanism, CFTR ABC transporter, symport/antiport energetics, and Nernst potential.",
+              "estimatedMinutes": 16,
+              "assetPath": "",
+              "remoteRelativePath": "unit2/membrane-transport.html"
+            }
+          ]
+        },
+        {
+          "subunitId": "u02_s02",
+          "code": "2.B",
+          "title": "Intracellular Trafficking & Cell Cycle Control",
+          "chapters": [
+            {
+              "chapterId": "u02_s02_c01",
+              "title": "Protein Sorting: ER, Golgi, COP-I/II & Lysosomes",
+              "summary": "SRP-mediated translocation, KDEL retrieval, mannose-6-phosphate lysosomal targeting, and SNARE fusion.",
+              "estimatedMinutes": 18,
+              "assetPath": "",
+              "remoteRelativePath": "unit2/protein-trafficking.html"
+            },
+            {
+              "chapterId": "u02_s02_c02",
+              "title": "Cyclin-CDK Checkpoints, MPF & APC/C Regulation",
+              "summary": "G1/S Rb-E2F restriction point, Wee1/Cdc25 phosphorylation, spindle assembly checkpoint, and cohesin cleavage.",
+              "estimatedMinutes": 17,
+              "assetPath": "",
+              "remoteRelativePath": "unit2/cell-cycle.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": 3,
+      "code": "U03",
+      "title": "Fundamental Processes",
+      "shortTitle": "Molecular Biology",
+      "weightage": "12–14% CSIR NET · High-Yield",
+      "isFree": false,
+      "subunits": [
+        {
+          "subunitId": "u03_s01",
+          "code": "3.A",
+          "title": "DNA Replication, Repair & Recombination",
+          "chapters": [
+            {
+              "chapterId": "u03_s01_c01",
+              "title": "Prokaryotic & Eukaryotic DNA Replication Fork",
+              "summary": "DnaA/ORC licensing, Pol III vs. Pol delta/epsilon switching, telomerase end-replication, and topoisomerases.",
+              "estimatedMinutes": 19,
+              "assetPath": "",
+              "remoteRelativePath": "unit3/dna-replication.html"
+            },
+            {
+              "chapterId": "u03_s01_c02",
+              "title": "BER, NER, MMR & Homologous Recombination",
+              "summary": "MutS/MutL/MutH methylation-directed repair, UvrABC excinuclease, RecA/Rad51 Holliday junction resolution.",
+              "estimatedMinutes": 18,
+              "assetPath": "",
+              "remoteRelativePath": "unit3/dna-repair.html"
+            }
+          ]
+        },
+        {
+          "subunitId": "u03_s02",
+          "code": "3.B",
+          "title": "Transcription, RNA Processing & Gene Regulation",
+          "chapters": [
+            {
+              "chapterId": "u03_s02_c01",
+              "title": "RNA Polymerases, Splicing & Lac/Trp Operons",
+              "summary": "Sigma factors, Pol I/II/III promoters, spliceosome snRNPs, CAP-cAMP positive control, and trp attenuation.",
+              "estimatedMinutes": 20,
+              "assetPath": "",
+              "remoteRelativePath": "unit3/transcription-operons.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": 4,
+      "code": "U04",
+      "title": "Cell Communication and Cell Signaling",
+      "shortTitle": "Signaling & Immunology",
+      "weightage": "10–12% CSIR NET",
+      "isFree": false,
+      "subunits": [
+        {
+          "subunitId": "u04_s01",
+          "code": "4.A",
+          "title": "GPCR, RTK, JAK-STAT & Apoptosis Pathways",
+          "chapters": [
+            {
+              "chapterId": "u04_s01_c01",
+              "title": "GPCR Second Messengers & RTK Ras-MAPK Cascade",
+              "summary": "Gs/Gi/Gq signaling, cholera/pertussis toxin mechanisms, SH2/PTB adapters, and PI3K-Akt survival signaling.",
+              "estimatedMinutes": 18,
+              "assetPath": "",
+              "remoteRelativePath": "unit4/cell-signaling.html"
+            },
+            {
+              "chapterId": "u04_s01_c02",
+              "title": "Cancer Biology, Oncogenes & Tumor Suppressors",
+              "summary": "Knudson two-hit hypothesis, p53 guardian pathway, intrinsic vs. extrinsic caspase apoptosis cascades.",
+              "estimatedMinutes": 16,
+              "assetPath": "",
+              "remoteRelativePath": "unit4/cancer-apoptosis.html"
+            }
+          ]
+        },
+        {
+          "subunitId": "u04_s02",
+          "code": "4.B",
+          "title": "Innate & Adaptive Immunology",
+          "chapters": [
+            {
+              "chapterId": "u04_s02_c01",
+              "title": "MHC I/II Processing, Immunoglobulins & Complement",
+              "summary": "Endogenous vs. exogenous antigen presentation, V(D)J recombination, isotype switching, and MAC lysis.",
+              "estimatedMinutes": 19,
+              "assetPath": "",
+              "remoteRelativePath": "unit4/immunology.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": 5,
+      "code": "U05",
+      "title": "Developmental Biology",
+      "shortTitle": "Developmental Biology",
+      "weightage": "8–10% CSIR NET",
+      "isFree": false,
+      "subunits": [
+        {
+          "subunitId": "u05_s01",
+          "code": "5.A",
+          "title": "Fertilization, Specification & Morphogen Gradients",
+          "chapters": [
+            {
+              "chapterId": "u05_s01_c01",
+              "title": "Drosophila Axis Patterning: Bicoid, Nanos & Hox",
+              "summary": "Maternal effect morphogens, gap/pair-rule/segment polarity cascade, and homeotic selector gene collinearity.",
+              "estimatedMinutes": 17,
+              "assetPath": "",
+              "remoteRelativePath": "unit5/drosophila-patterning.html"
+            },
+            {
+              "chapterId": "u05_s01_c02",
+              "title": "Amphibian Spemann Organizer & Vulva Induction",
+              "summary": "Nieuwkoop center, BMP4 inhibition by Chordin/Noggin, and C. elegans anchor cell LIN-3/LET-23 lateral inhibition.",
+              "estimatedMinutes": 16,
+              "assetPath": "",
+              "remoteRelativePath": "unit5/spemann-vulva.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": 6,
+      "code": "U06",
+      "title": "System Physiology – Plant",
+      "shortTitle": "Plant Physiology",
+      "weightage": "9–11% CSIR NET",
+      "isFree": false,
+      "subunits": [
+        {
+          "subunitId": "u06_s01",
+          "code": "6.A",
+          "title": "Photosynthesis, Phytohormones & Photobiology",
+          "chapters": [
+            {
+              "chapterId": "u06_s01_c01",
+              "title": "Z-Scheme, C3/C4/CAM Cycles & Photorespiration",
+              "summary": "PSII oxygen-evolving complex, RuBisCO kinetics, Kranz anatomy spatial separation, and C2 glycolate cycle.",
+              "estimatedMinutes": 18,
+              "assetPath": "",
+              "remoteRelativePath": "unit6/photosynthesis.html"
+            },
+            {
+              "chapterId": "u06_s01_c02",
+              "title": "Auxin, Gibberellin, ABA Signaling & Phytochromes",
+              "summary": "SCF-TIR1/DELLA ubiquitin degradation pathways, PYR/PYL-PP2C stomatal closure, and Pr/Pfr shade avoidance.",
+              "estimatedMinutes": 17,
+              "assetPath": "",
+              "remoteRelativePath": "unit6/phytohormones.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": 7,
+      "code": "U07",
+      "title": "System Physiology – Animal",
+      "shortTitle": "Animal Physiology",
+      "weightage": "8–10% CSIR NET",
+      "isFree": false,
+      "subunits": [
+        {
+          "subunitId": "u07_s01",
+          "code": "7.A",
+          "title": "Cardiovascular, Renal & Neuroendocrine Systems",
+          "chapters": [
+            {
+              "chapterId": "u07_s01_c01",
+              "title": "Cardiac Cycle, ECG Waves & Oxygen-Hb Dissociation",
+              "summary": "P-QRS-T electrophysiology, Bohr & Haldane effects, 2,3-BPG shifts, and baroreceptor pressure reflexes.",
+              "estimatedMinutes": 16,
+              "assetPath": "",
+              "remoteRelativePath": "unit7/cardiovascular-respiratory.html"
+            },
+            {
+              "chapterId": "u07_s01_c02",
+              "title": "Nephron Counter-Current Multiplier & Endocrinology",
+              "summary": "Loop of Henle osmolarity gradient, ADH/aquaporin-2, RAAS axis, and hypothalamic-pituitary feedback loops.",
+              "estimatedMinutes": 17,
+              "assetPath": "",
+              "remoteRelativePath": "unit7/renal-endocrine.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": 8,
+      "code": "U08",
+      "title": "Inheritance Biology",
+      "shortTitle": "Genetics",
+      "weightage": "10–12% CSIR NET · High-Yield",
+      "isFree": false,
+      "subunits": [
+        {
+          "subunitId": "u08_s01",
+          "code": "8.A",
+          "title": "Epistasis, Linkage Mapping & Pedigree Analysis",
+          "chapters": [
+            {
+              "chapterId": "u08_s01_c01",
+              "title": "Epistatic Ratios, Three-Point Cross & Interference",
+              "summary": "9:3:4, 9:7, 12:3:1 epistasis recognition, coefficient of coincidence, and Lod score mapping.",
+              "estimatedMinutes": 17,
+              "assetPath": "",
+              "remoteRelativePath": "unit8/epistasis-mapping.html"
+            },
+            {
+              "chapterId": "u08_s01_c02",
+              "title": "Human Pedigrees, Complementation & Microbial Genetics",
+              "summary": "Autosomal/X-linked pedigree probability rules, cis-trans Benzer test, Hfr interrupted mating, and cotransduction.",
+              "estimatedMinutes": 18,
+              "assetPath": "",
+              "remoteRelativePath": "unit8/pedigree-microbial.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": 9,
+      "code": "U09",
+      "title": "Diversity of Life Forms",
+      "shortTitle": "Taxonomy & Diversity",
+      "weightage": "6–8% CSIR NET",
+      "isFree": false,
+      "subunits": [
+        {
+          "subunitId": "u09_s01",
+          "code": "9.A",
+          "title": "Cladistics, Plant & Animal Taxonomic Signatures",
+          "chapters": [
+            {
+              "chapterId": "u09_s01_c01",
+              "title": "Monophyly, Cladograms & Five-Kingdom Diagnostics",
+              "summary": "Synapomorphy vs. homoplasy, bryophyte/pteridophyte alternation of generations, and chordate larvae.",
+              "estimatedMinutes": 15,
+              "assetPath": "",
+              "remoteRelativePath": "unit9/taxonomy-cladistics.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": 10,
+      "code": "U10",
+      "title": "Ecological Principles",
+      "shortTitle": "Ecology",
+      "weightage": "10–12% CSIR NET · High-Yield",
+      "isFree": false,
+      "subunits": [
+        {
+          "subunitId": "u10_s01",
+          "code": "10.A",
+          "title": "Population Dynamics, Community & Island Biogeography",
+          "chapters": [
+            {
+              "chapterId": "u10_s01_c01",
+              "title": "Logistic Growth, Lotka-Volterra & r/K Life Histories",
+              "summary": "dN/dt carrying capacity curves, survivorship Types I–III, competition isoclines, and Shannon-Wiener diversity.",
+              "estimatedMinutes": 17,
+              "assetPath": "",
+              "remoteRelativePath": "unit10/population-ecology.html"
+            },
+            {
+              "chapterId": "u10_s01_c02",
+              "title": "Ecological Succession & MacArthur-Wilson Biogeography",
+              "summary": "Facilitation/tolerance/inhibition models, species-area S = cA^z curves, and IUCN Red List criteria.",
+              "estimatedMinutes": 14,
+              "assetPath": "",
+              "remoteRelativePath": "unit10/succession-biogeography.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": 11,
+      "code": "U11",
+      "title": "Evolution and Behavior",
+      "shortTitle": "Evolution & Ethology",
+      "weightage": "7–9% CSIR NET",
+      "isFree": false,
+      "subunits": [
+        {
+          "subunitId": "u11_s01",
+          "code": "11.A",
+          "title": "Population Genetics, Molecular Clock & Kin Selection",
+          "chapters": [
+            {
+              "chapterId": "u11_s01_c01",
+              "title": "Hardy-Weinberg Equilibrium, Genetic Drift & Hamilton's Rule",
+              "summary": "Allele frequency equilibrium, Kimura neutral theory, Ka/Ks selection ratios, and inclusive fitness (rB > C).",
+              "estimatedMinutes": 16,
+              "assetPath": "",
+              "remoteRelativePath": "unit11/evolution-behavior.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": 12,
+      "code": "U12",
+      "title": "Applied Biology",
+      "shortTitle": "Biotechnology",
+      "weightage": "6–8% CSIR NET",
+      "isFree": false,
+      "subunits": [
+        {
+          "subunitId": "u12_s01",
+          "code": "12.A",
+          "title": "Agrobacterium, Transgenics & Molecular Markers",
+          "chapters": [
+            {
+              "chapterId": "u12_s01_c01",
+              "title": "Ti Plasmid T-DNA Transfer, CRISPR-Cas9 & RFLP/SSR",
+              "summary": "Vir gene induction by acetosyringone, binary vectors, PAM-dependent Cas9 editing, and codominant markers.",
+              "estimatedMinutes": 16,
+              "assetPath": "",
+              "remoteRelativePath": "unit12/applied-biotech.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": 13,
+      "code": "U13",
+      "title": "Methods in Biology",
+      "shortTitle": "Experimental Methods",
+      "weightage": "11–14% CSIR NET · High-Yield",
+      "isFree": false,
+      "subunits": [
+        {
+          "subunitId": "u13_s01",
+          "code": "13.A",
+          "title": "Recombinant DNA, Spectroscopy & Biostatistics",
+          "chapters": [
+            {
+              "chapterId": "u13_s01_c01",
+              "title": "PCR, qRT-PCR, Blotting, ELISA & Flow Cytometry (FACS)",
+              "summary": "Restriction mapping, TaqMan vs. SYBR Green Ct analysis, Southern/Northern/Western blots, and FACS gating.",
+              "estimatedMinutes": 19,
+              "assetPath": "",
+              "remoteRelativePath": "unit13/molecular-methods.html"
+            },
+            {
+              "chapterId": "u13_s01_c02",
+              "title": "CD/NMR/Mass Spec, Microscopy & Chi-Square / ANOVA",
+              "summary": "Beer-Lambert calculations, confocal/FRET/FRAP optics, t-test vs. chi-square degrees of freedom, and p-values.",
+              "estimatedMinutes": 18,
+              "assetPath": "",
+              "remoteRelativePath": "unit13/biophysics-stats.html"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
