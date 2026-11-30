@@ -81,7 +81,7 @@ fun ProfileComplianceScreen(
 ) {
     val context = LocalContext.current
     val profile = uiState.profile
-    val hasPro = profile?.hasProAccess == true || uiState.billingState.activePlayProductId != null
+    val hasPro = com.example.BuildConfig.DEBUG || profile?.hasProAccess == true || uiState.billingState.activePlayProductId != null
 
     var githubUrlInput by remember(profile?.githubPagesUrl) {
         mutableStateOf(profile?.githubPagesUrl ?: UserProfile.DEFAULT_GITHUB_PAGES_URL)
@@ -170,7 +170,7 @@ fun ProfileComplianceScreen(
                             }
                         ) {
                             Text(
-                                text = if (hasPro) "PRO SCHOLAR · ALL 13 UNITS" else "FREE PLAN · UNIT 1 UNLOCKED",
+                                text = if (com.example.BuildConfig.DEBUG) "TEST MODE · ALL 14 UNITS" else if (hasPro) "PRO SCHOLAR · ALL 14 UNITS" else "FREE PLAN · UNIT 1 UNLOCKED",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (hasPro) {
                                     MaterialTheme.colorScheme.onPrimaryContainer
@@ -208,9 +208,9 @@ fun ProfileComplianceScreen(
                     }
                     Text(
                         text = if (hasPro) {
-                            "Your Pro Scholar access is active across all 13 Life Sciences Units."
+                            "Your Pro Scholar access is active across all 14 Life Sciences Units."
                         } else {
-                            "Unit 1 is free forever. Subscribe through Google Play Billing to unlock Units 2–13 offline."
+                            "Unit 1 is free forever. Subscribe through Google Play Billing to unlock Units 2–14 offline."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -321,41 +321,10 @@ fun ProfileComplianceScreen(
                         OfflineReadyChip()
                     }
                     Text(
-                        text = "${uiState.allChapters.size} chapter nodes indexed in local Room storage. Once your HTML notes are placed in assets/notes/ or imported below, you can safely make your GitHub repo private or delete it.",
+                        text = "${uiState.allChapters.size} syllabus nodes · ${uiState.allChapters.count { it.chapter.assetPath.isNotBlank() }} published offline chapters. Pending chapters will arrive in app updates.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    OutlinedTextField(
-                        value = githubUrlInput,
-                        onValueChange = { githubUrlInput = it },
-                        label = { Text("Optional One-Time Site URL") },
-                        singleLine = true,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("github_pages_url_input")
-                    )
-                    OutlinedButton(
-                        onClick = { onImportFromGithubPages(githubUrlInput) },
-                        enabled = !uiState.isSyncingSite,
-                        modifier = Modifier.testTag("one_time_import_button")
-                    ) {
-                        if (uiState.isSyncingSite) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(16.dp),
-                                strokeWidth = 2.dp
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Importing HTML pages...")
-                        } else {
-                            Icon(
-                                imageVector = Icons.Filled.CloudDownload,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Run Optional One-Time Offline Import")
-                        }
-                    }
                 }
             }
         }
@@ -390,6 +359,18 @@ fun ProfileComplianceScreen(
                         onClick = { activeLegalDoc = LegalDocType.DISCLAIMER }
                     )
 
+                    LegalActionRow(
+                        icon = Icons.Filled.Info,
+                        label = "Copyright & Academic Integrity",
+                        testTag = "profile_copyright_button",
+                        onClick = { activeLegalDoc = LegalDocType.RIGHTS }
+                    )
+                    LegalActionRow(
+                        icon = Icons.Filled.Info,
+                        label = "Account & Data Deletion Policy",
+                        testTag = "profile_deletion_policy_button",
+                        onClick = { activeLegalDoc = LegalDocType.DELETION }
+                    )
                     HorizontalDivider(
                         color = MaterialTheme.colorScheme.outlineVariant,
                         modifier = Modifier.padding(vertical = 6.dp)

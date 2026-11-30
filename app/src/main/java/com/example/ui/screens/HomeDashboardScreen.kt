@@ -64,7 +64,7 @@ fun HomeDashboardScreen(
     val firstName = profile?.displayName?.substringBefore(" ")?.takeIf { it.isNotBlank() } ?: "Scholar"
     val streak = profile?.streakDays ?: 0L
     val examLabel = profile?.parsedTargetExam?.shortLabel ?: "CSIR NET"
-    val hasPro = profile?.hasProAccess == true || uiState.billingState.activePlayProductId != null
+    val hasPro = com.example.BuildConfig.DEBUG || profile?.hasProAccess == true || uiState.billingState.activePlayProductId != null
 
     LazyColumn(
         modifier = modifier
@@ -201,7 +201,7 @@ fun HomeDashboardScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "${dashboard.masteredChapters} of ${dashboard.totalChapters} nodes mastered across 13 Units.",
+                                text = "${dashboard.masteredChapters} of ${dashboard.totalChapters} nodes mastered across 14 Units.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -323,7 +323,7 @@ fun HomeDashboardScreen(
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Unlock Units 2–13 Offline",
+                                text = "Unlock Units 2–14 Offline",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
@@ -348,7 +348,7 @@ fun HomeDashboardScreen(
             }
         }
 
-        // 6. 13-Unit Mastery Strip
+        // 6. 14-Unit Mastery Strip
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(
@@ -357,7 +357,7 @@ fun HomeDashboardScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Unit Mastery (13 Units)",
+                        text = "Unit Mastery (14 Units)",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )

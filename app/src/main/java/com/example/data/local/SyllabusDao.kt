@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -39,6 +40,17 @@ interface SyllabusDao {
         """
     )
     fun searchChapters(query: String): Flow<List<ChapterEntity>>
+
+    @Query("DELETE FROM units")
+    suspend fun clearCatalog()
+
+    @Transaction
+    suspend fun replaceCatalog(units: List<UnitEntity>, subunits: List<SubunitEntity>, chapters: List<ChapterEntity>) {
+        clearCatalog()
+        insertUnits(units)
+        insertSubunits(subunits)
+        insertChapters(chapters)
+    }
 
     @Query("SELECT COUNT(*) FROM units")
     suspend fun getUnitCount(): Int

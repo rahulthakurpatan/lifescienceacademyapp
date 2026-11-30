@@ -171,7 +171,7 @@ fun AuthScreen(
                 ) {
                     AuthFeatureRow(
                         icon = Icons.AutoMirrored.Filled.MenuBook,
-                        title = "13 Units · Subunits · Chapter Nodes",
+                        title = "14 Units · Subunits · Chapter Nodes",
                         subtitle = "Complete CSIR NET & State SET Life Sciences hierarchy with Unit 1 free forever."
                     )
                     AuthFeatureRow(

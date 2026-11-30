@@ -169,7 +169,7 @@ class UserCloudRepository(
         return try {
             val uid = requireMatchingUid(userId)
             require(chapterId.matches(VALID_ID_REGEX)) { "Invalid chapter ID format" }
-            val clampedUnit = unitId.coerceIn(1, 13).toLong()
+            val clampedUnit = unitId.coerceIn(1, 14).toLong()
             val clampedScroll = scrollPercent.coerceIn(0, 100).toLong()
 
             val progressRef = db.collection("users").document(uid)

@@ -265,13 +265,13 @@ private fun ChapterNodeRow(
                     )
                 }
                 Text(
-                    text = item.chapter.title,
+                    text = "${item.chapter.chapterId.replace('_', '.')} — ${item.chapter.title}",
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
             Text(
-                text = item.chapter.summary,
+                text = if (item.chapter.assetPath.isBlank()) "Pending publication · ${item.chapter.summary}" else item.chapter.summary,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,

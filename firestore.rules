@@ -52,7 +52,7 @@ service cloud.firestore {
     }
 
     function isValidChapterProgress(data) {
-      return data.unitId is int && data.unitId >= 1 && data.unitId <= 13 &&
+      return data.unitId is int && data.unitId >= 1 && data.unitId <= 14 &&
              data.status is string && isValidChapterStatus(data.status) &&
              data.scrollPercent is int && data.scrollPercent >= 0 && data.scrollPercent <= 100 &&
              data.bookmarked is bool;

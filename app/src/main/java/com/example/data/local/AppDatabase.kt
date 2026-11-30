@@ -11,7 +11,7 @@ import org.json.JSONObject
 
 @Database(
     entities = [UnitEntity::class, SubunitEntity::class, ChapterEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -120,7 +120,7 @@ class BundledNotesHydrator(
                         val assetPath = cObj.optString("assetPath", "")
                         val remoteRelativePath = cObj.optString("remoteRelativePath", "")
 
-                        val htmlContent = readAssetHtmlOrFallback(
+                        val htmlContent = if (assetPath.isNotBlank()) "" else readAssetHtmlOrFallback(
                             assetPath = assetPath,
                             unitCode = unitCode,
                             unitTitle = unitTitle,
@@ -130,7 +130,7 @@ class BundledNotesHydrator(
                             summary = summary,
                             weightage = weightage
                         )
-                        val plainText = HtmlTextExtractor.toPlainText(htmlContent)
+                        val plainText = "$title $summary $chapterId"
 
                         chapters += ChapterEntity(
                             chapterId = chapterId,
@@ -154,9 +154,7 @@ class BundledNotesHydrator(
                 }
             }
 
-            dao.insertUnits(units)
-            dao.insertSubunits(subunits)
-            dao.insertChapters(chapters)
+            dao.replaceCatalog(units, subunits, chapters)
         } catch (e: Exception) {
             Log.e("BundledNotesHydrator", "Failed to hydrate bundled notes", e)
         }
@@ -209,16 +207,8 @@ class BundledNotesHydrator(
                 <h1>$chapterTitle</h1>
                 <p class="lead">$summary</p>
                 <h2>Core Syllabus Scope ($unitTitle)</h2>
-                <p>This node belongs to <strong>Subunit $subunitCode — $subunitTitle</strong> under the CSIR-UGC NET and All State SET Life Sciences curriculum. All content in this module is indexed locally for zero-latency offline revision.</p>
-                <h2>High-Yield Exam Focus Points</h2>
-                <ul>
-                  <li><strong>Conceptual Mastery:</strong> Focus on quantitative mechanisms, experimental controls, and pathway regulation highlighted in Part C analytical questions.</li>
-                  <li><strong>Comparative Recall:</strong> Build rapid comparison tables across prokaryotic vs. eukaryotic systems and wild-type vs. mutant phenotypes for Part B speed.</li>
-                  <li><strong>State SET Alignment:</strong> Review standard definitions, historical milestones, and direct biochemical/physiological constants frequently tested across MH-SET, GSET, WB-SET, K-SET, and TN-SET.</li>
-                </ul>
-                <div class="callout">
-                  <strong>Native Offline Bundle Ready:</strong> Drop your custom HTML chapter file into <code>assets/notes/</code> or run the optional one-time site sync from Profile &rarr; Content Source to replace this monograph with your custom repository page permanently offline.
-                </div>
+                <p>This node belongs to <strong>Subunit $subunitCode — $subunitTitle</strong> under the CSIR-UGC NET and All State SET Life Sciences curriculum. The chapter description is available offline. Full content is pending publication.</p>
+                <div class="callout"><strong>Chapter not yet published.</strong> This is an approved syllabus node, not a completed textbook chapter. The full chapter will be included in a future Academy app update.</div>
               </article>
             </body>
             </html>

@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Life Science Academy</string>
     <string name="auth_subtitle">CSIR-UGC NET &amp; All State SET Life Sciences</string>
-    <string name="auth_headline">Master all 13 Life Sciences Units, completely offline.</string>
+    <string name="auth_headline">Master all 14 Life Sciences Units, completely offline.</string>
     <string name="auth_sign_in_google">Sign in with Google</string>
     <string name="auth_disclaimer">Independent educational companion. Not affiliated with CSIR, NTA, UGC, or any State SET examination authority.</string>
     <string name="nav_home">Home</string>
@@ -9,7 +9,7 @@
     <string name="nav_search">Search</string>
     <string name="nav_profile">Profile</string>
     <string name="pro_title">Life Science Academy Pro</string>
-    <string name="pro_subtitle">Unit 1 is free forever. Upgrade via Google Play to unlock Units 2–13 offline.</string>
+    <string name="pro_subtitle">Unit 1 is free forever. Upgrade via Google Play to unlock Units 2–14 offline.</string>
     <string name="legal_privacy_title">Privacy Policy</string>
     <string name="legal_terms_title">Terms &amp; Refund Policy</string>
     <string name="legal_disclaimer_title">Exam Non-Affiliation Disclaimer</string>

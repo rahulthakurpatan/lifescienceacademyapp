@@ -290,8 +290,10 @@ fun ScholarPaperCard(
 
 enum class LegalDocType(val title: String) {
     PRIVACY("Privacy Policy"),
-    TERMS("Terms & Refund Policy"),
-    DISCLAIMER("Exam Non-Affiliation Disclaimer")
+    TERMS("Terms, Payments & Refunds"),
+    DISCLAIMER("Exam Non-Affiliation Disclaimer"),
+    RIGHTS("Copyright & Academic Integrity"),
+    DELETION("Account & Data Deletion")
 }
 
 @Composable
@@ -301,29 +303,46 @@ fun LegalDocumentDialog(
 ) {
     val body = when (docType) {
         LegalDocType.PRIVACY -> """
-            Life Science Academy respects your privacy and collects only the minimum data needed to sync your learning progress:
+            Life Science Academy — Privacy Notice (India)
+            Effective for this test build: 30 November 2026.
             
-            1. Google Account Info: When you sign in with Google, we store your Display Name, Email Address, Profile Photo URL, and Firebase User ID (UID).
-            2. Study Progress: Your chapter mastery status, bookmarks, study streak, and target exam preference are securely stored in Cloud Firestore under your private user profile.
-            3. Offline Notes: Study chapters are stored locally on your device using Room SQLite so you can revise offline.
-            4. Payments: Pro subscriptions are processed exclusively by Google Play Billing. We never collect or store credit card, UPI, or banking credentials.
-            5. Account & Data Deletion: You can permanently erase your Cloud Firestore records and account anytime via Profile -> Delete Account & Cloud Data.
+            Data collected: Google sign-in supplies your name, email, profile image URL and Firebase UID. Firestore stores account and exam preferences, learning history, chapter status, bookmarks, streak and timestamps; the app stores syllabus, offline chapters and reader preferences locally. Google Play may process purchase and transaction identifiers; the app does not collect card numbers, UPI PINs or banking passwords.
+            
+            Purpose: account authentication, learning features, syncing progress, purchase management, troubleshooting and protecting the service. Google/Firebase and Google Play provide these services under their own policies; data may be processed outside India. We do not intend to sell personal data or use it for targeted advertising.
+            
+            Your choices: you may stop sync by signing out, clear local data through Android settings, and request account/data deletion in Profile > Delete Account & Cloud Data. Deletion requires internet and may require fresh Google sign-in. Payment records held by Google or records required by law may remain. Backups and provider retention are subject to their policies.
+            
+            Indian privacy rights: access, correction, erasure, withdrawal of consent and grievance redressal as applicable under the DPDP framework. This app is intended for adults preparing for postgraduate examinations; under-18 users should not create accounts until a compliant parental-consent process is available.
+            
+            Support and privacy grievances: the publisher's verified support email, grievance contact and external deletion request page must be provided before public commercial release. This is a test notice, not a claim of final legal compliance.
         """.trimIndent()
         LegalDocType.TERMS -> """
-            Subscription & Usage Terms:
+            Life Science Academy — Terms of Use, Payments and Refunds (India)
             
-            • Free Access: Unit 1 (Molecules and their Interaction Relevant to Biology) is accessible free of charge offline and online.
-            • Pro Subscription: Upgrading via Google Play unlocks Units 2 through 13 across CSIR NET & All State SET Life Sciences syllabi.
-            • Auto-Renewal & Cancellation: Subscriptions renew automatically via Google Play unless cancelled at least 24 hours before the end of the current billing period in Google Play -> Payments & Subscriptions.
-            • Refunds: Refund requests follow standard Google Play Store refund policies.
-            • Academic License: Notes are licensed for personal exam preparation only and may not be redistributed commercially.
+            This is an independent educational app for personal study. Unit 1 is intended to be free; the developer test build unlocks the remaining units without payment. Do not purchase anything in this test version. The current Google Play subscription integration is not the planned one-time premium product. Commercial price, entitlement duration and checkout terms must be finalised before sale.
+            
+            When paid access is launched, the actual price, tax and product terms shown by Google Play at checkout will govern the purchase, subject to applicable consumer law. Refunds may be requested through Google Play or the publisher's confirmed support channel; statutory consumer remedies are not excluded. No blanket no-refund rule applies to defective or misdescribed services. Account deletion does not automatically cancel or refund a Google Play purchase.
+            
+            Content is for your personal learning; do not resell, scrape or redistribute copyrighted material without permission. Statutory exceptions remain unaffected. Educational materials may contain errors or become outdated; no exam result or selection is guaranteed.
+            
+            Indian law applies without limiting mandatory consumer rights and remedies. The verified publisher identity, support address, grievance officer and complaint handling procedure must be supplied before commercial publication.
         """.trimIndent()
         LegalDocType.DISCLAIMER -> """
-            Independent Educational Resource Notice:
+            Independent Educational Resource Notice
             
-            Life Science Academy is an independent study platform created to assist postgraduate Life Sciences candidates preparing for CSIR-UGC NET and State Eligibility Tests (MH-SET, GSET, WB-SET, K-SET, TN-SET, AP-SET, and other State SET examinations).
+            Life Science Academy supports CSIR-UGC NET Life Sciences & Biotechnology and State SET preparation. It is not affiliated with or endorsed by CSIR, UGC, DBT, NTA, any university or State SET authority. Verify eligibility, syllabus, examination dates and official rules on the relevant authority's portal.
             
-            This application is NOT officially affiliated with, endorsed by, or connected to the Council of Scientific and Industrial Research (CSIR), National Testing Agency (NTA), University Grants Commission (UGC), or any State Government SET examination body. Official exam notifications and syllabi should always be verified on the respective official portals.
+            The 14-unit Academy curriculum is an educational organisation of syllabus topics. Examples, diagrams and practice questions are learning aids, not official examination questions unless identified as such. No result, qualification or rank is guaranteed. Scientific or medical content is educational and not personal medical advice.
+        """.trimIndent()
+        LegalDocType.RIGHTS -> """
+            Copyright, Academic Integrity and Accessibility
+            
+            Life Science Academy educational chapters and illustrations are provided for personal learning. Copyright remains with the respective rights holders; third-party references retain their original rights. Fair dealing and other statutory exceptions are unaffected. Do not submit copied material as your own research. Report suspected copyright infringement, scientific errors or accessibility barriers through the publisher's verified support channel once published.
+        """.trimIndent()
+        LegalDocType.DELETION -> """
+            Account and Data Deletion
+            
+            In the app: sign in, open Profile, select Delete Data and confirm the deletion request. Internet and recent Google authentication may be necessary. Cloud profile and chapter progress are targeted for deletion; locally cached data can be cleared in Android Settings > Apps > Life Science Academy > Storage. Google Play purchase history and any records required by law may remain. Manage any existing subscriptions in Google Play separately. A functional external deletion request link and verified support contact are required before public Play Store release.
         """.trimIndent()
     }
 

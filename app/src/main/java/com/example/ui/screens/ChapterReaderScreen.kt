@@ -42,6 +42,11 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -83,14 +88,22 @@ fun ChapterReaderScreen(
         ThemeMode.HIGH_CONTRAST_DARK -> true
     }
 
+    val context = LocalContext.current
+    val bundledHtml by produceState(initialValue = "", chapterItem.chapter.chapterId, chapterItem.chapter.assetPath, chapterItem.chapter.htmlContent) {
+        value = withContext(Dispatchers.IO) {
+            if (chapterItem.chapter.assetPath.isBlank()) chapterItem.chapter.htmlContent
+            else runCatching { context.assets.open(chapterItem.chapter.assetPath).bufferedReader().use { it.readText() } }
+                .getOrElse { "<p>Bundled chapter could not be opened. Please install the verified Academy build.</p>" }
+        }
+    }
     val styledHtml = remember(
         chapterItem.chapter.chapterId,
-        chapterItem.chapter.htmlContent,
+        bundledHtml,
         isDarkEffective,
         fontScalePercent
     ) {
         ReaderHtmlStyler.wrapWithTheme(
-            rawHtml = chapterItem.chapter.htmlContent,
+            rawHtml = bundledHtml.ifBlank { "<p>Opening offline chapter…</p>" },
             isDark = isDarkEffective,
             fontScalePercent = fontScalePercent
         )
@@ -124,7 +137,7 @@ fun ChapterReaderScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "${chapterItem.chapter.unitCode} · ${chapterItem.chapter.subunitCode}",
+                                text = chapterItem.chapter.chapterId.replace('_', '.'),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.tertiary
                             )

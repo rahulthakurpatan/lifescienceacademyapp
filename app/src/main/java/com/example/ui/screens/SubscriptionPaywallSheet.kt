@@ -112,8 +112,8 @@ fun SubscriptionPaywallSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     PaywallBenefitRow("Unit 1 (Biochemistry) stays 100% Free forever")
-                    PaywallBenefitRow("Unlock Units 2–13: Cell Bio, Mol Bio, Genetics, Ecology & Methods")
-                    PaywallBenefitRow("Full offline reading & instant search across all 13 units")
+                    PaywallBenefitRow("Unlock Units 2–14: Cell Bio, Mol Bio, Genetics, Ecology & Methods")
+                    PaywallBenefitRow("Full offline reading & instant search across all 14 units")
                     PaywallBenefitRow("Cloud sync of chapter mastery & bookmarks across devices")
                 }
             }

@@ -181,7 +181,7 @@ class AcademyViewModel(
     ) { catalog, cloud, prefs, billing, flags ->
         val profile = (cloud as? CloudSnapshot.Ready)?.profile
         val progressMap = (cloud as? CloudSnapshot.Ready)?.progressMap.orEmpty()
-        val hasPro = (profile?.hasProAccess == true) || (billing.activePlayProductId != null)
+        val hasPro = com.example.BuildConfig.DEBUG || (profile?.hasProAccess == true) || (billing.activePlayProductId != null)
 
         val unitFreeLookup = catalog.units.associate { it.unitId to it.isFree }
         val chaptersWithProgress = catalog.chapters.map { ch ->
