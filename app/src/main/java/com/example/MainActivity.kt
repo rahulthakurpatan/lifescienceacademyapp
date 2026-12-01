@@ -34,6 +34,13 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.activity.compose.BackHandler
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.MutableCreationExtras
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -121,26 +128,32 @@ class MainActivity : ComponentActivity() {
 fun AppNavigation() {
     val auth = Firebase.auth
     val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
-    val user = currentUser
-
-    if (user == null) {
-        AuthScreen(onAuthSuccess = { /* AuthStateListener drives navigation */ })
+    var showLogin by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(currentUser?.uid) { if (currentUser != null) showLogin = false }
+    if (showLogin && currentUser == null) {
+        BackHandler { showLogin = false }
+        AuthScreen(onAuthSuccess = { showLogin = false }, onBack = { showLogin = false })
     } else {
-        key(user.uid) {
-            AuthenticatedAcademyShell(currentUserId = user.uid)
+        val uid = currentUser?.uid.orEmpty()
+        key(uid) {
+            AuthenticatedAcademyShell(currentUserId = uid, onSignIn = { showLogin = true })
         }
     }
 }
 
 @Composable
-private fun AuthenticatedAcademyShell(currentUserId: String) {
+private fun AuthenticatedAcademyShell(currentUserId: String, onSignIn: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
 
+    val owner = remember(currentUserId) { object : ViewModelStoreOwner { override val viewModelStore = ViewModelStore() } }
+    DisposableEffect(owner) { onDispose { owner.viewModelStore.clear() } }
     val viewModel: AcademyViewModel = viewModel(
+        viewModelStoreOwner = owner,
         key = currentUserId,
-        factory = AcademyViewModel.provideFactory(currentUserId)
+        factory = AcademyViewModel.provideFactory(currentUserId),
+        extras = MutableCreationExtras().apply { set(APPLICATION_KEY, context.applicationContext as android.app.Application) }
     )
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -260,9 +273,9 @@ private fun AuthenticatedAcademyShell(currentUserId: String) {
                             .widthIn(max = if (showNavigationChrome) 860.dp else 960.dp)
                     ) {
                         composable(ROUTE_HOME) {
-                            if (uiState.isLoading && uiState.units.isEmpty()) {
+                            if (uiState.units.isEmpty()) {
                                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    CircularProgressIndicator()
+                                    if (uiState.errorMessage != null) TextButton(onClick = { viewModel.retryCatalog() }) { Text("Retry offline syllabus") } else CircularProgressIndicator()
                                 }
                             } else {
                                 HomeDashboardScreen(
@@ -275,6 +288,8 @@ private fun AuthenticatedAcademyShell(currentUserId: String) {
                                         navigateTopTab(ROUTE_SYLLABUS)
                                     },
                                     onOpenSearch = { navigateTopTab(ROUTE_SEARCH) },
+                                    onSelectTheme = { viewModel.setThemeMode(it) },
+                                    onSignIn = onSignIn,
                                     onOpenProPaywall = { showPaywallSheet = true }
                                 )
                             }
@@ -316,8 +331,9 @@ private fun AuthenticatedAcademyShell(currentUserId: String) {
                                 onSelectDailyGoal = { viewModel.updateDailyGoal(it) },
                                 onSelectThemeMode = { viewModel.setThemeMode(it) },
                                 onOpenProPaywall = { showPaywallSheet = true },
-                                onRestorePurchases = { viewModel.restorePurchases() },
-                                onImportFromGithubPages = { viewModel.importFromGithubPages(it) },
+                                onRestorePurchases = { if (currentUserId.isBlank()) onSignIn() else viewModel.restorePurchases() },
+                                onSignIn = onSignIn,
+                                onClearLocalProgress = { viewModel.clearLocalProgress() },
                                 onSignOut = {
                                     signOutSafely(credentialManager = credentialManager, scope = scope)
                                 },
@@ -359,9 +375,8 @@ private fun AuthenticatedAcademyShell(currentUserId: String) {
                                     onToggleBookmark = { viewModel.toggleBookmark(chapterItem) },
                                     onCycleThemeMode = {
                                         val nextMode = when (uiState.preferences.themeMode) {
-                                            ThemeMode.WARM_PAPER -> ThemeMode.HIGH_CONTRAST_DARK
                                             ThemeMode.HIGH_CONTRAST_DARK -> ThemeMode.WARM_PAPER
-                                            ThemeMode.SYSTEM -> ThemeMode.HIGH_CONTRAST_DARK
+                                            else -> ThemeMode.HIGH_CONTRAST_DARK
                                         }
                                         viewModel.setThemeMode(nextMode)
                                     },
@@ -375,7 +390,9 @@ private fun AuthenticatedAcademyShell(currentUserId: String) {
                                             }
                                         }
                                     },
-                                    onMarkOpened = { viewModel.onChapterOpened(chapterItem) }
+                                    onMarkOpened = { viewModel.onChapterOpened(chapterItem) },
+                                    onPosition = { viewModel.recordPosition(chapterItem, it) },
+                                    onStudySeconds = { viewModel.recordStudyTime(chapterItem, it) }
                                 )
                             }
                         }
@@ -388,6 +405,8 @@ private fun AuthenticatedAcademyShell(currentUserId: String) {
     if (showPaywallSheet) {
         SubscriptionPaywallSheet(
             billingState = uiState.billingState,
+            signedIn = uiState.signedIn,
+            onSignIn = { showPaywallSheet = false; onSignIn() },
             onDismiss = {
                 viewModel.clearBillingMessage()
                 showPaywallSheet = false
@@ -396,7 +415,7 @@ private fun AuthenticatedAcademyShell(currentUserId: String) {
                 viewModel.launchSubscriptionPurchase(activity, plan)
             },
             onRestorePurchases = {
-                viewModel.restorePurchases()
+                if (currentUserId.isBlank()) { showPaywallSheet = false; onSignIn() } else viewModel.restorePurchases()
             }
         )
     }

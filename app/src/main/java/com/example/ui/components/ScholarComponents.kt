@@ -306,20 +306,20 @@ fun LegalDocumentDialog(
             Life Science Academy — Privacy Notice (India)
             Effective for this test build: 30 November 2026.
             
-            Data collected: Google sign-in supplies your name, email, profile image URL and Firebase UID. Firestore stores account and exam preferences, learning history, chapter status, bookmarks, streak and timestamps; the app stores syllabus, offline chapters and reader preferences locally. Google Play may process purchase and transaction identifiers; the app does not collect card numbers, UPI PINs or banking passwords.
+            Data collected: Google sign-in supplies your name, email, profile image URL and Firebase UID. Sign-in is optional for free learning. Firestore stores account information and verified billing records when enabled; progress, bookmarks, reading position, study time, target exam and theme are stored on this device. Older builds may have stored progress in Firestore. Google Play may process purchase and transaction identifiers; the app does not collect card numbers, UPI PINs or banking passwords.
             
-            Purpose: account authentication, learning features, syncing progress, purchase management, troubleshooting and protecting the service. Google/Firebase and Google Play provide these services under their own policies; data may be processed outside India. We do not intend to sell personal data or use it for targeted advertising.
+            Purpose: account authentication, learning features, local learning progress, purchase management, troubleshooting and protecting the service. Google/Firebase and Google Play provide these services under their own policies; data may be processed outside India. We do not intend to sell personal data or use it for targeted advertising.
             
-            Your choices: you may stop sync by signing out, clear local data through Android settings, and request account/data deletion in Profile > Delete Account & Cloud Data. Deletion requires internet and may require fresh Google sign-in. Payment records held by Google or records required by law may remain. Backups and provider retention are subject to their policies.
+            Your choices: you may sign out or clear device learning progress in Profile, or clear all local data through Android settings, and request account/data deletion in Profile > Delete Account & Cloud Data. Deletion requires internet and may require fresh Google sign-in. Payment records held by Google or records required by law may remain. Backups and provider retention are subject to their policies.
             
             Indian privacy rights: access, correction, erasure, withdrawal of consent and grievance redressal as applicable under the DPDP framework. This app is intended for adults preparing for postgraduate examinations; under-18 users should not create accounts until a compliant parental-consent process is available.
             
-            Support and privacy grievances: the publisher's verified support email, grievance contact and external deletion request page must be provided before public commercial release. This is a test notice, not a claim of final legal compliance.
+            Support: Rahul Singh Thakur, +91 7999145352, rahulthakurpatan@gmail.com, 257-B Ward No. 07, Patan, Jabalpur (M.P.) 483113, India. Formal grievance process and external deletion request page must be completed before commercial release. This is a test notice, not a claim of final legal compliance.
         """.trimIndent()
         LegalDocType.TERMS -> """
             Life Science Academy — Terms of Use, Payments and Refunds (India)
             
-            This is an independent educational app for personal study. Unit 1 is intended to be free; the developer test build unlocks the remaining units without payment. Do not purchase anything in this test version. The intended commercial plan is a single 12-month prepaid Google Play subscription with no automatic renewal; the actual price appears at checkout. Target India price: INR 299. Payment is disabled in debug builds. Verified access ends at expiry; an online entitlement check is required at least every 30 days.
+            This is an independent educational app for personal study. Unit 1 is free without signing in; Units 2–14 are locked until verified paid access. This test build allows plan preview but no payment. Do not purchase anything in this test version. The intended commercial plan is a single 12-month prepaid Google Play subscription with no automatic renewal; the actual price appears at checkout. Target India price: INR 299. Payment is disabled in debug builds. Verified access ends at expiry; an online entitlement check is required at least every 30 days.
             
             When paid access is launched, the actual price, tax and product terms shown by Google Play at checkout will govern the purchase, subject to applicable consumer law. Refunds may be requested through Google Play or the publisher's confirmed support channel; statutory consumer remedies are not excluded. No blanket no-refund rule applies to defective or misdescribed services. Account deletion does not automatically refund a Google Play purchase. Restore access with the original linked app account and Google Play account.
             
@@ -342,7 +342,7 @@ fun LegalDocumentDialog(
         LegalDocType.DELETION -> """
             Account and Data Deletion
             
-            In the app: sign in, open Profile, select Delete Data and confirm the deletion request. Internet and recent Google authentication may be necessary. Cloud profile and chapter progress are targeted for deletion; locally cached data can be cleared in Android Settings > Apps > Life Science Academy > Storage. Google Play purchase history and any records required by law may remain. Manage prepaid access in Google Play separately; it does not auto-renew. A functional external deletion request link and verified support contact are required before public Play Store release.
+            In the app: sign in, open Profile, select Delete Data and confirm the deletion request. Internet and recent Google authentication may be necessary. Cloud profile and legacy chapter progress are targeted for deletion; local learning records are independent and can be cleared in Profile. Other locally cached data can be cleared in Android Settings > Apps > Life Science Academy > Storage. Google Play purchase history and any records required by law may remain. Manage prepaid access in Google Play separately; it does not auto-renew. A functional external deletion request link and verified support contact are required before public Play Store release.
         """.trimIndent()
     }
 

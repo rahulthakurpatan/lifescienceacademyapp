@@ -60,7 +60,8 @@ import com.example.ui.components.LegalDocumentDialog
 
 @Composable
 fun AuthScreen(
-    onAuthSuccess: () -> Unit
+    onAuthSuccess: () -> Unit,
+    onBack: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -71,20 +72,7 @@ fun AuthScreen(
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var activeLegalDoc by remember { mutableStateOf<LegalDocType?>(null) }
 
-    LaunchedEffect(Unit) {
-        attemptAutoSignIn(
-            context = context,
-            credentialManager = credentialManager,
-            onAuthSuccess = {
-                isCheckingAutoSignIn = false
-                onAuthSuccess()
-            },
-            onUnauthenticated = {
-                isCheckingAutoSignIn = false
-            },
-            scope = scope
-        )
-    }
+    LaunchedEffect(Unit) { isCheckingAutoSignIn = false }
 
     Box(
         modifier = Modifier
@@ -102,6 +90,7 @@ fun AuthScreen(
                 .padding(horizontal = 24.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            TextButton(onClick = onBack) { Text("Continue as guest") }
             Spacer(modifier = Modifier.height(8.dp))
 
             // Eyebrow tag

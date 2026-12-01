@@ -7,3 +7,5 @@ Read [PROJECT-MASTER.md](PROJECT-MASTER.md) before planning or editing. It is th
 - Never treat debug unlock as paid entitlement or raw bundled HTML as encrypted content. Do not claim production readiness from CI alone.
 - Use atomic changes, preserve concurrent commits, validate actual files, and distinguish build, device and production deployment status.
 - Update PROJECT-MASTER.md after material decisions or completed work; include verified evidence, pending gates, and superseded decisions. Docs-only edits must not need a new APK.
+
+- Indian Scholar Edition: guest-first, Unit 1 free without login, premium chapters locked without verified entitlement even in debug, progress and bookmarks device-local, public support details owner-authorized. Preserve package and pending-node labels.

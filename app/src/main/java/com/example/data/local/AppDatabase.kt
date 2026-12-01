@@ -8,6 +8,8 @@ import androidx.room.RoomDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 @Database(
     entities = [UnitEntity::class, SubunitEntity::class, ChapterEntity::class],
@@ -62,8 +64,8 @@ class BundledNotesHydrator(
     private val context: Context,
     private val dao: SyllabusDao
 ) {
-    suspend fun ensureHydrated() = withContext(Dispatchers.IO) {
-        if (dao.getUnitCount() > 0) return@withContext
+    companion object { private val lock = Mutex() }
+    suspend fun ensureHydrated() = withContext(Dispatchers.IO) { lock.withLock {
         try {
             val manifestText = context.assets.open("notes/manifest.json")
                 .bufferedReader()
@@ -154,11 +156,18 @@ class BundledNotesHydrator(
                 }
             }
 
-            dao.replaceCatalog(units, subunits, chapters)
+            val stamp = java.security.MessageDigest.getInstance("SHA-256").digest(manifestText.toByteArray()).joinToString("") { "%02x".format(it.toInt() and 255) }
+            val state = context.getSharedPreferences("catalog_snapshot", Context.MODE_PRIVATE)
+            check(units.isNotEmpty() && subunits.isNotEmpty() && chapters.isNotEmpty())
+            if (state.getString("stamp", null) != stamp || dao.getUnitCount() != units.size || dao.getSubunitCount() != subunits.size || dao.getChapterCount() != chapters.size) {
+                dao.replaceCatalog(units, subunits, chapters)
+                state.edit().putString("stamp", stamp).apply()
+            }
         } catch (e: Exception) {
             Log.e("BundledNotesHydrator", "Failed to hydrate bundled notes", e)
+            throw e
         }
-    }
+    } }
 
     private fun readAssetHtmlOrFallback(
         assetPath: String,

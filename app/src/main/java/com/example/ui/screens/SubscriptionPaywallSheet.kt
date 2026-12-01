@@ -48,7 +48,9 @@ fun SubscriptionPaywallSheet(
     billingState: BillingUiState,
     onDismiss: () -> Unit,
     onSubscribe: (Activity, SubscriptionPlanOffer) -> Unit,
-    onRestorePurchases: () -> Unit
+    onRestorePurchases: () -> Unit,
+    signedIn: Boolean = true,
+    onSignIn: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -89,7 +91,7 @@ fun SubscriptionPaywallSheet(
                 }
                 Column {
                     Text(
-                        text = "Life Science Academy Pro",
+                        text = "Life Science Academy Premium",
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -111,8 +113,17 @@ fun SubscriptionPaywallSheet(
                     modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    PaywallBenefitRow("Unit 1 (Biochemistry) stays 100% Free forever")
-                    PaywallBenefitRow("Unlock Units 2–14: Cell Bio, Mol Bio, Genetics, Ecology & Methods")
+                    PaywallBenefitRow("CSIR NET and All State SETs • 14 units, 97 subunits, 723 syllabus topics")
+                    PaywallBenefitRow("Unit 1 is free without login; unlock Units 2–14 with Premium")
+                    PaywallBenefitRow("654 published offline chapters in this test snapshot; 69 topics pending publication")
+                    PaywallBenefitRow("Beginner to advanced scientific explanations and original diagrams")
+                    PaywallBenefitRow("Scientific tables, graphs, equations and conceptual examples")
+                    PaywallBenefitRow("Part B conceptual and Part C analytical questions with explanations")
+                    PaywallBenefitRow("Misconceptions, high-yield revision, active recall and mastery checklists")
+                    PaywallBenefitRow("Device-based progress, bookmarks, resume reading and personalised themes")
+                    PaywallBenefitRow("Content updates during membership, contact support and ad-free learning")
+                    PaywallBenefitRow("Target India price ₹299 for 12 months; actual Play checkout price governs")
+                    PaywallBenefitRow("One payment, no automatic renewal; manual renewal after expiry")
                     PaywallBenefitRow("Offline reading and syllabus search")
                     PaywallBenefitRow("Restore verified access with your original account")
                 }
@@ -207,11 +218,11 @@ fun SubscriptionPaywallSheet(
             Button(
                 onClick = {
                     val activity = context as? Activity
-                    if (activity != null && selectedPlan != null) {
+                    if (!signedIn) onSignIn() else if (activity != null && selectedPlan != null) {
                         onSubscribe(activity, selectedPlan)
                     }
                 },
-                enabled = !com.example.BuildConfig.DEBUG && billingState.verifierReachable && billingState.playStoreConfigured && selectedPlan?.offerToken != null,
+                enabled = !signedIn || (!com.example.BuildConfig.DEBUG && billingState.verifierReachable && billingState.playStoreConfigured && selectedPlan?.offerToken != null),
                 shape = MaterialTheme.shapes.medium,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -223,7 +234,7 @@ fun SubscriptionPaywallSheet(
                     .testTag("subscribe_play_billing_button")
             ) {
                 Text(
-                    text = "Pay once with Google Play",
+                    text = if (!signedIn) "Sign in to unlock Premium" else if (com.example.BuildConfig.DEBUG) "Test preview · Payment disabled" else "Pay once with Google Play",
                     style = MaterialTheme.typography.labelLarge
                 )
             }

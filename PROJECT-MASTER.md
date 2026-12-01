@@ -86,7 +86,7 @@ Firebase project `gen-lang-client-0931013854`; named Firestore database `ai-stud
 | Expired reader guard and safe debug plan preview | `f136dd8b477e60a0ad99f49ab3bd9da5f44ba134` |
 | Latest verified build (2026-11-30) | [run 46476041423](https://github.com/rahulthakurpatan/lifescienceacademyapp/actions/runs/46476041423), successful; bundle audit, entitlement logic tests, compilation, APK signature verification and publishing succeeded |
 
-Latest test APK: [download](https://github.com/rahulthakurpatan/lifescienceacademyapp/releases/download/test-46476041423-1/lifescienceacademy-test.apk), 73,471,237 bytes (~73.47 MB). This is a debug prerelease, all units unlocked, no real checkout; not a production APK/AAB. Latest signing certificate (public fingerprints):
+Latest test APK: [download](https://github.com/rahulthakurpatan/lifescienceacademyapp/releases/download/test-46476041423-1/lifescienceacademy-test.apk), 73,471,237 bytes (~73.47 MB). This historical debug prerelease unlocked all units, no real checkout; superseded by Indian Scholar Edition. Not a production APK/AAB. Latest signing certificate (public fingerprints):
 - SHA-1: 5F:E8:23:73:A4:5C:F3:C3:2D:FC:52:3D:28:AE:59:8A:7E:CB:64:85
 - SHA-256: 75:29:9B:28:E8:60:7E:34:72:14:ED:93:41:FF:0C:F0:D1:B2:B1:52:22:FA:26:8F:7B:52:05:F7:83:D2:01:83
 
@@ -121,3 +121,7 @@ Before commercial launch: confirm publisher identity, support email/address and 
 
 "Continue Life Science Academy Android development. Read PROJECT-MASTER.md and AGENTS.md in rahulthakurpatan/lifescienceacademyapp, verify latest main and releases, then continue my requested task without changing the approved offline annual-prepaid model. Report actual work, verification and remaining blockers."
 
+
+## 11. Indian Scholar Edition (owner approved 2026-12-01)
+
+Guest-first app, complete catalog exploration without authentication, Unit 1 open, Units 2–14 locked until verified entitlement (including test builds). No debug all-unit override. Optional Google login from Profile/plan; purchase/restore require sign-in. No automatic sign-in popup on launch. Target branding Life Science Academy – CSIR NET and All State SETs; package unchanged. Home theme selector (Botanical default, Heritage, Royal, Maroon, Dark), Track Your Progress card, local exam/goal preferences and independent device Room database for bookmarks, mastery, reading position and approximate foreground study time. Device learning records shared across guest/sign-in on same installation; old Firestore progress retained in cloud, not automatically imported. Clear local records explicitly from Profile. Public support information supplied by owner is displayed in Profile and test privacy notice. Annual plan benefits expanded; ₹299 target and no auto-renewal unchanged. 69 pending nodes remain for later textbook development/wrapping; current 654 published chapters and source pin preserved. This section supersedes older mandatory-login and debug-unlock descriptions. Code/build/device verification must be recorded separately. No actual checkout or production launch before account reinstatement and required external setup.

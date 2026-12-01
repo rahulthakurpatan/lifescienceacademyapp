@@ -91,7 +91,7 @@ fun SyllabusExplorerScreen(
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "Unit 1 is unlocked free offline. Tap any unit to browse subunits and study chapters.",
+                    text = "Explore all 14 units without login. Unit 1 is free; premium chapters require verified access.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -282,7 +282,7 @@ private fun ChapterNodeRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 ChapterStatusPill(status = item.status)
-                OfflineReadyChip()
+                if (item.chapter.assetPath.isNotBlank()) OfflineReadyChip()
                 Text(
                     text = "${item.chapter.estimatedMinutes} min",
                     style = MaterialTheme.typography.labelSmall,

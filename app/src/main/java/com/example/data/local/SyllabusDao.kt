@@ -55,6 +55,11 @@ interface SyllabusDao {
     @Query("SELECT COUNT(*) FROM units")
     suspend fun getUnitCount(): Int
 
+    @Query("SELECT COUNT(*) FROM subunits")
+    suspend fun getSubunitCount(): Int
+    @Query("SELECT COUNT(*) FROM chapters")
+    suspend fun getChapterCount(): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertUnits(units: List<UnitEntity>)
 

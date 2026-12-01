@@ -14,6 +14,14 @@ import com.example.data.billing.BillingUiState
 import com.example.data.billing.PlayBillingManager
 import com.example.data.billing.SubscriptionPlanOffer
 import com.example.data.local.AppDatabase
+import com.example.data.local.StudyProgressDatabase
+import com.example.data.local.StudyProgressDao
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onStart
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Calendar
+import java.util.Locale
 import com.example.data.local.BundledNotesHydrator
 import com.example.data.local.ChapterEntity
 import com.example.data.local.ReaderPreferences
@@ -93,13 +101,16 @@ data class DashboardSummary(
     val nextRecommended: ChapterWithProgress? = null,
     val continueReading: ChapterWithProgress? = null,
     val overallPercent: Int = 0,
-    val overallFraction: Float = 0f
+    val overallFraction: Float = 0f,
+    val todayMinutes: Long = 0,
+    val streakDays: Int = 0
 )
 
 data class AcademyUiState(
     val isLoading: Boolean = true,
     val errorMessage: String? = null,
     val profile: UserProfile? = null,
+    val signedIn: Boolean = false,
     val units: List<UnitWithProgress> = emptyList(),
     val allChapters: List<ChapterWithProgress> = emptyList(),
     val dashboard: DashboardSummary = DashboardSummary(),
@@ -114,10 +125,10 @@ class AcademyViewModel(
     private val currentUserId: String,
     private val syllabusDao: SyllabusDao,
     private val hydrator: BundledNotesHydrator,
-    private val cloudRepository: UserCloudRepository,
+    private val cloudRepository: UserCloudRepository?,
+    private val progressDao: StudyProgressDao,
     private val prefsRepository: UserPreferencesRepository,
-    private val siteSyncRepository: HtmlSiteSyncRepository,
-    private val billingManager: PlayBillingManager
+    private val billingManager: PlayBillingManager?
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
@@ -134,29 +145,10 @@ class AcademyViewModel(
         val snackbarMessage: String? = null
     )
 
-    private sealed interface CloudSnapshot {
-        data object Loading : CloudSnapshot
-        data class Ready(
-            val profile: UserProfile?,
-            val progressMap: Map<String, ChapterProgress>
-        ) : CloudSnapshot
-        data class Error(val message: String) : CloudSnapshot
-    }
-
-    private val cloudFlow: Flow<CloudSnapshot> = combine(
-        cloudRepository.observeUserProfile(currentUserId),
-        cloudRepository.observeChapterProgress(currentUserId)
-    ) { profile, progressMap ->
-        CloudSnapshot.Ready(profile, progressMap) as CloudSnapshot
-    }.catch { error ->
-        val firestoreError = generateSequence(error) { it.cause }
-            .filterIsInstance<FirebaseFirestoreException>()
-            .firstOrNull()
-        if (firestoreError == null && error is CancellationException) throw error
-        val root = firestoreError ?: error
-        Log.w(TAG, "Cloud stream failed", root)
-        emit(CloudSnapshot.Error(root.message ?: "Unable to sync cloud progress."))
-    }
+    private val profileFlow: Flow<UserProfile?> = cloudRepository?.observeUserProfile(currentUserId)
+        ?.onStart { emit(null) }?.catch { if (it is CancellationException) throw it; emit(null) } ?: flowOf(null)
+    private val hydration = MutableStateFlow<String?>(null)
+    private val ready = MutableStateFlow(false)
 
     private data class LocalCatalog(
         val units: List<UnitEntity>,
@@ -172,26 +164,33 @@ class AcademyViewModel(
         LocalCatalog(units, subunits, chapters)
     }
 
+    private val learningFlow = combine(progressDao.observeProgress(), progressDao.observeDays(), prefsRepository.preferencesFlow) { rows, days, prefs ->
+        Triple(rows, days, prefs)
+    }
+    private val sessionFlow = combine(profileFlow, billingManager?.state ?: flowOf(BillingUiState()), ready, hydration) { profile, billing, loaded, error ->
+        Session(profile, billing, loaded, error)
+    }
+    private data class Session(val profile: UserProfile?, val billing: BillingUiState, val loaded: Boolean, val error: String?)
+
     val uiState: StateFlow<AcademyUiState> = combine(
-        localCatalogFlow,
-        cloudFlow,
-        prefsRepository.preferencesFlow,
-        billingManager.state,
-        _transientState
-    ) { catalog, cloud, prefs, billing, flags ->
-        val profile = (cloud as? CloudSnapshot.Ready)?.profile
-        val progressMap = (cloud as? CloudSnapshot.Ready)?.progressMap.orEmpty()
-        val hasPro = com.example.BuildConfig.DEBUG || (billing.activePlayProductId != null)
+        localCatalogFlow, learningFlow, sessionFlow, _transientState
+    ) { rawCatalog, learning, session, flags ->
+        val catalog = if (session.loaded && rawCatalog.chapters.isNotEmpty() && rawCatalog.subunits.isNotEmpty()) rawCatalog else LocalCatalog(emptyList(), emptyList(), emptyList())
+        val profile = session.profile
+        val billing = session.billing
+        val prefs = learning.third
+        val progressMap = learning.first.associateBy { it.chapterId }
+        val hasPro = currentUserId.isNotBlank() && billing.activePlayProductId != null
 
         val unitFreeLookup = catalog.units.associate { it.unitId to it.isFree }
         val chaptersWithProgress = catalog.chapters.map { ch ->
-            val p = progressMap[ch.chapterId]
+            val p = if (ch.assetPath.isNotBlank()) progressMap[ch.chapterId] else null
             val unitFree = unitFreeLookup[ch.unitId] ?: (ch.unitId == 1)
             ChapterWithProgress(
                 chapter = ch,
                 unitIsFree = unitFree,
                 status = p?.parsedStatus ?: ChapterStatus.NOT_STARTED,
-                scrollPercent = (p?.scrollPercent ?: 0L).toInt().coerceIn(0, 100),
+                scrollPercent = (p?.scrollPercent ?: 0).coerceIn(0, 100),
                 bookmarked = p?.bookmarked == true,
                 isLocked = !unitFree && !hasPro
             )
@@ -223,15 +222,21 @@ class AcademyViewModel(
         val inProgressCount = chaptersWithProgress.count { it.status == ChapterStatus.IN_PROGRESS }
         val overallFraction = if (totalCount == 0) 0f else masteredCount.toFloat() / totalCount.toFloat()
 
-        val continueChapter = profile?.lastStudiedChapterId?.let { lastId ->
-            chaptersWithProgress.firstOrNull { it.chapter.chapterId == lastId }
+        val continueChapter = learning.first.sortedByDescending { it.lastOpenedMs }.firstNotNullOfOrNull { row ->
+            chaptersWithProgress.firstOrNull { it.chapter.chapterId == row.chapterId && row.lastOpenedMs > 0 && !it.isLocked && it.chapter.assetPath.isNotBlank() }
         }
         val nextRecommended = chaptersWithProgress.firstOrNull {
-            !it.isLocked && it.status == ChapterStatus.IN_PROGRESS
+            !it.isLocked && it.chapter.assetPath.isNotBlank() && it.status == ChapterStatus.IN_PROGRESS
         } ?: chaptersWithProgress.firstOrNull {
-            !it.isLocked && it.status == ChapterStatus.NOT_STARTED
-        } ?: chaptersWithProgress.firstOrNull { !it.isLocked }
+            !it.isLocked && it.chapter.assetPath.isNotBlank() && it.status == ChapterStatus.NOT_STARTED
+        } ?: chaptersWithProgress.firstOrNull { !it.isLocked && it.chapter.assetPath.isNotBlank() }
 
+        val dayMap = learning.second.associate { it.day to it.seconds }
+        val cal = Calendar.getInstance()
+        val todayMinutes = (dayMap[dayKey(cal.time)] ?: 0L) / 60L
+        var streak = 0
+        if ((dayMap[dayKey(cal.time)] ?: 0L) == 0L) cal.add(Calendar.DAY_OF_YEAR,-1)
+        while ((dayMap[dayKey(cal.time)] ?: 0L) > 0L) { streak++; cal.add(Calendar.DAY_OF_YEAR,-1) }
         val dashboard = DashboardSummary(
             totalChapters = totalCount,
             masteredChapters = masteredCount,
@@ -240,13 +245,15 @@ class AcademyViewModel(
             nextRecommended = nextRecommended,
             continueReading = continueChapter,
             overallPercent = (overallFraction * 100f).toInt(),
-            overallFraction = overallFraction
+            overallFraction = overallFraction,
+            todayMinutes = todayMinutes, streakDays = streak
         )
 
         AcademyUiState(
-            isLoading = catalog.units.isEmpty() && cloud is CloudSnapshot.Loading,
-            errorMessage = (cloud as? CloudSnapshot.Error)?.message,
+            isLoading = catalog.units.isEmpty() && session.error == null,
+            errorMessage = session.error,
             profile = profile,
+            signedIn = currentUserId.isNotBlank(),
             units = unitsWithProgress,
             allChapters = chaptersWithProgress,
             dashboard = dashboard,
@@ -293,14 +300,23 @@ class AcademyViewModel(
     )
 
     init {
-        viewModelScope.launch {
-            hydrator.ensureHydrated()
+        retryCatalog()
+        if (currentUserId.isNotBlank()) {
+            viewModelScope.launch { cloudRepository?.ensureProfileInitialized(currentUserId) }
+            billingManager?.connectAndRefresh()
         }
-        viewModelScope.launch {
-            cloudRepository.ensureProfileInitialized(currentUserId)
-        }
-        billingManager.connectAndRefresh()
     }
+
+    fun retryCatalog() {
+        viewModelScope.launch {
+            hydration.value = null
+            try { hydrator.ensureHydrated(); ready.value = true }
+            catch (e: CancellationException) { throw e }
+            catch (e: Exception) { hydration.value = "Offline syllabus could not load. Tap Retry." }
+        }
+    }
+
+    private fun dayKey(date: Date): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(date)
 
     fun onSearchQueryChange(query: String) {
         _searchQuery.value = query
@@ -331,121 +347,47 @@ class AcademyViewModel(
     }
 
     fun onChapterOpened(item: ChapterWithProgress) {
-        if (item.isLocked) return
-        val nextStatus = if (item.status == ChapterStatus.NOT_STARTED) {
-            ChapterStatus.IN_PROGRESS
-        } else {
-            item.status
-        }
-        val nextScroll = if (item.scrollPercent == 0) 20 else item.scrollPercent
-        viewModelScope.launch {
-            val result = cloudRepository.recordChapterStudy(
-                userId = currentUserId,
-                currentProfile = uiState.value.profile,
-                chapterId = item.chapter.chapterId,
-                unitId = item.chapter.unitId,
-                status = nextStatus,
-                scrollPercent = nextScroll,
-                bookmarked = item.bookmarked
-            )
-            result.onFailure {
-                showSnackbar("Offline mode: reading locally (progress will sync when online).")
-            }
-        }
+        if (item.isLocked || item.chapter.assetPath.isBlank()) return
+        viewModelScope.launch { progressDao.opened(item.chapter.chapterId, System.currentTimeMillis()) }
     }
 
     fun toggleMastered(item: ChapterWithProgress) {
-        val nextStatus = if (item.status == ChapterStatus.MASTERED) {
-            ChapterStatus.IN_PROGRESS
-        } else {
-            ChapterStatus.MASTERED
-        }
-        val nextScroll = if (nextStatus == ChapterStatus.MASTERED) 100 else 50
-        viewModelScope.launch {
-            val result = cloudRepository.recordChapterStudy(
-                userId = currentUserId,
-                currentProfile = uiState.value.profile,
-                chapterId = item.chapter.chapterId,
-                unitId = item.chapter.unitId,
-                status = nextStatus,
-                scrollPercent = nextScroll,
-                bookmarked = item.bookmarked
-            )
-            result.onSuccess {
-                showSnackbar(
-                    if (nextStatus == ChapterStatus.MASTERED) {
-                        "Marked '${item.chapter.title}' as Mastered!"
-                    } else {
-                        "Moved back to In Progress."
-                    }
-                )
-            }.onFailure {
-                showSnackbar("Could not sync progress right now.")
-            }
-        }
+        if (item.isLocked || item.chapter.assetPath.isBlank()) return
+        viewModelScope.launch { progressDao.toggleMastered(item.chapter.chapterId) }
     }
-
     fun toggleBookmark(item: ChapterWithProgress) {
-        val nextBookmark = !item.bookmarked
-        viewModelScope.launch {
-            val result = cloudRepository.recordChapterStudy(
-                userId = currentUserId,
-                currentProfile = uiState.value.profile,
-                chapterId = item.chapter.chapterId,
-                unitId = item.chapter.unitId,
-                status = item.status,
-                scrollPercent = item.scrollPercent,
-                bookmarked = nextBookmark
-            )
-            result.onSuccess {
-                showSnackbar(if (nextBookmark) "Saved to Bookmarks." else "Removed from Bookmarks.")
-            }.onFailure {
-                showSnackbar("Could not update bookmark.")
-            }
-        }
+        if (item.chapter.assetPath.isBlank()) { showSnackbar("Chapter pending publication."); return }
+        viewModelScope.launch { progressDao.toggleBookmark(item.chapter.chapterId) }
     }
-
+    fun recordPosition(item: ChapterWithProgress, percent: Int) {
+        if (item.isLocked || item.chapter.assetPath.isBlank()) return
+        viewModelScope.launch { progressDao.position(item.chapter.chapterId, percent) }
+    }
+    fun recordStudyTime(item: ChapterWithProgress, seconds: Long) {
+        if (item.isLocked || item.chapter.assetPath.isBlank()) return
+        viewModelScope.launch { progressDao.addTime(dayKey(Date()), seconds) }
+    }
+    fun clearLocalProgress() {
+        viewModelScope.launch { progressDao.clearAll(); showSnackbar("Device progress cleared.") }
+    }
     fun updateTargetExam(exam: TargetExam) {
-        viewModelScope.launch {
-            cloudRepository.updateStudyPreferences(userId = currentUserId, targetExam = exam)
-                .onSuccess { showSnackbar("Target exam updated to ${exam.shortLabel}.") }
-                .onFailure { showSnackbar("Failed to update target exam.") }
-        }
+        viewModelScope.launch { prefsRepository.setTargetExam(exam) }
     }
-
     fun updateDailyGoal(minutes: Int) {
-        viewModelScope.launch {
-            cloudRepository.updateStudyPreferences(userId = currentUserId, dailyGoalMinutes = minutes)
-                .onSuccess { showSnackbar("Daily goal set to $minutes min.") }
-                .onFailure { showSnackbar("Failed to update daily goal.") }
-        }
+        viewModelScope.launch { prefsRepository.setDailyGoal(minutes) }
     }
-
-    fun importFromGithubPages(url: String) {
-        viewModelScope.launch {
-            _transientState.update { it.copy(isSyncingSite = true) }
-            cloudRepository.updateStudyPreferences(userId = currentUserId, githubPagesUrl = url)
-            val onlyFree = !(com.example.BuildConfig.DEBUG || uiState.value.billingState.activePlayProductId != null)
-            val result = siteSyncRepository.syncFromGithubPages(url, onlyFreeUnit = onlyFree)
-            _transientState.update {
-                it.copy(isSyncingSite = false, snackbarMessage = result.message)
-            }
-        }
-    }
-
     fun launchSubscriptionPurchase(activity: Activity, plan: SubscriptionPlanOffer) {
-        billingManager.launchSubscriptionPurchase(activity, plan)
+        billingManager?.launchSubscriptionPurchase(activity, plan)
     }
-
     fun restorePurchases() {
-        billingManager.queryActiveSubscriptions()
+        billingManager?.queryActiveSubscriptions()
         showSnackbar("Checking verified annual access...")
     }
 
     fun deleteAccountAndCloudData(onAccountDeleted: () -> Unit) {
         viewModelScope.launch {
             _transientState.update { it.copy(isDeletingAccount = true) }
-            val dataResult = cloudRepository.deleteAllUserCloudData(currentUserId)
+            val dataResult = cloudRepository?.deleteAllUserCloudData(currentUserId) ?: Result.failure(IllegalStateException("Sign in required"))
             if (dataResult.isFailure) {
                 _transientState.update {
                     it.copy(
@@ -458,7 +400,9 @@ class AcademyViewModel(
             try {
                 Firebase.auth.currentUser?.delete()?.await()
             } catch (e: Exception) {
-                Log.w(TAG, "Auth account deletion requires recent login; signing out after cloud wipe", e)
+                Log.w(TAG, "Auth account deletion requires recent login", e)
+                _transientState.update { it.copy(isDeletingAccount = false, snackbarMessage = "Sign in again to complete account deletion.") }
+                return@launch
             }
             _transientState.update { it.copy(isDeletingAccount = false) }
             onAccountDeleted()
@@ -474,12 +418,12 @@ class AcademyViewModel(
     }
 
     fun clearBillingMessage() {
-        billingManager.clearMessage()
+        billingManager?.clearMessage()
     }
 
     override fun onCleared() {
         super.onCleared()
-        billingManager.endConnection()
+        billingManager?.endConnection()
     }
 
     companion object {
@@ -489,23 +433,23 @@ class AcademyViewModel(
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY]) as Application
                 val databaseId = app.getString(R.string.firestore_database_id)
-                val firestore = FirebaseFirestore.getInstance(databaseId)
+                val firestore = if (currentUserId.isNotBlank()) FirebaseFirestore.getInstance(databaseId) else null
                 val roomDb = AppDatabase.getInstance(app)
                 val dao = roomDb.syllabusDao()
-                val cloudRepo = UserCloudRepository(firestore)
+                val cloudRepo = firestore?.let { UserCloudRepository(it) }
                 val hydrator = BundledNotesHydrator(app, dao)
                 val prefsRepo = UserPreferencesRepository(app)
-                val siteSyncRepo = HtmlSiteSyncRepository(dao)
+                val progressDao = StudyProgressDatabase.get(app).progressDao()
 
                 lateinit var vmRef: AcademyViewModel
-                val billingManager = PlayBillingManager(app, currentUserId)
+                val billingManager = if (currentUserId.isNotBlank()) PlayBillingManager(app, currentUserId) else null
                 vmRef = AcademyViewModel(
                     currentUserId = currentUserId,
                     syllabusDao = dao,
                     hydrator = hydrator,
                     cloudRepository = cloudRepo,
                     prefsRepository = prefsRepo,
-                    siteSyncRepository = siteSyncRepo,
+                    progressDao = progressDao,
                     billingManager = billingManager
                 )
                 vmRef

@@ -1,7 +1,8 @@
 <resources>
     <string name="app_name">Life Science Academy</string>
+    <string name="product_name">Life Science Academy – CSIR NET and All State SETs</string>
     <string name="auth_subtitle">CSIR-UGC NET &amp; All State SET Life Sciences</string>
-    <string name="auth_headline">Master all 14 Life Sciences Units, completely offline.</string>
+    <string name="auth_headline">Explore the syllabus freely. Sign in only for premium access and purchase restore.</string>
     <string name="auth_sign_in_google">Sign in with Google</string>
     <string name="auth_disclaimer">Independent educational companion. Not affiliated with CSIR, NTA, UGC, or any State SET examination authority.</string>
     <string name="nav_home">Home</string>

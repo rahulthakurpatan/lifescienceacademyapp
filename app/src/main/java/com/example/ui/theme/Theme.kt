@@ -8,15 +8,19 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 
 enum class ThemeMode(val label: String) {
     SYSTEM("System Default"),
-    WARM_PAPER("Warm Paper"),
-    HIGH_CONTRAST_DARK("High-Contrast Dark");
+    WARM_PAPER("Botanical"),
+    HERITAGE("Heritage"),
+    ROYAL("Royal"),
+    MAROON("Maroon"),
+    HIGH_CONTRAST_DARK("Dark");
 
     companion object {
         fun fromStored(value: String?): ThemeMode =
-            entries.firstOrNull { it.name == value } ?: SYSTEM
+            entries.firstOrNull { it.name == value } ?: WARM_PAPER
     }
 }
 
@@ -92,14 +96,32 @@ fun LifeScienceAcademyTheme(
 ) {
     val isDark = when (themeMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.WARM_PAPER -> false
         ThemeMode.HIGH_CONTRAST_DARK -> true
+        else -> false
     }
 
+    val palette = when(themeMode) {
+        ThemeMode.HERITAGE -> indianPalette(Color(0xFF8B3A19), Color(0xFFFFF8ED), Color(0xFFF3DFC0), Color(0xFF713818))
+        ThemeMode.ROYAL -> indianPalette(Color(0xFF183767), Color(0xFFF8F8F4), Color(0xFFE2E9F4), Color(0xFF183767))
+        ThemeMode.MAROON -> indianPalette(Color(0xFF70233D), Color(0xFFFFF7F0), Color(0xFFF1DFE5), Color(0xFF70233D))
+        else -> indianPalette(Color(0xFF164B35), Color(0xFFF4F7EF), Color(0xFFDCEAD6), Color(0xFF173F2B))
+    }
     MaterialTheme(
-        colorScheme = if (isDark) HighContrastDarkColorScheme else WarmPaperLightColorScheme,
+        colorScheme = if (isDark) HighContrastDarkColorScheme else palette,
         typography = AcademyTypography,
         shapes = AcademyShapes,
         content = content
     )
 }
+
+private fun indianPalette(primary: Color, background: Color, container: Color, ink: Color) =
+    WarmPaperLightColorScheme.copy(primary = primary, onPrimary = Color.White,
+        primaryContainer = container, onPrimaryContainer = ink,
+        secondary = primary, onSecondary = Color.White,
+        secondaryContainer = container, onSecondaryContainer = ink,
+        tertiary = Color(0xFF80521B), onTertiary = Color.White,
+        tertiaryContainer = Color(0xFFF6E4BD), onTertiaryContainer = Color(0xFF513609),
+        background = background, onBackground = ink, surface = Color(0xFFFFFDF8),
+        onSurface = ink, surfaceVariant = container, onSurfaceVariant = ink,
+        surfaceContainerLow = background, surfaceContainer = container,
+        surfaceContainerHigh = container)

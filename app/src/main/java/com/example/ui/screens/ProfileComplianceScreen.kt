@@ -74,18 +74,17 @@ fun ProfileComplianceScreen(
     onSelectThemeMode: (ThemeMode) -> Unit,
     onOpenProPaywall: () -> Unit,
     onRestorePurchases: () -> Unit,
-    onImportFromGithubPages: (String) -> Unit,
+    onSignIn: () -> Unit,
+    onClearLocalProgress: () -> Unit,
     onSignOut: () -> Unit,
     onDeleteAccountConfirmed: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val profile = uiState.profile
-    val hasPro = com.example.BuildConfig.DEBUG || uiState.billingState.activePlayProductId != null
+    val hasPro = uiState.billingState.activePlayProductId != null
 
-    var githubUrlInput by remember(profile?.githubPagesUrl) {
-        mutableStateOf(profile?.githubPagesUrl ?: UserProfile.DEFAULT_GITHUB_PAGES_URL)
-    }
+    var confirmClearLocal by remember { mutableStateOf(false) }
     var activeLegalDoc by remember { mutableStateOf<LegalDocType?>(null) }
     var showDeleteConfirmStep1 by remember { mutableStateOf(false) }
     var showDeleteConfirmStep2 by remember { mutableStateOf(false) }
@@ -149,7 +148,7 @@ fun ProfileComplianceScreen(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = profile?.displayName ?: "Life Science Scholar",
+                            text = profile?.displayName ?: if (uiState.signedIn) "Life Science Scholar" else "Guest Scholar",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -170,7 +169,7 @@ fun ProfileComplianceScreen(
                             }
                         ) {
                             Text(
-                                text = if (com.example.BuildConfig.DEBUG) "TEST MODE · ALL 14 UNITS" else if (hasPro) "PRO SCHOLAR · ALL 14 UNITS" else "FREE PLAN · UNIT 1 UNLOCKED",
+                                text = if (hasPro) "PRO SCHOLAR · ALL 14 UNITS" else "FREE PLAN · UNIT 1 UNLOCKED",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (hasPro) {
                                     MaterialTheme.colorScheme.onPrimaryContainer
@@ -185,6 +184,13 @@ fun ProfileComplianceScreen(
             }
         }
 
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (!uiState.signedIn) Button(onClick = onSignIn, modifier = Modifier.fillMaxWidth()) { Text("Sign in with Google") }
+                Text("Learning progress is stored on this device, independent of login.", style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = { confirmClearLocal = true }) { Text("Clear device learning progress") }
+            }
+        }
         // 2. Subscription Management (Google Play Billing)
         item {
             ScholarPaperCard(modifier = Modifier.fillMaxWidth()) {
@@ -208,7 +214,7 @@ fun ProfileComplianceScreen(
                     }
                     Text(
                         text = if (hasPro) {
-                            if (com.example.BuildConfig.DEBUG) "Developer test mode: all chapters unlocked. Real payments disabled." else "Verified access until ${java.text.DateFormat.getDateInstance().format(java.util.Date(uiState.billingState.expiryMs ?: 0L))}."
+                            "Verified access until ${java.text.DateFormat.getDateInstance().format(java.util.Date(uiState.billingState.expiryMs ?: 0L))}."
                         } else {
                             "Unit 1 is free. Pay once for 12 months of premium access. No automatic renewal."
                         },
@@ -232,7 +238,7 @@ fun ProfileComplianceScreen(
                             },
                             modifier = Modifier.testTag("profile_subscription_button")
                         ) {
-                            Text(if (com.example.BuildConfig.DEBUG) "Preview plan" else if (hasPro) "Manage in Play Store" else "Get 12-Month Access")
+                            Text(if (hasPro && !com.example.BuildConfig.DEBUG) "Manage in Play Store" else "Preview Plan")
                         }
                         OutlinedButton(
                             onClick = onRestorePurchases,
@@ -262,7 +268,7 @@ fun ProfileComplianceScreen(
                     ) {
                         TargetExam.entries.forEach { exam ->
                             FilterChip(
-                                selected = profile?.parsedTargetExam == exam,
+                                selected = uiState.preferences.targetExam == exam,
                                 onClick = { onSelectTargetExam(exam) },
                                 label = { Text(exam.shortLabel, style = MaterialTheme.typography.labelMedium) }
                             )
@@ -278,7 +284,7 @@ fun ProfileComplianceScreen(
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(30, 45, 60, 90, 120).forEach { mins ->
                             FilterChip(
-                                selected = (profile?.dailyGoalMinutes ?: 45L).toInt() == mins,
+                                selected = uiState.preferences.dailyGoalMinutes == mins,
                                 onClick = { onSelectDailyGoal(mins) },
                                 label = { Text("${mins}m", style = MaterialTheme.typography.labelMedium) }
                             )
@@ -331,6 +337,23 @@ fun ProfileComplianceScreen(
             }
         }
 
+        item {
+            ScholarPaperCard(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Contact & Support", style = MaterialTheme.typography.titleLarge)
+                    Text("Your Support Manager", style = MaterialTheme.typography.labelMedium)
+                    Text("Rahul Singh Thakur", style = MaterialTheme.typography.titleMedium)
+                    Text("Life Science Academy – CSIR NET and All State SETs")
+                    Text("+91 7999145352")
+                    Text("rahulthakurpatan@gmail.com")
+                    Text("257-B, Ward No. 07, Patan, Jabalpur (M.P.) 483113, India")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:+917999145352"))) } }) { Text("Call Support") }
+                        OutlinedButton(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:rahulthakurpatan@gmail.com"))) } }) { Text("Email") }
+                    }
+                }
+            }
+        }
         // 5. Legal & Play Store Compliance Hub
         item {
             ScholarPaperCard(modifier = Modifier.fillMaxWidth()) {
@@ -378,7 +401,7 @@ fun ProfileComplianceScreen(
                         modifier = Modifier.padding(vertical = 6.dp)
                     )
 
-                    Row(
+                    if (uiState.signedIn) Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
@@ -427,13 +450,15 @@ fun ProfileComplianceScreen(
         LegalDocumentDialog(docType = doc, onDismiss = { activeLegalDoc = null })
     }
 
+    if (confirmClearLocal) AlertDialog(onDismissRequest = { confirmClearLocal = false }, title = { Text("Clear local progress?") }, text = { Text("This deletes study progress and bookmarks on this device.") }, confirmButton = { TextButton(onClick = { confirmClearLocal = false; onClearLocalProgress() }) { Text("Clear") } }, dismissButton = { TextButton(onClick = { confirmClearLocal = false }) { Text("Cancel") } })
+
     if (showDeleteConfirmStep1) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirmStep1 = false },
             title = { Text("Delete Account & Cloud Progress?") },
             text = {
                 Text(
-                    "This will permanently delete your profile, chapter mastery records, study streak, and bookmarks from Cloud Firestore. Active Google Play subscriptions must still be cancelled in Google Play Subscriptions."
+                    "This will permanently delete your profile, chapter mastery records, study streak, and bookmarks from Cloud Firestore. Prepaid access does not auto-renew. Local learning data is separate and can be cleared from Profile."
                 )
             },
             confirmButton = {

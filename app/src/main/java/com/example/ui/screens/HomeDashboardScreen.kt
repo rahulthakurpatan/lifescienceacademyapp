@@ -24,6 +24,8 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.WorkspacePremium
+import androidx.compose.material3.FilterChip
+import com.example.ui.theme.ThemeMode
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -57,14 +59,16 @@ fun HomeDashboardScreen(
     onOpenUnitInSyllabus: (Int) -> Unit,
     onOpenSearch: () -> Unit,
     onOpenProPaywall: () -> Unit,
+    onSelectTheme: (ThemeMode) -> Unit = {},
+    onSignIn: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val profile = uiState.profile
     val dashboard = uiState.dashboard
     val firstName = profile?.displayName?.substringBefore(" ")?.takeIf { it.isNotBlank() } ?: "Scholar"
-    val streak = profile?.streakDays ?: 0L
-    val examLabel = profile?.parsedTargetExam?.shortLabel ?: "CSIR NET"
-    val hasPro = com.example.BuildConfig.DEBUG || uiState.billingState.activePlayProductId != null
+    val streak = dashboard.streakDays
+    val examLabel = uiState.preferences.targetExam.shortLabel
+    val hasPro = uiState.billingState.activePlayProductId != null
 
     LazyColumn(
         modifier = modifier
@@ -74,6 +78,28 @@ fun HomeDashboardScreen(
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
+        // Academy brand and Indian themes
+        item {
+            Surface(color = MaterialTheme.colorScheme.primary, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("LIFE SCIENCE ACADEMY", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.headlineSmall)
+                    Text("CSIR NET and All State SETs", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.titleSmall)
+                    Text("विद्या • विज्ञान • सफलता", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.bodyMedium)
+                    Text("Learn • Understand • Master", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelMedium)
+                    if (!uiState.signedIn) TextButton(onClick = onSignIn) { Text("Guest mode · Sign in for Premium", color = MaterialTheme.colorScheme.onPrimary) }
+                }
+            }
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Choose your theme", style = MaterialTheme.typography.titleMedium)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(ThemeMode.entries.filter { it != ThemeMode.SYSTEM }) { mode ->
+                        FilterChip(selected = uiState.preferences.themeMode == mode, onClick = { onSelectTheme(mode) }, label = { Text(mode.label) })
+                    }
+                }
+            }
+        }
         // 1. Greeting & Streak Header
         item {
             Row(
@@ -89,7 +115,7 @@ fun HomeDashboardScreen(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Welcome back, $firstName",
+                        text = "Namaste, $firstName",
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground,
                         maxLines = 1,
@@ -196,12 +222,12 @@ fun HomeDashboardScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "Syllabus Readiness",
+                                text = "Track Your Progress",
                                 style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "${dashboard.masteredChapters} of ${dashboard.totalChapters} nodes mastered across 14 Units.",
+                                text = "${dashboard.masteredChapters} of ${dashboard.totalChapters} topics mastered · Saved on this device",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -215,10 +241,11 @@ fun HomeDashboardScreen(
                                     label = "Saved"
                                 )
                                 MiniMetric(
-                                    value = "${profile?.dailyGoalMinutes ?: 45}m",
-                                    label = "Goal"
+                                    value = "${(dashboard.totalChapters-dashboard.masteredChapters-dashboard.inProgressChapters).coerceAtLeast(0)}",
+                                    label = "Left"
                                 )
                             }
+                            Text("Today: ${dashboard.todayMinutes} / ${uiState.preferences.dailyGoalMinutes} min · ${dashboard.streakDays} day streak", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }

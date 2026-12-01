@@ -94,4 +94,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          gh release create "$tag" dist/lifescienceacademy-test.apk --target "$GITHUB_SHA" --title "Life Science Academy test APK" --notes "Debug-signed owner test build. All chapters unlocked; real checkout disabled. Annual prepaid plan preview. Not a production or Play Store release. Firebase sign-in requires the new signing certificate." --prerelease
+          gh release create "$tag" dist/lifescienceacademy-test.apk --target "$GITHUB_SHA" --title "Life Science Academy test APK" --notes "Indian Scholar guest-first test build. Unit 1 free, premium locked; real checkout disabled. Annual prepaid plan preview. Not a production or Play Store release. Firebase sign-in requires the new signing certificate." --prerelease

@@ -3,6 +3,12 @@ package com.example.ui.screens
 import android.annotation.SuppressLint
 import android.graphics.Color
 import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -73,7 +79,9 @@ fun ChapterReaderScreen(
     onCycleThemeMode: () -> Unit,
     onAdjustFontScale: (Int) -> Unit,
     onNavigateChapter: (ChapterWithProgress) -> Unit,
-    onMarkOpened: () -> Unit
+    onMarkOpened: () -> Unit,
+    onPosition: (Int) -> Unit = {},
+    onStudySeconds: (Long) -> Unit = {}
 ) {
     BackHandler(onBack = onBack)
 
@@ -84,8 +92,8 @@ fun ChapterReaderScreen(
     val systemDark = isSystemInDarkTheme()
     val isDarkEffective = when (themeMode) {
         ThemeMode.SYSTEM -> systemDark
-        ThemeMode.WARM_PAPER -> false
         ThemeMode.HIGH_CONTRAST_DARK -> true
+        else -> false
     }
 
     val context = LocalContext.current
@@ -94,6 +102,13 @@ fun ChapterReaderScreen(
             if (chapterItem.chapter.assetPath.isBlank()) chapterItem.chapter.htmlContent
             else runCatching { context.assets.open(chapterItem.chapter.assetPath).bufferedReader().use { it.readText() } }
                 .getOrElse { "<p>Bundled chapter could not be opened. Please install the verified Academy build.</p>" }
+        }
+    }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val recordTime by rememberUpdatedState(onStudySeconds)
+    LaunchedEffect(chapterItem.chapter.chapterId, bundledHtml.isNotBlank(), lifecycle) {
+        if (bundledHtml.isNotBlank() && chapterItem.chapter.assetPath.isNotBlank()) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) { delay(15000L); recordTime(15L) }
         }
     }
     val styledHtml = remember(
@@ -235,6 +250,7 @@ fun ChapterReaderScreen(
 
                         // Primary Mark Mastered button
                         Button(
+                            enabled = chapterItem.chapter.assetPath.isNotBlank(),
                             onClick = onToggleMastered,
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
@@ -341,6 +357,9 @@ fun ChapterReaderScreen(
             OfflineHtmlWebView(
                 styledHtml = styledHtml,
                 isDark = isDarkEffective,
+                initialPercent = chapterItem.scrollPercent,
+                contentReady = bundledHtml.isNotBlank() && chapterItem.chapter.assetPath.isNotBlank(),
+                onPosition = onPosition,
                 modifier = Modifier
                     .fillMaxSize()
                     .testTag("reader_webview")
@@ -354,8 +373,14 @@ fun ChapterReaderScreen(
 private fun OfflineHtmlWebView(
     styledHtml: String,
     isDark: Boolean,
+    initialPercent: Int,
+    contentReady: Boolean,
+    onPosition: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val positionCallback by rememberUpdatedState(onPosition)
+    val savedPercent by rememberUpdatedState(initialPercent)
+    val ready by rememberUpdatedState(contentReady)
     AndroidView(
         modifier = modifier,
         factory = { context ->
@@ -369,6 +394,28 @@ private fun OfflineHtmlWebView(
                 settings.displayZoomControls = false
                 settings.loadWithOverviewMode = true
                 settings.useWideViewPort = true
+                var restored = false
+                var last = -1
+                webViewClient = object : WebViewClient() {
+                    override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) { restored = false }
+                    override fun onPageFinished(view: WebView, url: String?) {
+                        view.postDelayed({
+                            if (ready) {
+                                val range = (view.contentHeight * view.scale - view.height).toInt().coerceAtLeast(0)
+                                view.scrollTo(0, range * savedPercent / 100)
+                                last = savedPercent
+                                restored = true
+                            }
+                        }, 250L)
+                    }
+                }
+                setOnScrollChangeListener { _, _, y, _, _ ->
+                    val range = (contentHeight * scale - height).toInt()
+                    if (restored && ready && range > 0) {
+                        val percent = (y.toLong() * 100 / range).toInt().coerceIn(0,100)
+                        if (percent != last) { last = percent; positionCallback(percent) }
+                    }
+                }
             }
         },
         update = { webView ->

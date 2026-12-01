@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.ui.theme.ThemeMode
+import com.example.data.remote.TargetExam
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -16,9 +17,11 @@ private val Context.academyDataStore: DataStore<Preferences> by preferencesDataS
 )
 
 data class ReaderPreferences(
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themeMode: ThemeMode = ThemeMode.WARM_PAPER,
     val readerFontScale: Int = 100,
-    val recentSearches: List<String> = emptyList()
+    val recentSearches: List<String> = emptyList(),
+    val targetExam: TargetExam = TargetExam.CSIR_NET,
+    val dailyGoalMinutes: Int = 45
 )
 
 class UserPreferencesRepository(context: Context) {
@@ -26,6 +29,8 @@ class UserPreferencesRepository(context: Context) {
 
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val TARGET_EXAM = stringPreferencesKey("local_target_exam")
+        val DAILY_GOAL = intPreferencesKey("local_daily_goal")
         val READER_FONT_SCALE = intPreferencesKey("reader_font_scale")
         val RECENT_SEARCHES = stringPreferencesKey("recent_searches")
     }
@@ -42,9 +47,14 @@ class UserPreferencesRepository(context: Context) {
         ReaderPreferences(
             themeMode = mode,
             readerFontScale = scale,
-            recentSearches = searches
+            recentSearches = searches,
+            targetExam = TargetExam.fromWire(prefs[Keys.TARGET_EXAM]),
+            dailyGoalMinutes = (prefs[Keys.DAILY_GOAL] ?: 45).coerceIn(15,480)
         )
     }
+
+    suspend fun setTargetExam(exam: TargetExam) { dataStore.edit { it[Keys.TARGET_EXAM] = exam.name } }
+    suspend fun setDailyGoal(minutes: Int) { dataStore.edit { it[Keys.DAILY_GOAL] = minutes.coerceIn(15,480) } }
 
     suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { it[Keys.THEME_MODE] = mode.name }
