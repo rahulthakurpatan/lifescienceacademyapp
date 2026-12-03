@@ -15,6 +15,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.example.ui.components.PremiumPriceChip
+import com.example.ui.components.PremiumPriceBlack
+import com.example.ui.components.PremiumPriceGreen
 import com.example.ui.components.LegalDocType
 import com.example.ui.components.LegalDocumentDialog
 import com.example.BuildConfig
@@ -50,7 +53,7 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, totalTopic
         reference=current?.reference.orEmpty()
         admin=r.isAdmin()
         cfg=r.config()
-        pilotAllowed=r.isPilotAllowed()
+        pilotAllowed=cfg?.publicCheckout==true || r.isPilotAllowed()
         if(admin && showAdmin) adminOrders=r.listOrders()
     }
     fun launchTask(task: suspend () -> Unit) {
@@ -73,7 +76,10 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, totalTopic
             Text("Life Science Academy Premium",style=MaterialTheme.typography.titleLarge,modifier=Modifier.weight(1f))
             TextButton(onClick=onDismiss){Text("Close")}
           }
-          Text("₹299 • 12 months • No automatic renewal",style=MaterialTheme.typography.titleMedium)
+          Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            PremiumPriceChip()
+            Text("12 months • One payment\nNo automatic renewal",style=MaterialTheme.typography.bodyMedium)
+          }
           Row(Modifier.fillMaxWidth().padding(vertical=8.dp), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             FilterChip(selected=benefitsPage,onClick={benefitsPage=true},label={Text("All benefits")},modifier=Modifier.testTag("all_benefits_tab"))
             FilterChip(selected=!benefitsPage,onClick={benefitsPage=false},label={Text("Payment & access")},modifier=Modifier.testTag("payment_access_tab"))
@@ -87,7 +93,7 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, totalTopic
           } else {
           Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             if(!BuildConfig.SPARK_CHECKOUT_ENABLED || BuildConfig.DEBUG) Text("RELEASE CANDIDATE — real UPI checkout disabled.",color=MaterialTheme.colorScheme.error)
-            else Text("Controlled UPI pilot — payment is only available to invited accounts. Do not pay until you are invited.",style=MaterialTheme.typography.bodyMedium)
+            else Text(if(cfg?.enabled!=true) "New payments are currently closed." else if(cfg?.publicCheckout==true) "Annual membership • Manual UPI verification" else "Controlled UPI pilot — invited accounts only.",style=MaterialTheme.typography.bodyMedium)
             if(repo==null) {
                 Button(onClick=onSignIn,modifier=Modifier.fillMaxWidth()){Text("Sign in with Google")}
             } else {
@@ -106,10 +112,10 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, totalTopic
                     }
                     TextButton(onClick={legalDoc=LegalDocType.TERMS}){Text("Read payment & refund terms")}
                     Button(enabled=!busy && !BuildConfig.DEBUG && BuildConfig.SPARK_CHECKOUT_ENABLED && pilotAllowed && c?.enabled==true && c.valid && !hasActiveAccess && accepted,
-                        onClick={confirmPay=true},modifier=Modifier.fillMaxWidth()){Text(if(o?.status=="created") "Open UPI again — ₹299" else "Subscribe now — ₹299")}
+                        onClick={confirmPay=true},modifier=Modifier.fillMaxWidth(), colors=ButtonDefaults.buttonColors(containerColor=PremiumPriceBlack,contentColor=PremiumPriceGreen,disabledContainerColor=MaterialTheme.colorScheme.surfaceVariant,disabledContentColor=MaterialTheme.colorScheme.onSurfaceVariant)){Text(if(o?.status=="created") "Open UPI again — ₹299" else "Subscribe now — ₹299")}
                 }
                 if(!pilotAllowed) Text("This account is not invited for new pilot payments. You can still report an existing payment or restore access.")
-                if(confirmPay) AlertDialog(onDismissRequest={confirmPay=false},title={Text("Pay ₹299 once?")},text={Text("If you have already paid, cancel and submit your bank reference instead. Verify the merchant name in your UPI app.")},
+                if(confirmPay) AlertDialog(onDismissRequest={confirmPay=false},title={Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){Text("Pay once");PremiumPriceChip()}},text={Text("If you have already paid, cancel and submit your bank reference instead. Verify the merchant name in your UPI app.")},
                     confirmButton={TextButton(onClick={confirmPay=false;launchTask {
                         val created=r.create()
                         current=created
@@ -145,7 +151,7 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, totalTopic
                             Card(Modifier.fillMaxWidth()) {
                                 Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                                     Text(a.email);Text(a.orderId,style=MaterialTheme.typography.bodySmall)
-                                    Text("₹299 | "+a.status+" | "+(a.reference ?: "No reference"))
+                                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){PremiumPriceChip();Text(a.status+" | "+(a.reference ?: "No reference"),modifier=Modifier.weight(1f))}
                                     if(a.status=="reported") {
                                         Row { Checkbox(checked=confirmedOrder==a.orderId,onCheckedChange={confirmedOrder=if(it)a.orderId else null});Text("I verified the actual bank credit and reference.") }
                                         Button(enabled=!busy && BuildConfig.SPARK_CHECKOUT_ENABLED && confirmedOrder==a.orderId,onClick={launchTask { r.review(a,"approve",true);confirmedOrder=null;adminOrders=r.listOrders() }}){Text("Verify & activate")}
@@ -203,7 +209,7 @@ private fun SparkPremiumBenefits(totalTopics: Int, publishedTopics: Int) {
             SparkBenefitRow("Content updates during membership when published and included in an app update")
             HorizontalDivider()
             Text("Membership & payment", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            SparkBenefitRow("₹299 for 12 months from verified activation, one upfront payment; no automatic renewal")
+            SparkBenefitRow("12 months from verified activation, one upfront payment; no automatic renewal")
             SparkBenefitRow("Manual UPI payment and bank credit verification before Premium access is activated")
             SparkBenefitRow("Restore verified access using your original Google account")
             SparkBenefitRow("Offline Premium reading after activation; online recheck at least every 30 days, after a device reboot, and at expiry")

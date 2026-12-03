@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.PremiumPriceChip
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -355,7 +356,7 @@ fun HomeDashboardScreen(
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
                             Text(
-                                text = "Unit 1 is free forever. Upgrade via Google Play for full CSIR NET & SET coverage.",
+                                text = if(com.example.BuildConfig.SPARK_MANUAL_UPI) "Unit 1 is free. Unlock published Premium chapters for 12 months." else "Unit 1 is free forever. Upgrade via Google Play for full CSIR NET & SET coverage.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
                             )
@@ -368,7 +369,7 @@ fun HomeDashboardScreen(
                                 contentColor = MaterialTheme.colorScheme.onTertiary
                             )
                         ) {
-                            Text("Go Pro", style = MaterialTheme.typography.labelLarge)
+                            if(com.example.BuildConfig.SPARK_MANUAL_UPI) PremiumPriceChip() else Text("Go Pro", style = MaterialTheme.typography.labelLarge)
                         }
                     }
                 }

@@ -1,6 +1,6 @@
 {
   "firestore": {
-    "rules": "docs/firestore-spark-stage3-pilot.rules"
+    "rules": "docs/firestore-spark-stage4-release.rules"
   },
   "emulators": {
     "firestore": {

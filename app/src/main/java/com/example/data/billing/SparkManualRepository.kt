@@ -17,7 +17,7 @@ import java.util.Calendar
 import java.util.TimeZone
 import java.util.UUID
 
-internal data class SparkConfig(val enabled: Boolean, val upi: String, val whatsapp: String, val payee: String) {
+internal data class SparkConfig(val enabled: Boolean, val upi: String, val whatsapp: String, val payee: String, val publicCheckout: Boolean = false) {
     val valid: Boolean get() = upi.matches(Regex("^[A-Za-z0-9._-]+@[A-Za-z0-9._-]+$")) &&
         whatsapp.matches(Regex("^91[0-9]{10}$")) && payee.isNotBlank()
 }
@@ -38,7 +38,7 @@ internal class SparkManualRepository(context: Context, private val uid: String) 
     suspend fun config(): SparkConfig {
         user()
         val s = db.collection("lsaPaymentConfig").document("current").get(Source.SERVER).await()
-        return SparkConfig(s.getBoolean("enabled") == true,s.getString("upi").orEmpty(),s.getString("whatsapp").orEmpty(),s.getString("payee").orEmpty())
+        return SparkConfig(s.getBoolean("enabled") == true,s.getString("upi").orEmpty(),s.getString("whatsapp").orEmpty(),s.getString("payee").orEmpty(),s.getBoolean("publicCheckout")==true)
     }
     suspend fun isPilotAllowed(): Boolean {
         val u=user()
@@ -69,7 +69,7 @@ internal class SparkManualRepository(context: Context, private val uid: String) 
     }
     suspend fun create(): SparkOrder {
         check(!com.example.BuildConfig.DEBUG && com.example.BuildConfig.SPARK_CHECKOUT_ENABLED) { "Candidate build: no real payment." }
-        val u = user(); val cfg = config(); check(cfg.enabled && cfg.valid && isPilotAllowed()) { "Checkout not available for this account." }
+        val u = user(); val cfg = config(); check(cfg.enabled && cfg.valid && (cfg.publicCheckout || isPilotAllowed())) { "Checkout not available for this account." }
         val now = clock()
         val ref = orders.document(uid)
         val id = "LSA-"+UUID.randomUUID().toString()
@@ -143,7 +143,7 @@ internal class SparkManualRepository(context: Context, private val uid: String) 
     }
     suspend fun pay(context: Context, o: SparkOrder) {
         val cfg=config()
-        check(isPilotAllowed()) { "Pilot invitation unavailable." }
+        check(cfg.publicCheckout || isPilotAllowed()) { "Checkout invitation unavailable." }
         check(current()?.let { it.orderId==o.orderId && it.status=="created" }==true) { "Order changed; refresh before paying." }
         check(!com.example.BuildConfig.DEBUG && com.example.BuildConfig.SPARK_CHECKOUT_ENABLED && cfg.enabled && cfg.valid && o.status=="created")
         val uri=Uri.Builder().scheme("upi").authority("pay").appendQueryParameter("pa",cfg.upi)

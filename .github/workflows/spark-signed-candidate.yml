@@ -24,7 +24,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: npm install --prefix tools/spark-rules --no-audit --no-fund
-      - name: Firestore stage 3 pilot authorization tests
+      - name: Firestore stage 4 release authorization tests
         run: tools/spark-rules/node_modules/.bin/firebase emulators:exec --project demo-lsa-spark --config firebase.spark-test.json --only firestore 'node --test tools/spark-rules/rules.test.cjs'
   build:
     if: github.ref == 'refs/heads/release/spark-production'

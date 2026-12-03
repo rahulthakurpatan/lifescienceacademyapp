@@ -13,7 +13,7 @@ const order=(uid,n)=>({uid,email:email(uid),orderId:orderId(n),amountPaise:29900
 const orderDoc=(db,uid)=>doc(db,"lsaPaymentRequests",uid);
 const grantDoc=(db,uid)=>doc(db,"lsaMemberships",uid);
 const refDoc=(db,ref)=>doc(db,"lsaPaymentRefs",ref);
-before(async()=>{env=await initializeTestEnvironment({projectId:"demo-lsa-spark",firestore:{rules:fs.readFileSync(path.resolve(__dirname,"../../docs/firestore-spark-stage3-pilot.rules"),"utf8")}});});
+before(async()=>{env=await initializeTestEnvironment({projectId:"demo-lsa-spark",firestore:{rules:fs.readFileSync(path.resolve(__dirname,"../../docs/firestore-spark-stage4-release.rules"),"utf8")}});});
 after(async()=>{if(env)await env.cleanup();});
 beforeEach(async()=>{
  await env.clearFirestore();
@@ -106,4 +106,17 @@ test("disable checkout and invitation still permits reporting an already-created
  await env.withSecurityRulesDisabled(async c=>{const d=c.firestore();await updateDoc(doc(d,"lsaPaymentConfig","current"),{enabled:false});await updateDoc(doc(d,"lsaPaymentPilots",studentId),{enabled:false});});
  await assertSucceeds(updateDoc(orderDoc(db,studentId),{status:"reported",reference:"123456789012",reportedAt:serverTimestamp()}));
  await assertFails(setDoc(orderDoc(client(otherId),otherId),order(otherId,2)));
+});
+
+test("public mode requires explicit enable plus verified student and never allows self-grant",async()=>{
+ const uid="new-public-student",db=client(uid);
+ await assertFails(setDoc(orderDoc(db,uid),order(uid,4)));
+ await assertFails(updateDoc(doc(db,"lsaPaymentConfig","current"),{publicCheckout:true}));
+ await env.withSecurityRulesDisabled(async c=>updateDoc(doc(c.firestore(),"lsaPaymentConfig","current"),{publicCheckout:true}));
+ const unverified=env.authenticatedContext(uid,{email:email(uid),email_verified:false}).firestore();
+ await assertFails(setDoc(orderDoc(unverified,uid),order(uid,4)));
+ await assertSucceeds(setDoc(orderDoc(db,uid),order(uid,4)));
+ await assertFails(setDoc(grantDoc(db,uid),{status:"active"}));
+ await env.withSecurityRulesDisabled(async c=>updateDoc(doc(c.firestore(),"lsaPaymentConfig","current"),{enabled:false}));
+ const another="new-public-student-2";await assertFails(setDoc(orderDoc(client(another),another),order(another,5)));
 });
