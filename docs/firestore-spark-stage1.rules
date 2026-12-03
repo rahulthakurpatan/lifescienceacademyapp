@@ -1,0 +1,210 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTargetExam(exam) {
+      return exam in ['CSIR_NET', 'MH_SET', 'GSET', 'WB_SET', 'K_SET', 'TN_SET', 'AP_SET', 'OTHER_SET'];
+    }
+
+    function isValidSubscriptionTier(tier) {
+      return tier in ['FREE', 'PRO'];
+    }
+
+    function isValidChapterStatus(status) {
+      return status in ['NOT_STARTED', 'IN_PROGRESS', 'MASTERED'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+             (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 200)) &&
+             (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.targetExam is string && isValidTargetExam(data.targetExam) &&
+             data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 15 && data.dailyGoalMinutes <= 480 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 3650 &&
+             (!('lastStudiedChapterId' in data) || data.lastStudiedChapterId == null || (data.lastStudiedChapterId is string && data.lastStudiedChapterId.size() <= 128)) &&
+             (!('lastStudiedDateKey' in data) || data.lastStudiedDateKey == null || (data.lastStudiedDateKey is string && data.lastStudiedDateKey.size() <= 16)) &&
+             (!('githubPagesUrl' in data) || data.githubPagesUrl == null || (data.githubPagesUrl is string && data.githubPagesUrl.size() <= 300)) &&
+             data.subscriptionTier is string && isValidSubscriptionTier(data.subscriptionTier) &&
+             (!('subscriptionProductId' in data) || data.subscriptionProductId == null || (data.subscriptionProductId is string && data.subscriptionProductId.size() <= 128));
+    }
+
+    function isValidChapterProgress(data) {
+      return data.unitId is int && data.unitId >= 1 && data.unitId <= 14 &&
+             data.status is string && isValidChapterStatus(data.status) &&
+             data.scrollPercent is int && data.scrollPercent >= 0 && data.scrollPercent <= 100 &&
+             data.bookmarked is bool;
+    }
+
+    // Spark pilot stage 1: admin identification and read-only membership access.
+    // The allowlist itself is maintained only by authorized Firebase Console/IAM operators.
+    function isLsaAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             exists(/databases/$(database)/documents/lsaAdmins/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/lsaAdmins/$(request.auth.uid)).data.enabled == true &&
+             get(/databases/$(database)/documents/lsaAdmins/$(request.auth.uid)).data.role == 'admin' &&
+             get(/databases/$(database)/documents/lsaAdmins/$(request.auth.uid)).data.email == request.auth.token.email;
+    }
+
+    match /lsaAdmins/{adminUid} {
+      allow get: if isSignedIn() && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+
+    // These collections will hold the Spark-specific membership and payment records.
+    // No client, including an admin dashboard, can write at this stage.
+    match /lsaMemberships/{studentUid} {
+      allow get: if isSignedIn() && (request.auth.uid == studentUid || isLsaAdmin());
+      allow list: if isLsaAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /lsaPaymentRequests/{orderId} {
+      allow get: if isSignedIn() && (resource.data.uid == request.auth.uid || isLsaAdmin());
+      allow list: if isLsaAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /lsaPaymentRefs/{reference} {
+      allow read, write: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll([
+                         'userId',
+                         'displayName',
+                         'targetExam',
+                         'dailyGoalMinutes',
+                         'streakDays',
+                         'subscriptionTier',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId',
+                         'displayName',
+                         'email',
+                         'photoUrl',
+                         'targetExam',
+                         'dailyGoalMinutes',
+                         'streakDays',
+                         'lastStudiedChapterId',
+                         'lastStudiedDateKey',
+                         'githubPagesUrl',
+                         'subscriptionTier',
+                         'subscriptionProductId',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming()) && incoming().subscriptionTier == 'FREE' && (!('subscriptionProductId' in incoming()) || incoming().subscriptionProductId == null);
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       (
+                         // Action: Update learner profile, study goal, streak, or source URL
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName',
+                           'email',
+                           'photoUrl',
+                           'targetExam',
+                           'dailyGoalMinutes',
+                           'streakDays',
+                           'lastStudiedChapterId',
+                           'lastStudiedDateKey',
+                           'githubPagesUrl',
+                           'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      match /chapterProgress/{chapterId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(chapterId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(chapterId) &&
+                         request.auth.uid == userId &&
+                         incoming().keys().hasAll([
+                           'unitId',
+                           'status',
+                           'scrollPercent',
+                           'bookmarked',
+                           'createdAt',
+                           'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'unitId',
+                           'status',
+                           'scrollPercent',
+                           'bookmarked',
+                           'createdAt',
+                           'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidChapterProgress(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(chapterId) &&
+                         request.auth.uid == userId &&
+                         isValidChapterProgress(incoming()) &&
+                         incoming().unitId == existing().unitId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status',
+                           'scrollPercent',
+                           'bookmarked',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(chapterId) && request.auth.uid == userId;
+      }
+    }
+  }
+}
