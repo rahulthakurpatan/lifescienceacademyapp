@@ -30,7 +30,7 @@ internal fun accountHash(uid: String): String = MessageDigest.getInstance("SHA-2
 internal data class VerifiedLease(val expiry: Long, val serverNow: Long, val leaseUntil: Long)
 
 internal class AnnualEntitlement(private val context: Context, private val uid: String) {
-    private val prefs = context.getSharedPreferences("annual_verified_lease", Context.MODE_PRIVATE)
+    private val prefs = context.getSharedPreferences(if (com.example.BuildConfig.SPARK_MANUAL_UPI) "spark_verified_lease" else "annual_verified_lease", Context.MODE_PRIVATE)
     private val slot = accountHash(uid)
     private val client = OkHttpClient.Builder().connectTimeout(12, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS).build()
@@ -81,6 +81,7 @@ internal class AnnualEntitlement(private val context: Context, private val uid: 
         val elapsedDelta = SystemClock.elapsedRealtime() - j.getLong("elapsed")
         val boot = bootCount()
         val sameBoot = boot >= 0 && boot == j.getInt("boot") && elapsedDelta >= 0
+        if (com.example.BuildConfig.SPARK_MANUAL_UPI && !sameBoot) return null
         if (!sameBoot && wallDelta < 0) return null
         val estimate = j.getLong("server") + if (sameBoot) maxOf(elapsedDelta, wallDelta) else wallDelta
         if (estimate < j.getLong("high") - 120000L) return null

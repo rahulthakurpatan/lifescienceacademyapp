@@ -224,7 +224,7 @@ fun ProfileComplianceScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Button(
                             onClick = {
-                                if (com.example.BuildConfig.DEBUG) {
+                                if (com.example.BuildConfig.DEBUG || com.example.BuildConfig.SPARK_MANUAL_UPI) {
                                     onOpenProPaywall()
                                 } else if (hasPro) {
                                     val intent = Intent(
@@ -238,7 +238,7 @@ fun ProfileComplianceScreen(
                             },
                             modifier = Modifier.testTag("profile_subscription_button")
                         ) {
-                            Text(if (hasPro && !com.example.BuildConfig.DEBUG) "Manage in Play Store" else "Preview Plan")
+                            Text(if (hasPro && !com.example.BuildConfig.DEBUG && !com.example.BuildConfig.SPARK_MANUAL_UPI) "Manage in Play Store" else "Preview Plan")
                         }
                         OutlinedButton(
                             onClick = onRestorePurchases,

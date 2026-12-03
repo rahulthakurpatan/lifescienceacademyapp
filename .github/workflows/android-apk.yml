@@ -14,7 +14,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: android-test-apk
+  group: android-test-apk-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -76,7 +76,12 @@ jobs:
       - name: Test annual entitlement logic
         run: node --test functions/*.test.js
       - name: Compile debug APK
-        run: gradle :app:assembleDebug --no-daemon --no-configuration-cache
+        run: |
+          if [[ "$GITHUB_REF" == "refs/heads/dev/spark-manual-upi-20261203" ]]; then
+            gradle :app:assembleDebug -PsparkManualUpi=true --no-daemon --no-configuration-cache
+          else
+            gradle :app:assembleDebug --no-daemon --no-configuration-cache
+          fi
       - name: Verify APK signature
         run: |
           mkdir -p dist
@@ -90,6 +95,7 @@ jobs:
             academy-bundle-audit.json
           if-no-files-found: error
       - name: Publish test APK
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

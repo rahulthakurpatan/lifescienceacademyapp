@@ -74,6 +74,7 @@ import com.example.ui.screens.HomeDashboardScreen
 import com.example.ui.screens.ProfileComplianceScreen
 import com.example.ui.screens.SearchScreen
 import com.example.ui.screens.SubscriptionPaywallSheet
+import com.example.ui.screens.SparkPaymentSheet
 import com.example.ui.screens.SyllabusExplorerScreen
 import com.example.ui.theme.LifeScienceAcademyTheme
 import com.example.ui.theme.ThemeMode
@@ -402,7 +403,12 @@ private fun AuthenticatedAcademyShell(currentUserId: String, onSignIn: () -> Uni
         }
     }
 
-    if (showPaywallSheet) {
+    if (showPaywallSheet && com.example.BuildConfig.SPARK_MANUAL_UPI) {
+        SparkPaymentSheet(uid = currentUserId,
+            onDismiss = { showPaywallSheet = false },
+            onSignIn = { showPaywallSheet = false; onSignIn() },
+            onRestore = { viewModel.restorePurchases() })
+    } else if (showPaywallSheet) {
         SubscriptionPaywallSheet(
             billingState = uiState.billingState,
             signedIn = uiState.signedIn,

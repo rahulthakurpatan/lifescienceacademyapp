@@ -65,6 +65,7 @@ class PlayBillingManager(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val entitlement = AnnualEntitlement(context.applicationContext, uid)
+    private val spark = if (com.example.BuildConfig.SPARK_MANUAL_UPI) SparkManualRepository(context.applicationContext, uid) else null
     private val _state = MutableStateFlow(BillingUiState())
     private var verificationInFlight = false
     private var pendingToken: String? = null
@@ -90,6 +91,7 @@ class PlayBillingManager(
         .build()
 
     fun connectAndRefresh() {
+        if (spark != null) { verifyPurchase(null); return }
         if (billingClient.isReady) {
             querySubscriptionProducts()
             queryActiveSubscriptions()
@@ -168,6 +170,7 @@ class PlayBillingManager(
     }
 
     fun queryActiveSubscriptions() {
+        if (spark != null) { verifyPurchase(null); return }
         if (!billingClient.isReady) {
             verifyPurchase(null)
             connectAndRefresh()
@@ -186,6 +189,7 @@ class PlayBillingManager(
     }
 
     fun launchSubscriptionPurchase(activity: Activity, plan: SubscriptionPlanOffer) {
+        if (spark != null) return
         val details = plan.productDetails
         val offerToken = plan.offerToken
         if (!billingClient.isReady || details == null || offerToken == null || !_state.value.verifierReachable || plan.productId != PRODUCT_ID_ANNUAL || com.example.BuildConfig.DEBUG) {
@@ -243,7 +247,7 @@ class PlayBillingManager(
     }
 
     private fun verifyPurchase(token: String?) {
-        if (com.example.BuildConfig.DEBUG) return
+        if (com.example.BuildConfig.DEBUG && spark == null) return
         if (verificationInFlight) {
             if (token != null) pendingToken = token
             return
@@ -251,13 +255,13 @@ class PlayBillingManager(
         verificationInFlight = true
         scope.launch {
             try {
-                val lease = entitlement.verify(token)
+                val lease = if (spark != null) spark.lease() else entitlement.verify(token)
                 if (lease == null) entitlement.clear() else entitlement.cache(lease)
                 val expiry = entitlement.activeExpiry()
                 _state.update { it.copy(verifierReachable = true,
                     activePlayProductId = if (expiry != null) PRODUCT_ID_ANNUAL else null,
                     expiryMs = expiry,
-                    statusMessage = if (expiry != null) "Annual access verified." else "No active annual purchase found.") }
+                    statusMessage = if (expiry != null) "Annual access verified." else "No active annual membership found.") }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
