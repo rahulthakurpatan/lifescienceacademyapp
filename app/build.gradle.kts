@@ -17,8 +17,9 @@ android {
     minSdk = 24
     targetSdk = 36
     buildConfigField("boolean", "SPARK_MANUAL_UPI", (providers.gradleProperty("sparkManualUpi").orNull == "true").toString())
-    versionCode = if (providers.gradleProperty("sparkManualUpi").orNull == "true") 4 else 2
-    versionName = if (providers.gradleProperty("sparkManualUpi").orNull == "true") "2.2-spark-pilot" else "2.0-test"
+    buildConfigField("boolean", "SPARK_CHECKOUT_ENABLED", "false")
+    versionCode = if (providers.gradleProperty("sparkManualUpi").orNull == "true") 5 else 2
+    versionName = if (providers.gradleProperty("sparkManualUpi").orNull == "true") "2.3-spark-candidate" else "2.0-test"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -49,6 +50,11 @@ android {
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("release")
+    }
+    create("sparkCandidate") {
+      initWith(getByName("release"))
+      signingConfig = null
+      matchingFallbacks += listOf("release")
     }
     debug {
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in

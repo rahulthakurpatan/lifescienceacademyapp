@@ -1,0 +1,119 @@
+name: Spark signed release candidate
+on:
+  push:
+    branches: ['release/spark-production']
+    paths: ['release/BUILD_REQUEST']
+permissions:
+  contents: read
+concurrency:
+  group: spark-signed-candidate
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/release/spark-production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+          cache-disabled: true
+      - name: Validate Firebase configuration for permanent certificate
+        env:
+          CONFIG: ${{ secrets.SPARK_GOOGLE_SERVICES_JSON }}
+        run: |
+          set -euo pipefail
+          test -n "$CONFIG"
+          printf '%s' "$CONFIG" > app/google-services.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open("app/google-services.json"))
+          assert d["project_info"]["project_id"]=="gen-lang-client-0931013854"
+          pkg="com.aistudio.lifescienceacademy.kqvzbm"
+          clients=[c for c in d["client"] if c["client_info"]["android_client_info"]["package_name"]==pkg]
+          assert any(o.get("android_info",{}).get("certificate_hash","").lower()=="ea130c89f2df6420aaa82f83adbf fa7aef848abc".replace(" ","") for c in clients for o in c.get("oauth_client",[])), "Permanent SHA1 OAuth client missing"
+          assert any(o.get("client_type")==3 for c in clients for o in c.get("oauth_client",[])), "Web OAuth client missing"
+          PY
+      - name: Install Android build tools
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:?}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null
+          set -o pipefail
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install 'platforms;android-36.1' 'build-tools;36.0.0'
+      - name: Bundle approved Academy source snapshot
+        run: |
+          git init "$RUNNER_TEMP/academy-source"
+          git -C "$RUNNER_TEMP/academy-source" remote add origin https://github.com/rahulthakurpatan/lifescienceacademy.git
+          git -C "$RUNNER_TEMP/academy-source" fetch --depth 1 origin b24c3c72ef7455f4487995468bfabe7f8442f4ef
+          git -C "$RUNNER_TEMP/academy-source" checkout --detach FETCH_HEAD
+          python3 tools/bundle_academy.py "$RUNNER_TEMP/academy-source"
+      - name: Test and build unsigned candidate (checkout disabled)
+        run: |
+          set -euo pipefail
+          node --test functions/*.test.js
+          gradle :app:assembleSparkCandidate -PsparkManualUpi=true --no-daemon --no-configuration-cache
+          mkdir -p unsigned
+          mapfile -t apks < <(find app/build/outputs/apk/sparkCandidate -name '*.apk' -type f)
+          test "${#apks[@]}" -eq 1
+          cp "${apks[0]}" unsigned/candidate.apk
+          cp academy-bundle-audit.json unsigned/
+          sha256sum unsigned/candidate.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spark-unsigned-candidate
+          path: unsigned/
+          if-no-files-found: error
+          retention-days: 3
+  sign:
+    needs: build
+    if: github.ref == 'refs/heads/release/spark-production'
+    environment: spark-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: spark-unsigned-candidate
+          path: unsigned
+      - name: Install signing tools before accessing secrets
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'build-tools;36.0.0'
+      - name: Sign and verify against owner certificate
+        env:
+          KEY_B64: ${{ secrets.SPARK_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.SPARK_STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.SPARK_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$(mktemp "$RUNNER_TEMP/lsa-key.XXXXXX")"
+          trap 'rm -f "$key"' EXIT
+          test -n "$KEY_B64" && test -n "$STORE_PASS" && test -n "$KEY_PASS"
+          printf '%s' "$KEY_B64" | base64 --decode > "$key"
+          unset KEY_B64
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          mkdir -p signed
+          "$tools/zipalign" -P 16 -f 4 unsigned/candidate.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias upload --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out signed/lifescienceacademy-signed-candidate.apk "$RUNNER_TEMP/aligned.apk"
+          unset STORE_PASS KEY_PASS
+          "$tools/apksigner" verify --verbose --print-certs signed/lifescienceacademy-signed-candidate.apk | tee "$RUNNER_TEMP/signature.txt"
+          grep -Fqi 'Signer #1 certificate SHA-256 digest: 5f3de6e48180dd0a45fc71bba02e0ca9dadd10467bfba12de6d66616d4063490' "$RUNNER_TEMP/signature.txt"
+          cp unsigned/academy-bundle-audit.json signed/
+          sha256sum signed/lifescienceacademy-signed-candidate.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: spark-signed-candidate
+          path: signed/
+          if-no-files-found: error
+          retention-days: 7

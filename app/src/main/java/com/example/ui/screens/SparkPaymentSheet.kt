@@ -62,7 +62,7 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, onDismiss:
             Text("Life Science Academy Premium",style=MaterialTheme.typography.headlineSmall)
             Text("₹299 • 12 months • No automatic renewal",style=MaterialTheme.typography.titleMedium)
             SparkPremiumBenefits()
-            if(BuildConfig.DEBUG) Text("TEST PREVIEW — real UPI checkout disabled.",color=MaterialTheme.colorScheme.error)
+            if(!BuildConfig.SPARK_CHECKOUT_ENABLED || BuildConfig.DEBUG) Text("RELEASE CANDIDATE — real UPI checkout disabled.",color=MaterialTheme.colorScheme.error)
             if(repo==null) {
                 Button(onClick=onSignIn,modifier=Modifier.fillMaxWidth()){Text("Sign in with Google")}
             } else {
@@ -74,7 +74,7 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, onDismiss:
                     Text("Status: "+o.status.uppercase())
                 }
                 if(o==null || o.status in listOf("created","rejected","revoked","approved")) {
-                    Button(enabled=!busy && !BuildConfig.DEBUG && c?.enabled==true && c.valid && !hasActiveAccess,
+                    Button(enabled=!busy && !BuildConfig.DEBUG && BuildConfig.SPARK_CHECKOUT_ENABLED && c?.enabled==true && c.valid && !hasActiveAccess,
                         onClick={launchTask {
                             val fresh=r.config()
                             val created=r.create()
@@ -86,7 +86,7 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, onDismiss:
                 if(o?.status=="created") {
                     Text("If you already paid, do not pay again. Enter your bank's 12-digit UPI reference.")
                     OutlinedTextField(value=reference,onValueChange={reference=it.filter(Char::isDigit).take(12)},label={Text("UPI reference")},singleLine=true,modifier=Modifier.fillMaxWidth())
-                    Button(enabled=!busy && reference.length==12 && !BuildConfig.DEBUG,onClick={launchTask {
+                    Button(enabled=!busy && reference.length==12 && !BuildConfig.DEBUG && BuildConfig.SPARK_CHECKOUT_ENABLED,onClick={launchTask {
                         r.report(o.orderId,reference); load()
                         message="Payment request saved. You may choose to share the details with support on WhatsApp."
                     }},modifier=Modifier.fillMaxWidth()){Text("Submit payment details")}
@@ -115,9 +115,9 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, onDismiss:
                                     Text("₹299 | "+a.status+" | "+(a.reference ?: "No reference"))
                                     if(a.status=="reported") {
                                         Row { Checkbox(checked=confirmedOrder==a.orderId,onCheckedChange={confirmedOrder=if(it)a.orderId else null});Text("I verified the actual bank credit and reference.") }
-                                        Button(enabled=!busy && confirmedOrder==a.orderId,onClick={launchTask { r.review(a,"approve",true);confirmedOrder=null;adminOrders=r.listOrders() }}){Text("Verify & activate")}
+                                        Button(enabled=!busy && BuildConfig.SPARK_CHECKOUT_ENABLED && confirmedOrder==a.orderId,onClick={launchTask { r.review(a,"approve",true);confirmedOrder=null;adminOrders=r.listOrders() }}){Text("Verify & activate")}
                                     }
-                                    if(a.status in listOf("created","reported")) TextButton(enabled=!busy,onClick={launchTask { r.review(a,"reject",false);adminOrders=r.listOrders() }}){Text("Reject")}
+                                    if(a.status in listOf("created","reported")) TextButton(enabled=!busy && BuildConfig.SPARK_CHECKOUT_ENABLED,onClick={launchTask { r.review(a,"reject",false);adminOrders=r.listOrders() }}){Text("Reject")}
                                     if(a.status=="approved") {
                                         Row {Checkbox(checked=confirmedOrder==a.orderId,onCheckedChange={confirmedOrder=if(it)a.orderId else null});Text("Confirm revocation / refund reviewed")}
                                         TextButton(enabled=!busy && confirmedOrder==a.orderId,onClick={launchTask {r.review(a,"revoke",true);confirmedOrder=null;adminOrders=r.listOrders()}}){Text("Revoke access")}

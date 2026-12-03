@@ -63,7 +63,7 @@ internal class SparkManualRepository(context: Context, private val uid: String) 
         return if (expiry > now) VerifiedLease(expiry,now,minOf(expiry,now+30L*86400000L)) else null
     }
     suspend fun create(): SparkOrder {
-        check(!com.example.BuildConfig.DEBUG) { "Test build: no real payment." }
+        check(!com.example.BuildConfig.DEBUG && com.example.BuildConfig.SPARK_CHECKOUT_ENABLED) { "Candidate build: no real payment." }
         val u = user(); val cfg = config(); check(cfg.enabled && cfg.valid) { "Checkout not available." }
         val now = clock()
         val ref = orders.document(uid)
@@ -81,6 +81,7 @@ internal class SparkManualRepository(context: Context, private val uid: String) 
         return current() ?: error("Order unavailable.")
     }
     suspend fun report(orderId: String, reference: String) {
+        check(com.example.BuildConfig.SPARK_CHECKOUT_ENABLED && !com.example.BuildConfig.DEBUG) { "Payment reporting disabled." }
         user(); check(reference.matches(Regex("^[0-9]{12}$"))) { "Enter the 12-digit UPI bank reference." }
         val ref = orders.document(uid)
         db.runTransaction { tx ->
@@ -97,6 +98,7 @@ internal class SparkManualRepository(context: Context, private val uid: String) 
         return orders.orderBy("createdAt",Query.Direction.DESCENDING).limit(100).get(Source.SERVER).await().documents.mapNotNull(::order)
     }
     suspend fun review(o: SparkOrder, action: String, confirmed: Boolean) {
+        check(com.example.BuildConfig.SPARK_CHECKOUT_ENABLED && !com.example.BuildConfig.DEBUG) { "Membership changes disabled in candidate." }
         check(isAdmin()) { "Admin access denied." }
         check(action in listOf("approve","reject","revoke"))
         if(action in listOf("approve","revoke")) check(confirmed) { "Verify the actual bank credit first." }
@@ -135,7 +137,7 @@ internal class SparkManualRepository(context: Context, private val uid: String) 
         }.await()
     }
     fun pay(context: Context, cfg: SparkConfig, o: SparkOrder) {
-        check(!com.example.BuildConfig.DEBUG && cfg.enabled && cfg.valid && o.status=="created")
+        check(!com.example.BuildConfig.DEBUG && com.example.BuildConfig.SPARK_CHECKOUT_ENABLED && cfg.enabled && cfg.valid && o.status=="created")
         val uri=Uri.Builder().scheme("upi").authority("pay").appendQueryParameter("pa",cfg.upi)
             .appendQueryParameter("pn",cfg.payee).appendQueryParameter("am","299.00").appendQueryParameter("cu","INR")
             .appendQueryParameter("tr",o.orderId).appendQueryParameter("tn","LSA annual membership").build()
