@@ -1,0 +1,14 @@
+{
+  "firestore": {
+    "rules": "docs/firestore-spark-stage2.rules"
+  },
+  "emulators": {
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8085
+    },
+    "ui": {
+      "enabled": false
+    }
+  }
+}

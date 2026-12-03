@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SparkPaymentSheet(uid: String, onDismiss: () -> Unit, onSignIn: () -> Unit, onRestore: () -> Unit) {
+internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, onDismiss: () -> Unit, onSignIn: () -> Unit, onRestore: () -> Unit) {
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
     val repo=remember(uid) { if(uid.isBlank()) null else SparkManualRepository(context.applicationContext,uid) }
@@ -34,8 +34,8 @@ internal fun SparkPaymentSheet(uid: String, onDismiss: () -> Unit, onSignIn: () 
         val r=repo ?: return
         current=r.current()
         reference=current?.reference.orEmpty()
-        cfg=r.config()
         admin=r.isAdmin()
+        cfg=r.config()
         if(admin && showAdmin) adminOrders=r.listOrders()
     }
     fun launchTask(task: suspend () -> Unit) {
@@ -69,7 +69,7 @@ internal fun SparkPaymentSheet(uid: String, onDismiss: () -> Unit, onSignIn: () 
                     Text("Status: "+o.status.uppercase())
                 }
                 if(o==null || o.status in listOf("created","rejected","revoked","approved")) {
-                    Button(enabled=!busy && !BuildConfig.DEBUG && c?.enabled==true && c.valid && o?.status!="approved",
+                    Button(enabled=!busy && !BuildConfig.DEBUG && c?.enabled==true && c.valid && !hasActiveAccess,
                         onClick={launchTask {
                             val fresh=r.config()
                             val created=r.create()
@@ -92,7 +92,7 @@ internal fun SparkPaymentSheet(uid: String, onDismiss: () -> Unit, onSignIn: () 
                     OutlinedButton(enabled=!busy && c!=null,onClick={launchTask { r.whatsapp(context,c!!,o) }},modifier=Modifier.fillMaxWidth()){Text("Send details on WhatsApp")}
                     Text("WhatsApp opens a draft. Press Send yourself; your request is already saved in the app.")
                 }
-                if(o?.status=="approved") Text("Payment approved. Restore access online to activate on this device.")
+                if(o?.status=="approved") Text(if(hasActiveAccess) "Premium active." else "Payment approved previously. Restore access online before renewing; expired memberships may renew.")
                 if(c?.enabled!=true) Text("New payments are currently disabled.")
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(enabled=!busy,onClick={launchTask { load(); onRestore() }}){Text("Refresh / Restore")}

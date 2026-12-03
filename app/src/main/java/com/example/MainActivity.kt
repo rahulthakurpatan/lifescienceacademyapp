@@ -404,7 +404,7 @@ private fun AuthenticatedAcademyShell(currentUserId: String, onSignIn: () -> Uni
     }
 
     if (showPaywallSheet && com.example.BuildConfig.SPARK_MANUAL_UPI) {
-        SparkPaymentSheet(uid = currentUserId,
+        SparkPaymentSheet(uid = currentUserId, hasActiveAccess = uiState.billingState.activePlayProductId != null,
             onDismiss = { showPaywallSheet = false },
             onSignIn = { showPaywallSheet = false; onSignIn() },
             onRestore = { viewModel.restorePurchases() })

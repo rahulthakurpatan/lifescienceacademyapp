@@ -99,7 +99,7 @@ internal class SparkManualRepository(context: Context, private val uid: String) 
     suspend fun review(o: SparkOrder, action: String, confirmed: Boolean) {
         check(isAdmin()) { "Admin access denied." }
         check(action in listOf("approve","reject","revoke"))
-        if(action=="approve") check(confirmed) { "Verify the actual bank credit first." }
+        if(action in listOf("approve","revoke")) check(confirmed) { "Verify the actual bank credit first." }
         val now = clock()
         val expiry = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { time=now.toDate(); add(Calendar.YEAR,1) }.time
         val orderRef=orders.document(o.uid); val grantRef=grants.document(o.uid)

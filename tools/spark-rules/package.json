@@ -1,0 +1,9 @@
+{
+  "name": "lsa-spark-rules-test",
+  "private": true,
+  "dependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.10.0",
+    "firebase-tools": "^14.0.0"
+  }
+}
