@@ -1,0 +1,7 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const {AMOUNT_PAISE,normalizeReference,annualExpiry,manualLease,isAdmin}=require("./manual-upi-logic");
+test("fixed price and strict bank reference",()=>{assert.equal(AMOUNT_PAISE,29900);assert.equal(normalizeReference(" 123456789012 "),"123456789012");for(const x of ["","123","12345678901a","1234567890123",123456789012])assert.throws(()=>normalizeReference(x));});
+test("annual grant clamps leap day",()=>{assert.equal(annualExpiry(Date.parse("2028-02-29T10:00:00Z")),Date.parse("2029-02-28T10:00:00Z"));assert.equal(annualExpiry(Date.parse("2026-12-03T10:00:00Z")),Date.parse("2027-12-03T10:00:00Z"));});
+test("lease refuses expired or revoked grants and caps offline period",()=>{const now=1000;assert.equal(manualLease({status:"revoked",expiryMs:999999},now),null);assert.equal(manualLease({status:"active",expiryMs:now},now),null);assert.equal(manualLease({status:"active",expiryMs:now+365*86400000},now).leaseUntilMs,now+30*86400000);assert.equal(manualLease({status:"active",expiryMs:now+100},now).leaseUntilMs,now+100);});
+test("admin requires verified exact configured identity and custom claim",()=>{const e="admin@example.com";assert.equal(isAdmin({email:e,email_verified:true,lsaAdmin:true},e),true);for(const x of [{email:e,email_verified:true},{email:e,lsaAdmin:true},{email:"other@example.com",email_verified:true,lsaAdmin:true}])assert.equal(isAdmin(x,e),false);assert.equal(isAdmin({email:e,email_verified:true,lsaAdmin:true},""),false);});
