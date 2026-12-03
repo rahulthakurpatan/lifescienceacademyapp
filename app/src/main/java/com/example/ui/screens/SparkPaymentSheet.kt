@@ -4,6 +4,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -51,12 +55,13 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, onDismiss:
     LaunchedEffect(repo) {
         if(repo!=null) launchTask { load() }
     }
-    ModalBottomSheet(onDismissRequest=onDismiss) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest=onDismiss, sheetState=sheetState) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(20.dp),
             verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Text("Life Science Academy Premium",style=MaterialTheme.typography.headlineSmall)
             Text("₹299 • 12 months • No automatic renewal",style=MaterialTheme.typography.titleMedium)
-            Text("Unit 1 free. Unlock published chapters in Units 2–14 after verified activation. Offline access requires periodic online verification.")
+            SparkPremiumBenefits()
             if(BuildConfig.DEBUG) Text("TEST PREVIEW — real UPI checkout disabled.",color=MaterialTheme.colorScheme.error)
             if(repo==null) {
                 Button(onClick=onSignIn,modifier=Modifier.fillMaxWidth()){Text("Sign in with Google")}
@@ -83,14 +88,13 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, onDismiss:
                     OutlinedTextField(value=reference,onValueChange={reference=it.filter(Char::isDigit).take(12)},label={Text("UPI reference")},singleLine=true,modifier=Modifier.fillMaxWidth())
                     Button(enabled=!busy && reference.length==12 && !BuildConfig.DEBUG,onClick={launchTask {
                         r.report(o.orderId,reference); load()
-                        val reported=current
-                        if(reported!=null && cfg!=null) r.whatsapp(context,cfg!!,reported)
+                        message="Payment request saved. You may choose to share the details with support on WhatsApp."
                     }},modifier=Modifier.fillMaxWidth()){Text("Submit payment details")}
                 }
                 if(o?.status=="reported") {
                     Text("Awaiting manual bank verification. Do not pay again.")
                     OutlinedButton(enabled=!busy && c!=null,onClick={launchTask { r.whatsapp(context,c!!,o) }},modifier=Modifier.fillMaxWidth()){Text("Send details on WhatsApp")}
-                    Text("WhatsApp opens a draft. Press Send yourself; your request is already saved in the app.")
+                    Text("Optional: WhatsApp opens a draft containing your account email, order ID and payment reference. Review it before pressing Send. Your request is already saved in the app.")
                 }
                 if(o?.status=="approved") Text(if(hasActiveAccess) "Premium active." else "Payment approved previously. Restore access online before renewing; expired memberships may renew.")
                 if(c?.enabled!=true) Text("New payments are currently disabled.")
@@ -128,5 +132,45 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, onDismiss:
             if(message.isNotBlank()) Text(message,color=MaterialTheme.colorScheme.error)
             Text("Never share UPI PIN, OTP or passwords. Payment confirmation is not proof of access until verified.",style=MaterialTheme.typography.bodySmall)
         }
+    }
+}
+
+@Composable
+private fun SparkPremiumBenefits() {
+    OutlinedCard(modifier = Modifier.fillMaxWidth().testTag("spark_premium_benefits")) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Text("Everything included in Premium", style = MaterialTheme.typography.titleMedium)
+            Text("Complete syllabus & access", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            SparkBenefitRow("CSIR NET and All State SETs • 14 units, 97 subunits, 723 syllabus topics")
+            SparkBenefitRow("Unit 1 is free without login; unlock Units 2–14 with Premium")
+            SparkBenefitRow("654 published offline chapters in the bundled edition; 69 syllabus topics awaiting publication. New chapters require an updated app.")
+            HorizontalDivider()
+            Text("Exam-focused learning", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            SparkBenefitRow("Beginner to advanced scientific explanations and original diagrams")
+            SparkBenefitRow("Scientific tables, graphs, equations and conceptual examples")
+            SparkBenefitRow("Part B conceptual and Part C analytical questions with explanations")
+            SparkBenefitRow("Misconceptions, high-yield revision, active recall and mastery checklists")
+            HorizontalDivider()
+            Text("Learning experience", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            SparkBenefitRow("Device-based progress, bookmarks, resume reading and personalised themes")
+            SparkBenefitRow("Ad-free learning and contact support")
+            SparkBenefitRow("Offline reading and syllabus search")
+            SparkBenefitRow("Content updates during membership when published and included in an app update")
+            HorizontalDivider()
+            Text("Membership & payment", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            SparkBenefitRow("₹299 for 12 months from verified activation, one upfront payment; no automatic renewal")
+            SparkBenefitRow("Manual UPI payment and bank credit verification before Premium access is activated")
+            SparkBenefitRow("Restore verified access using your original Google account")
+            SparkBenefitRow("Offline Premium reading after activation; online recheck at least every 30 days, after a device reboot, and at expiry")
+        }
+    }
+}
+
+@Composable
+private fun SparkBenefitRow(text: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+        Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(top = 2.dp).size(16.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
     }
 }

@@ -141,3 +141,6 @@ Owner confirmed Spark and reported creating an administrator allowlist record in
 
 ### Spark pilot isolated development branch — 2026-12-03
 Owner reports stage 1 rules published and requests preserving existing setup/revert. Isolated branch adds gated native UPI and WhatsApp UI, native admin approval dashboard, atomic Firestore stage 2 candidate, separate online-verified offline lease, default-off build flag, rollback notes. No live config/rules change, no production release. See [Spark pilot](docs/SPARK-PILOT.md). Compile and authorization/device QA pending. Existing Play code and main preserved. Separate web admin and cross-channel migration pending.
+
+### Spark 2.2 Premium benefits and production gate — 2026-12-03
+Prior pilot CI build 47078984223 and emulator authorization tests 47078984492 succeeded; device sign-in issue after uninstall reported, resolution unconfirmed. Restored complete benefits in Spark sheet with truthful current content counts, manual payment and offline limitations; WhatsApp now optional after report. Version 2.2 pilot code 4; default Play source unchanged, main unchanged. Owner-directed production readiness guide: [PRODUCTION-GATE.md](docs/PRODUCTION-GATE.md). New build and device QA pending. Owner must create/retain durable signing key; no paid launch, live rules change, or credential handling authorized by this change.

@@ -16,3 +16,5 @@ Main remains baseline; no live config changes. Do not merge this branch until CI
 Emulator tests for unauthorized access, duplicate reference, missing atomic counterpart, config off, revocation, expiry, non-admin; Android compile and on-device QA; verify Google login fingerprints, actual business UPI intent/provider and store acceptance, refund/privacy/deletion language, durable signing, restore/revocation, payment failure handling, separate test environment. No real payment from debug. Existing legal notices still refer to Play: update before external release.
 
 Automated emulator test workflow: Spark pilot Firestore authorization tests (uses demo-lsa-spark only, default emulator database for rules semantics; not a production named-database deployment). Results pending.
+
+Prior pilot CI verified successful: Android 47078984223, emulator 47078984492 (commit 8c818513). For next release gates see PRODUCTION-GATE.md; current device verification and live setup pending.
