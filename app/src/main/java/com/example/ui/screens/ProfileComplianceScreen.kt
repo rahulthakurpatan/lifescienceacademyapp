@@ -238,7 +238,7 @@ fun ProfileComplianceScreen(
                             },
                             modifier = Modifier.testTag("profile_subscription_button")
                         ) {
-                            Text(if (hasPro && !com.example.BuildConfig.DEBUG && !com.example.BuildConfig.SPARK_MANUAL_UPI) "Manage in Play Store" else "Preview Plan")
+                            Text(if (hasPro && !com.example.BuildConfig.DEBUG && !com.example.BuildConfig.SPARK_MANUAL_UPI) "Manage in Play Store" else if(com.example.BuildConfig.SPARK_MANUAL_UPI) "All Benefits & Plan" else "Preview Plan")
                         }
                         OutlinedButton(
                             onClick = onRestorePurchases,
@@ -362,7 +362,7 @@ fun ProfileComplianceScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Legal & Play Store Compliance",
+                        text = if(com.example.BuildConfig.SPARK_MANUAL_UPI) "Legal & Payment Information" else "Legal & Play Store Compliance",
                         style = MaterialTheme.typography.titleMedium
                     )
                     LegalActionRow(

@@ -12,6 +12,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.example.ui.components.LegalDocType
+import com.example.ui.components.LegalDocumentDialog
 import com.example.BuildConfig
 import com.example.data.billing.SparkConfig
 import com.example.data.billing.SparkOrder
@@ -21,11 +26,16 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, onDismiss: () -> Unit, onSignIn: () -> Unit, onRestore: () -> Unit) {
+internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, totalTopics: Int, publishedTopics: Int, onDismiss: () -> Unit, onSignIn: () -> Unit, onRestore: () -> Unit) {
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
     val repo=remember(uid) { if(uid.isBlank()) null else SparkManualRepository(context.applicationContext,uid) }
-    var cfg by remember { mutableStateOf<SparkConfig?>(null) }
+    var cfg by remember(uid) { mutableStateOf<SparkConfig?>(null) }
+    var pilotAllowed by remember(uid) { mutableStateOf(false) }
+    var benefitsPage by rememberSaveable { mutableStateOf(true) }
+    var accepted by remember(uid) { mutableStateOf(false) }
+    var legalDoc by remember { mutableStateOf<LegalDocType?>(null) }
+    var confirmPay by remember { mutableStateOf(false) }
     var current by remember { mutableStateOf<SparkOrder?>(null) }
     var admin by remember { mutableStateOf(false) }
     var adminOrders by remember { mutableStateOf<List<SparkOrder>>(emptyList()) }
@@ -40,6 +50,7 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, onDismiss:
         reference=current?.reference.orEmpty()
         admin=r.isAdmin()
         cfg=r.config()
+        pilotAllowed=r.isPilotAllowed()
         if(admin && showAdmin) adminOrders=r.listOrders()
     }
     fun launchTask(task: suspend () -> Unit) {
@@ -55,14 +66,28 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, onDismiss:
     LaunchedEffect(repo) {
         if(repo!=null) launchTask { load() }
     }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest=onDismiss, sheetState=sheetState) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(20.dp),
-            verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            Text("Life Science Academy Premium",style=MaterialTheme.typography.headlineSmall)
-            Text("₹299 • 12 months • No automatic renewal",style=MaterialTheme.typography.titleMedium)
-            SparkPremiumBenefits()
+    Dialog(onDismissRequest=onDismiss, properties=DialogProperties(usePlatformDefaultWidth=false)) {
+      Surface(Modifier.fillMaxSize(), color=MaterialTheme.colorScheme.surface) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal=16.dp, vertical=10.dp)) {
+          Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+            Text("Life Science Academy Premium",style=MaterialTheme.typography.titleLarge,modifier=Modifier.weight(1f))
+            TextButton(onClick=onDismiss){Text("Close")}
+          }
+          Text("₹299 • 12 months • No automatic renewal",style=MaterialTheme.typography.titleMedium)
+          Row(Modifier.fillMaxWidth().padding(vertical=8.dp), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected=benefitsPage,onClick={benefitsPage=true},label={Text("All benefits")},modifier=Modifier.testTag("all_benefits_tab"))
+            FilterChip(selected=!benefitsPage,onClick={benefitsPage=false},label={Text("Payment & access")},modifier=Modifier.testTag("payment_access_tab"))
+          }
+          if(benefitsPage) {
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+              SparkPremiumBenefits(totalTopics,publishedTopics)
+              Text("End of all benefits",style=MaterialTheme.typography.labelMedium,modifier=Modifier.testTag("benefits_end"))
+            }
+            Button(onClick={benefitsPage=false},modifier=Modifier.fillMaxWidth().padding(top=8.dp)){Text("Continue to payment & access")}
+          } else {
+          Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             if(!BuildConfig.SPARK_CHECKOUT_ENABLED || BuildConfig.DEBUG) Text("RELEASE CANDIDATE — real UPI checkout disabled.",color=MaterialTheme.colorScheme.error)
+            else Text("Controlled UPI pilot — payment is only available to invited accounts. Do not pay until you are invited.",style=MaterialTheme.typography.bodyMedium)
             if(repo==null) {
                 Button(onClick=onSignIn,modifier=Modifier.fillMaxWidth()){Text("Sign in with Google")}
             } else {
@@ -74,15 +99,23 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, onDismiss:
                     Text("Status: "+o.status.uppercase())
                 }
                 if(o==null || o.status in listOf("created","rejected","revoked","approved")) {
-                    Button(enabled=!busy && !BuildConfig.DEBUG && BuildConfig.SPARK_CHECKOUT_ENABLED && c?.enabled==true && c.valid && !hasActiveAccess,
-                        onClick={launchTask {
-                            val fresh=r.config()
-                            val created=r.create()
-                            current=created
-                            if(created.status=="created") r.pay(context,fresh,created)
-                            else message="Existing payment request is pending. Do not pay again."
-                        }},modifier=Modifier.fillMaxWidth()){Text(if(o?.status=="created") "Open UPI for existing order — ₹299" else "Subscribe now — ₹299")}
+                    Text("Payment destination: "+(c?.payee?.takeIf{it.isNotBlank()} ?: "Not configured"))
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        Checkbox(checked=accepted,onCheckedChange={accepted=it})
+                        Text("I have read the payment and refund terms. I have not already paid for this order.")
+                    }
+                    TextButton(onClick={legalDoc=LegalDocType.TERMS}){Text("Read payment & refund terms")}
+                    Button(enabled=!busy && !BuildConfig.DEBUG && BuildConfig.SPARK_CHECKOUT_ENABLED && pilotAllowed && c?.enabled==true && c.valid && !hasActiveAccess && accepted,
+                        onClick={confirmPay=true},modifier=Modifier.fillMaxWidth()){Text(if(o?.status=="created") "Open UPI again — ₹299" else "Subscribe now — ₹299")}
                 }
+                if(!pilotAllowed) Text("This account is not invited for new pilot payments. You can still report an existing payment or restore access.")
+                if(confirmPay) AlertDialog(onDismissRequest={confirmPay=false},title={Text("Pay ₹299 once?")},text={Text("If you have already paid, cancel and submit your bank reference instead. Verify the merchant name in your UPI app.")},
+                    confirmButton={TextButton(onClick={confirmPay=false;launchTask {
+                        val created=r.create()
+                        current=created
+                        if(created.status=="created") r.pay(context,created)
+                        else message="Existing payment request is pending. Do not pay again."
+                    }}){Text("Open UPI")}},dismissButton={TextButton(onClick={confirmPay=false}){Text("Cancel")}})
                 if(o?.status=="created") {
                     Text("If you already paid, do not pay again. Enter your bank's 12-digit UPI reference.")
                     OutlinedTextField(value=reference,onValueChange={reference=it.filter(Char::isDigit).take(12)},label={Text("UPI reference")},singleLine=true,modifier=Modifier.fillMaxWidth())
@@ -120,7 +153,7 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, onDismiss:
                                     if(a.status in listOf("created","reported")) TextButton(enabled=!busy && BuildConfig.SPARK_CHECKOUT_ENABLED,onClick={launchTask { r.review(a,"reject",false);adminOrders=r.listOrders() }}){Text("Reject")}
                                     if(a.status=="approved") {
                                         Row {Checkbox(checked=confirmedOrder==a.orderId,onCheckedChange={confirmedOrder=if(it)a.orderId else null});Text("Confirm revocation / refund reviewed")}
-                                        TextButton(enabled=!busy && confirmedOrder==a.orderId,onClick={launchTask {r.review(a,"revoke",true);confirmedOrder=null;adminOrders=r.listOrders()}}){Text("Revoke access")}
+                                        TextButton(enabled=!busy && BuildConfig.SPARK_CHECKOUT_ENABLED && !BuildConfig.DEBUG && confirmedOrder==a.orderId,onClick={launchTask {r.review(a,"revoke",true);confirmedOrder=null;adminOrders=r.listOrders()}}){Text("Revoke access")}
                                     }
                                 }
                             }
@@ -131,30 +164,42 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, onDismiss:
             if(busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             if(message.isNotBlank()) Text(message,color=MaterialTheme.colorScheme.error)
             Text("Never share UPI PIN, OTP or passwords. Payment confirmation is not proof of access until verified.",style=MaterialTheme.typography.bodySmall)
+          }
+          }
         }
+      }
     }
+    legalDoc?.let { LegalDocumentDialog(docType=it,onDismiss={legalDoc=null}) }
 }
 
 @Composable
-private fun SparkPremiumBenefits() {
+private fun SparkPremiumBenefits(totalTopics: Int, publishedTopics: Int) {
     OutlinedCard(modifier = Modifier.fillMaxWidth().testTag("spark_premium_benefits")) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text("Everything included in Premium", style = MaterialTheme.typography.titleMedium)
             Text("Complete syllabus & access", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            SparkBenefitRow("CSIR NET and All State SETs • 14 units, 97 subunits, 723 syllabus topics")
+            SparkBenefitRow("CSIR NET Life Sciences & Biotechnology and All State SETs • 14 units, 97 subunits")
             SparkBenefitRow("Unit 1 is free without login; unlock Units 2–14 with Premium")
-            SparkBenefitRow("654 published offline chapters in the bundled edition; 69 syllabus topics awaiting publication. New chapters require an updated app.")
+            SparkBenefitRow(if(totalTopics>0) "$totalTopics syllabus topics • $publishedTopics published offline chapters • ${totalTopics-publishedTopics} pending. New chapters require an app update." else "Offline chapter counts will appear once the syllabus loads.")
             HorizontalDivider()
             Text("Exam-focused learning", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            SparkBenefitRow("Beginner to advanced scientific explanations and original diagrams")
-            SparkBenefitRow("Scientific tables, graphs, equations and conceptual examples")
-            SparkBenefitRow("Part B conceptual and Part C analytical questions with explanations")
-            SparkBenefitRow("Misconceptions, high-yield revision, active recall and mastery checklists")
+            SparkBenefitRow("Beginner-to-advanced scientific teaching and conceptual examples")
+            SparkBenefitRow("Original scientific diagrams and illustrations")
+            SparkBenefitRow("Scientific tables, graphs and equations")
+            SparkBenefitRow("CSIR NET Part B conceptual practice with explanations")
+            SparkBenefitRow("CSIR NET Part C analytical practice with explanations")
+            SparkBenefitRow("Common misconceptions and conceptual traps")
+            SparkBenefitRow("Chapter summaries and high-yield revision")
+            SparkBenefitRow("Active recall prompts and mastery checklists")
             HorizontalDivider()
             Text("Learning experience", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            SparkBenefitRow("Device-based progress, bookmarks, resume reading and personalised themes")
-            SparkBenefitRow("Ad-free learning and contact support")
-            SparkBenefitRow("Offline reading and syllabus search")
+            SparkBenefitRow("Device-based progress and syllabus readiness tracking")
+            SparkBenefitRow("Bookmarks and resume reading")
+            SparkBenefitRow("Personalised reading themes and daily study goals")
+            SparkBenefitRow("Ad-free learning")
+            SparkBenefitRow("Contact support")
+            SparkBenefitRow("Offline chapter reading")
+            SparkBenefitRow("Syllabus search")
             SparkBenefitRow("Content updates during membership when published and included in an app update")
             HorizontalDivider()
             Text("Membership & payment", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)

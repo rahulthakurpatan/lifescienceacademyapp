@@ -40,6 +40,11 @@ internal class SparkManualRepository(context: Context, private val uid: String) 
         val s = db.collection("lsaPaymentConfig").document("current").get(Source.SERVER).await()
         return SparkConfig(s.getBoolean("enabled") == true,s.getString("upi").orEmpty(),s.getString("whatsapp").orEmpty(),s.getString("payee").orEmpty())
     }
+    suspend fun isPilotAllowed(): Boolean {
+        val u=user()
+        val s=db.collection("lsaPaymentPilots").document(uid).get(Source.SERVER).await()
+        return s.getBoolean("enabled")==true && s.getString("email")==u.email
+    }
     suspend fun current(): SparkOrder? { user(); return order(orders.document(uid).get(Source.SERVER).await()) }
     suspend fun isAdmin(): Boolean {
         val u = user()
@@ -64,7 +69,7 @@ internal class SparkManualRepository(context: Context, private val uid: String) 
     }
     suspend fun create(): SparkOrder {
         check(!com.example.BuildConfig.DEBUG && com.example.BuildConfig.SPARK_CHECKOUT_ENABLED) { "Candidate build: no real payment." }
-        val u = user(); val cfg = config(); check(cfg.enabled && cfg.valid) { "Checkout not available." }
+        val u = user(); val cfg = config(); check(cfg.enabled && cfg.valid && isPilotAllowed()) { "Checkout not available for this account." }
         val now = clock()
         val ref = orders.document(uid)
         val id = "LSA-"+UUID.randomUUID().toString()
@@ -136,7 +141,10 @@ internal class SparkManualRepository(context: Context, private val uid: String) 
             Unit
         }.await()
     }
-    fun pay(context: Context, cfg: SparkConfig, o: SparkOrder) {
+    suspend fun pay(context: Context, o: SparkOrder) {
+        val cfg=config()
+        check(isPilotAllowed()) { "Pilot invitation unavailable." }
+        check(current()?.let { it.orderId==o.orderId && it.status=="created" }==true) { "Order changed; refresh before paying." }
         check(!com.example.BuildConfig.DEBUG && com.example.BuildConfig.SPARK_CHECKOUT_ENABLED && cfg.enabled && cfg.valid && o.status=="created")
         val uri=Uri.Builder().scheme("upi").authority("pay").appendQueryParameter("pa",cfg.upi)
             .appendQueryParameter("pn",cfg.payee).appendQueryParameter("am","299.00").appendQueryParameter("cu","INR")

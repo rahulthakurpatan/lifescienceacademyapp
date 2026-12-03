@@ -13,7 +13,7 @@ const order=(uid,n)=>({uid,email:email(uid),orderId:orderId(n),amountPaise:29900
 const orderDoc=(db,uid)=>doc(db,"lsaPaymentRequests",uid);
 const grantDoc=(db,uid)=>doc(db,"lsaMemberships",uid);
 const refDoc=(db,ref)=>doc(db,"lsaPaymentRefs",ref);
-before(async()=>{env=await initializeTestEnvironment({projectId:"demo-lsa-spark",firestore:{rules:fs.readFileSync(path.resolve(__dirname,"../../docs/firestore-spark-stage2.rules"),"utf8")}});});
+before(async()=>{env=await initializeTestEnvironment({projectId:"demo-lsa-spark",firestore:{rules:fs.readFileSync(path.resolve(__dirname,"../../docs/firestore-spark-stage3-pilot.rules"),"utf8")}});});
 after(async()=>{if(env)await env.cleanup();});
 beforeEach(async()=>{
  await env.clearFirestore();
@@ -21,6 +21,7 @@ beforeEach(async()=>{
  const db=c.firestore();
  await setDoc(doc(db,"lsaAdmins",adminId),{email:email(adminId),role:"admin",enabled:true});
  await setDoc(doc(db,"lsaPaymentConfig","current"),{enabled:true,upi:"demo@example",whatsapp:"910000000000",payee:"Example"});
+ for(const id of [studentId,otherId]) await setDoc(doc(db,"lsaPaymentPilots",id),{enabled:true,email:email(id)});
  });
 });
 async function report(uid,n,ref="123456789012"){
@@ -88,4 +89,21 @@ test("server-clock record must belong to caller and use request time",async()=>{
  await assertFails(setDoc(doc(db,"lsaLeaseChecks",studentId),{checkedAt:Timestamp.fromMillis(1)}));
  await assertFails(setDoc(doc(db,"lsaLeaseChecks",otherId),{checkedAt:serverTimestamp()}));
  await assertSucceeds(setDoc(doc(db,"lsaLeaseChecks",studentId),{checkedAt:serverTimestamp()}));
+});
+
+test("uninvited or mismatched-email users cannot open checkout or self-invite",async()=>{
+ const id="uninvited",db=client(id);
+ await assertSucceeds(getDoc(doc(db,"lsaPaymentPilots",id)));
+ await assertFails(setDoc(doc(db,"lsaPaymentPilots",id),{enabled:true,email:email(id)}));
+ await assertFails(setDoc(orderDoc(db,id),order(id,3)));
+ await assertFails(getDoc(doc(db,"lsaPaymentPilots",studentId)));
+ await env.withSecurityRulesDisabled(async c=>setDoc(doc(c.firestore(),"lsaPaymentPilots",id),{enabled:true,email:"wrong@example.test"}));
+ await assertFails(setDoc(orderDoc(db,id),order(id,3)));
+});
+test("disable checkout and invitation still permits reporting an already-created order",async()=>{
+ const db=client(studentId);
+ await assertSucceeds(setDoc(orderDoc(db,studentId),order(studentId,1)));
+ await env.withSecurityRulesDisabled(async c=>{const d=c.firestore();await updateDoc(doc(d,"lsaPaymentConfig","current"),{enabled:false});await updateDoc(doc(d,"lsaPaymentPilots",studentId),{enabled:false});});
+ await assertSucceeds(updateDoc(orderDoc(db,studentId),{status:"reported",reference:"123456789012",reportedAt:serverTimestamp()}));
+ await assertFails(setDoc(orderDoc(client(otherId),otherId),order(otherId,2)));
 });

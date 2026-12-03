@@ -301,7 +301,20 @@ fun LegalDocumentDialog(
     docType: LegalDocType,
     onDismiss: () -> Unit
 ) {
-    val body = when (docType) {
+    val spark = com.example.BuildConfig.SPARK_MANUAL_UPI
+    val body = if(spark && docType == LegalDocType.TERMS) """
+        Life Science Academy — UPI pilot terms and refunds
+        Unit 1 is free. Invited adult learners may pay INR 299 once for 12 months of access from verified activation. No automatic renewal. The UPI app must show the correct merchant and amount. Do not pay twice. Submit the bank reference; a payment screenshot or UPI app response is not proof of activation. Support verifies actual bank credit and activates access manually.
+        Request assistance or refunds via the support contact in Profile. Duplicate, failed, incorrect or undelivered purchases will be investigated using the bank reference. Refunds are processed separately by the merchant; revocation or deletion does not automatically refund money. Statutory consumer remedies are not excluded.
+        Restore using the original Google account. Online checks are required at least every 30 days, after reboot and at expiry. Pending chapters are added through app updates. No examination outcome is guaranteed. This is a controlled pilot notice; final commercial terms and grievance process require publisher review.
+    """.trimIndent() else if(spark && docType == LegalDocType.PRIVACY) """
+        Life Science Academy — UPI pilot privacy notice
+        Google sign-in provides name, email, profile image URL and Firebase UID. Sign-in is optional for Unit 1. Firestore stores profile, payment request, bank reference, membership status, review and expiry records for account management and fraud prevention. Study progress and bookmarks are device-local. The UPI provider processes payment; never send PINs, OTPs or banking passwords. Optional WhatsApp support opens a draft with email, order ID and reference; you choose whether to send it. Google/Firebase and payment and messaging providers have their own privacy policies.
+        Contact support via Profile for access, correction, deletion and grievances. Payment and anti-fraud records may be retained where necessary for reconciliation or legal obligations. Under-18 users should not create accounts. This pilot notice requires final publisher/legal review before commercial launch.
+    """.trimIndent() else if(spark && docType == LegalDocType.DELETION) """
+        Account & Data Deletion — UPI pilot
+        Profile > Delete Data targets cloud profile and legacy chapter progress and the Google-linked app account. Local progress is separate and can be cleared in Profile. Payment requests, bank references and membership records may remain for reconciliation and applicable legal obligations; contact support for a deletion or correction request. Deleting the account does not automatically issue a refund and may prevent restoring access. Resolve pending payments before deletion. A final retention schedule and external request process require publisher review.
+    """.trimIndent() else when (docType) {
         LegalDocType.PRIVACY -> """
             Life Science Academy — Privacy Notice (India)
             Effective for this test build: 30 November 2026.

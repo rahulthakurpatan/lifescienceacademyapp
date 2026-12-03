@@ -17,9 +17,9 @@ android {
     minSdk = 24
     targetSdk = 36
     buildConfigField("boolean", "SPARK_MANUAL_UPI", (providers.gradleProperty("sparkManualUpi").orNull == "true").toString())
-    buildConfigField("boolean", "SPARK_CHECKOUT_ENABLED", "false")
-    versionCode = if (providers.gradleProperty("sparkManualUpi").orNull == "true") 5 else 2
-    versionName = if (providers.gradleProperty("sparkManualUpi").orNull == "true") "2.3-spark-candidate" else "2.0-test"
+    buildConfigField("boolean", "SPARK_CHECKOUT_ENABLED", (providers.gradleProperty("sparkManualUpi").orNull == "true" && providers.gradleProperty("sparkPilotCheckout").orNull == "true").toString())
+    versionCode = if (providers.gradleProperty("sparkManualUpi").orNull == "true") 6 else 2
+    versionName = if (providers.gradleProperty("sparkManualUpi").orNull == "true") "2.4-spark-pilot" else "2.0-test"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

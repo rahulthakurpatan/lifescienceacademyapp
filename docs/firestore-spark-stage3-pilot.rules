@@ -1,0 +1,334 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTargetExam(exam) {
+      return exam in ['CSIR_NET', 'MH_SET', 'GSET', 'WB_SET', 'K_SET', 'TN_SET', 'AP_SET', 'OTHER_SET'];
+    }
+
+    function isValidSubscriptionTier(tier) {
+      return tier in ['FREE', 'PRO'];
+    }
+
+    function isValidChapterStatus(status) {
+      return status in ['NOT_STARTED', 'IN_PROGRESS', 'MASTERED'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+             (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 200)) &&
+             (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.targetExam is string && isValidTargetExam(data.targetExam) &&
+             data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 15 && data.dailyGoalMinutes <= 480 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 3650 &&
+             (!('lastStudiedChapterId' in data) || data.lastStudiedChapterId == null || (data.lastStudiedChapterId is string && data.lastStudiedChapterId.size() <= 128)) &&
+             (!('lastStudiedDateKey' in data) || data.lastStudiedDateKey == null || (data.lastStudiedDateKey is string && data.lastStudiedDateKey.size() <= 16)) &&
+             (!('githubPagesUrl' in data) || data.githubPagesUrl == null || (data.githubPagesUrl is string && data.githubPagesUrl.size() <= 300)) &&
+             data.subscriptionTier is string && isValidSubscriptionTier(data.subscriptionTier) &&
+             (!('subscriptionProductId' in data) || data.subscriptionProductId == null || (data.subscriptionProductId is string && data.subscriptionProductId.size() <= 128));
+    }
+
+    function isValidChapterProgress(data) {
+      return data.unitId is int && data.unitId >= 1 && data.unitId <= 14 &&
+             data.status is string && isValidChapterStatus(data.status) &&
+             data.scrollPercent is int && data.scrollPercent >= 0 && data.scrollPercent <= 100 &&
+             data.bookmarked is bool;
+    }
+
+    // Spark pilot stage 1: admin identification and read-only membership access.
+    // The allowlist itself is maintained only by authorized Firebase Console/IAM operators.
+    function isLsaAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             exists(/databases/$(database)/documents/lsaAdmins/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/lsaAdmins/$(request.auth.uid)).data.enabled == true &&
+             get(/databases/$(database)/documents/lsaAdmins/$(request.auth.uid)).data.role == 'admin' &&
+             get(/databases/$(database)/documents/lsaAdmins/$(request.auth.uid)).data.email == request.auth.token.email;
+    }
+
+    match /lsaAdmins/{adminUid} {
+      allow get: if isSignedIn() && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+
+    // Spark pilot: the console owner alone can configure checkout and the admin allowlist.
+    function owns(uid) { return isSignedIn() && request.auth.uid == uid; }
+    function verifiedStudent(uid) { return owns(uid) && request.auth.token.email_verified == true; }
+    function configEnabled() {
+      return exists(/databases/$(database)/documents/lsaPaymentConfig/current) &&
+        get(/databases/$(database)/documents/lsaPaymentConfig/current).data.enabled == true;
+    }
+    // Only IAM/Console operators may invite pilot accounts; no client may self-enrol.
+    function pilotAllowed(uid) {
+      return verifiedStudent(uid) && exists(/databases/$(database)/documents/lsaPaymentPilots/$(uid)) &&
+        get(/databases/$(database)/documents/lsaPaymentPilots/$(uid)).data.enabled == true &&
+        get(/databases/$(database)/documents/lsaPaymentPilots/$(uid)).data.email == request.auth.token.email;
+    }
+    match /lsaPaymentPilots/{uid} {
+      allow get: if owns(uid);
+      allow list, create, update, delete: if false;
+    }
+    function orderPath(uid) { return /databases/$(database)/documents/lsaPaymentRequests/$(uid); }
+    function grantPath(uid) { return /databases/$(database)/documents/lsaMemberships/$(uid); }
+    function refPath(ref) { return /databases/$(database)/documents/lsaPaymentRefs/$(ref); }
+    function validReference(ref) { return ref is string && ref.matches('^[0-9]{12}$'); }
+    function noActiveGrant(uid) {
+      return !exists(grantPath(uid)) || get(grantPath(uid)).data.status != 'active' ||
+        get(grantPath(uid)).data.expiryAt <= request.time;
+    }
+    function validNewOrder(uid) {
+      let d = incoming();
+      return pilotAllowed(uid) && configEnabled() && noActiveGrant(uid) &&
+        d.keys().hasOnly(['uid','email','orderId','amountPaise','status','createdAt']) &&
+        d.uid == uid && d.email == request.auth.token.email &&
+        d.orderId is string && d.orderId.matches('^LSA-[a-f0-9-]{36}$') &&
+        d.amountPaise == 29900 && d.status == 'created' && d.createdAt == request.time;
+    }
+    function validReport(uid) {
+      return verifiedStudent(uid) && existing().status == 'created' &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status','reference','reportedAt']) &&
+        incoming().status == 'reported' && validReference(incoming().reference) &&
+        incoming().reportedAt == request.time;
+    }
+    function validApproval(uid) {
+      let d = incoming();
+      let g = getAfter(grantPath(uid)).data;
+      let p = getAfter(refPath(d.reference)).data;
+      return isLsaAdmin() && existing().status == 'reported' && noActiveGrant(uid) &&
+        d.diff(existing()).affectedKeys().hasOnly(['status','reviewedAt','reviewedBy']) &&
+        d.status == 'approved' && d.reviewedAt == request.time && d.reviewedBy == request.auth.uid &&
+        validReference(d.reference) && !exists(refPath(d.reference)) &&
+        g.uid == uid && g.orderId == d.orderId && g.reference == d.reference &&
+        g.status == 'active' && g.activatedAt == request.time &&
+        p.uid == uid && p.orderId == d.orderId && p.usedAt == request.time;
+    }
+    function validReject() {
+      return isLsaAdmin() && existing().status in ['created','reported'] &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status','reviewedAt','reviewedBy']) &&
+        incoming().status == 'rejected' && incoming().reviewedAt == request.time &&
+        incoming().reviewedBy == request.auth.uid;
+    }
+    function validOrderRevocation(uid) {
+      let g = getAfter(grantPath(uid)).data;
+      return isLsaAdmin() && existing().status == 'approved' &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status','revokedAt','revokedBy']) &&
+        incoming().status == 'revoked' && incoming().revokedAt == request.time &&
+        incoming().revokedBy == request.auth.uid && g.status == 'revoked' &&
+        g.orderId == existing().orderId && g.revokedAt == request.time;
+    }
+    function validGrant(uid) {
+      let d = incoming();
+      let o = getAfter(orderPath(uid)).data;
+      let p = getAfter(refPath(d.reference)).data;
+      return isLsaAdmin() && noActiveGrant(uid) &&
+        d.keys().hasOnly(['uid','orderId','reference','status','source','activatedAt','expiryAt','verifiedBy']) &&
+        d.uid == uid && d.source == 'manual_upi' && d.status == 'active' &&
+        d.activatedAt == request.time && d.verifiedBy == request.auth.uid &&
+        d.expiryAt is timestamp &&
+        d.expiryAt >= request.time + duration.value(364, 'd') + duration.value(23, 'h') &&
+        d.expiryAt <= request.time + duration.value(366, 'd') + duration.value(1, 'h') &&
+        validReference(d.reference) && !exists(refPath(d.reference)) &&
+        o.uid == uid && o.orderId == d.orderId && o.reference == d.reference &&
+        o.status == 'approved' && o.reviewedAt == request.time &&
+        p.uid == uid && p.orderId == d.orderId && p.usedAt == request.time;
+    }
+    function validGrantRevocation(uid) {
+      let o = getAfter(orderPath(uid)).data;
+      return isLsaAdmin() && existing().status == 'active' &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status','revokedAt','revokedBy']) &&
+        incoming().status == 'revoked' && incoming().revokedAt == request.time &&
+        incoming().revokedBy == request.auth.uid && o.status == 'revoked' &&
+        o.orderId == existing().orderId && o.revokedAt == request.time;
+    }
+    function validRefCreate(ref) {
+      let d = incoming();
+      let o = getAfter(orderPath(d.uid)).data;
+      let g = getAfter(grantPath(d.uid)).data;
+      return isLsaAdmin() && validReference(ref) &&
+        d.keys().hasOnly(['uid','orderId','amountPaise','usedAt','verifiedBy']) &&
+        isValidId(d.uid) && d.amountPaise == 29900 &&
+        d.usedAt == request.time && d.verifiedBy == request.auth.uid &&
+        o.status == 'approved' && o.orderId == d.orderId && o.reference == ref &&
+        o.reviewedAt == request.time && g.status == 'active' &&
+        g.orderId == d.orderId && g.reference == ref && g.activatedAt == request.time;
+    }
+
+    match /lsaPaymentConfig/{configId} {
+      allow get: if isSignedIn() && configId == 'current';
+      allow list, create, update, delete: if false;
+    }
+
+    match /lsaMemberships/{studentUid} {
+      allow get: if owns(studentUid) || isLsaAdmin();
+      allow list: if isLsaAdmin();
+      allow create: if validGrant(studentUid);
+      allow update: if validGrantRevocation(studentUid) || validGrant(studentUid);
+      allow delete: if false;
+    }
+
+    match /lsaPaymentRequests/{studentUid} {
+      allow get: if owns(studentUid) || isLsaAdmin();
+      allow list: if isLsaAdmin();
+      allow create: if validNewOrder(studentUid);
+      allow update: if validReport(studentUid) || validApproval(studentUid) ||
+        validReject() || validOrderRevocation(studentUid) ||
+        ((existing().status in ['rejected','revoked'] ||
+          (existing().status == 'approved' && noActiveGrant(studentUid))) &&
+          validNewOrder(studentUid) && incoming().orderId != existing().orderId);
+      allow delete: if false;
+    }
+
+    match /lsaPaymentRefs/{reference} {
+      allow get: if isLsaAdmin();
+      allow list: if false;
+      allow create: if validRefCreate(reference);
+      allow update, delete: if false;
+    }
+
+    // Server-clock challenge: no arbitrary time or premium state can be written here.
+    match /lsaLeaseChecks/{uid} {
+      allow get: if owns(uid);
+      allow list, delete: if false;
+      allow create, update: if owns(uid) && incoming().keys().hasOnly(['checkedAt']) &&
+        incoming().checkedAt == request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll([
+                         'userId',
+                         'displayName',
+                         'targetExam',
+                         'dailyGoalMinutes',
+                         'streakDays',
+                         'subscriptionTier',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId',
+                         'displayName',
+                         'email',
+                         'photoUrl',
+                         'targetExam',
+                         'dailyGoalMinutes',
+                         'streakDays',
+                         'lastStudiedChapterId',
+                         'lastStudiedDateKey',
+                         'githubPagesUrl',
+                         'subscriptionTier',
+                         'subscriptionProductId',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming()) && incoming().subscriptionTier == 'FREE' && (!('subscriptionProductId' in incoming()) || incoming().subscriptionProductId == null);
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       (
+                         // Action: Update learner profile, study goal, streak, or source URL
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName',
+                           'email',
+                           'photoUrl',
+                           'targetExam',
+                           'dailyGoalMinutes',
+                           'streakDays',
+                           'lastStudiedChapterId',
+                           'lastStudiedDateKey',
+                           'githubPagesUrl',
+                           'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      match /chapterProgress/{chapterId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(chapterId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(chapterId) &&
+                         request.auth.uid == userId &&
+                         incoming().keys().hasAll([
+                           'unitId',
+                           'status',
+                           'scrollPercent',
+                           'bookmarked',
+                           'createdAt',
+                           'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'unitId',
+                           'status',
+                           'scrollPercent',
+                           'bookmarked',
+                           'createdAt',
+                           'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidChapterProgress(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(chapterId) &&
+                         request.auth.uid == userId &&
+                         isValidChapterProgress(incoming()) &&
+                         incoming().unitId == existing().unitId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status',
+                           'scrollPercent',
+                           'bookmarked',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(chapterId) && request.auth.uid == userId;
+      }
+    }
+  }
+}
