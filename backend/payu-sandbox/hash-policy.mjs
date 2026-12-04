@@ -14,7 +14,7 @@ export function allowedHashInput(order,uid,request,now=Date.now()){
   const key=order.merchantKey;
   const payment=[key,order.transactionId,order.amount,order.productInfo,order.firstName,order.email,"","","","",""].join("|")+"||||||";
   const command=(name,value)=>[key,name,value,""].join("|");
-  const allowed={Payment:[payment],payment:[payment],payment_hash:[payment],
+  const allowed={Payment:[payment],payment:[payment],payment_hash:[payment],payment_source:[payment],
     vas_for_mobile_sdk:[command("vas_for_mobile_sdk","default"),command("vas_for_mobile_sdk",order.amount),command("vas_for_mobile_sdk","299")],
     payment_related_details_for_mobile_sdk:[command("payment_related_details_for_mobile_sdk",order.userCredential),command("payment_related_details_for_mobile_sdk","default")],
     get_merchant_ibibo_codes:[command("get_merchant_ibibo_codes","default")],
