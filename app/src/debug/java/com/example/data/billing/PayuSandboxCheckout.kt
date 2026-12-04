@@ -91,11 +91,11 @@ internal class PayuSandboxCheckout {
                     return
                 }
                 backend.requestHash(HashRequest(session.transactionId, name, data,
-                    map[PayUCheckoutProConstants.CP_HASH_TYPE], map["postSalt"])) { hash ->
+                    map[PayUCheckoutProConstants.CP_HASH_TYPE], map[PayUCheckoutProConstants.CP_POST_SALT])) { hash ->
                     activity.runOnUiThread {
                         if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
                         if (hash.isNullOrBlank()) onOutcome(Outcome.HASH_UNAVAILABLE)
-                        else hashGenerationListener.onHashGenerated(hashMapOf(name to hash))
+                        else hashGenerationListener.onHashGenerated(hashMapOf<String, String?>(name to hash))
                     }
                 }
             }
