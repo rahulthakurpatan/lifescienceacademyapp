@@ -74,11 +74,11 @@ jobs:
           git -C "$RUNNER_TEMP/academy-source" fetch --depth 1 origin b24c3c72ef7455f4487995468bfabe7f8442f4ef
           git -C "$RUNNER_TEMP/academy-source" checkout --detach FETCH_HEAD
           python3 tools/bundle_academy.py "$RUNNER_TEMP/academy-source"
-      - name: Test and build unsigned pilot (server-side allowlist required)
+      - name: Test and build unsigned contact-only candidate
         run: |
           set -euo pipefail
           node --test functions/*.test.js
-          gradle :app:assembleSparkCandidate -PsparkManualUpi=true -PsparkPilotCheckout=true --no-daemon --no-configuration-cache
+          gradle :app:assembleSparkCandidate -PsparkManualUpi=true -PsparkPilotCheckout=false --no-daemon --no-configuration-cache
           mkdir -p unsigned
           mapfile -t apks < <(find app/build/outputs/apk/sparkCandidate -name '*.apk' -type f)
           test "${#apks[@]}" -eq 1

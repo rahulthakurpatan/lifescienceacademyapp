@@ -302,7 +302,19 @@ fun LegalDocumentDialog(
     onDismiss: () -> Unit
 ) {
     val spark = com.example.BuildConfig.SPARK_MANUAL_UPI
-    val body = if(spark && docType == LegalDocType.TERMS) """
+    val contact = com.example.BuildConfig.SPARK_CONTACT_ONLY
+    val body = if(contact && docType == LegalDocType.TERMS) """
+        Life Science Academy — membership enquiry terms
+        Unit 1 is free without sign-in. Units 2–14 require existing verified Premium entitlement. The planned annual membership price is INR 299 for 12 months, without automatic renewal. New purchases are unavailable in this edition. The WhatsApp link is for information only; do not send money or banking details. No entitlement is granted by contacting support. Future checkout, pricing, tax and refund terms will be disclosed before purchases become available.
+        Restore existing verified access using the original Google account. Online checks are required at least every 30 days, after reboot and at expiry. Pending chapters require an app update. No examination result is guaranteed. Contact support in Profile for existing payment reconciliation, refund or grievance requests; statutory rights are not excluded.
+    """.trimIndent() else if(contact && docType == LegalDocType.PRIVACY) """
+        Life Science Academy — privacy notice
+        Google sign-in is optional for free Unit 1. Sign-in supplies name, email, profile image URL and Firebase UID. Firestore stores account/profile information and existing membership and legacy payment records for access restoration, reconciliation and fraud prevention. Device study progress and bookmarks are local. New payment collection is disabled in this edition.
+        The optional WhatsApp enquiry opens a generic draft without your account email, UID or transaction reference; you choose whether to send it. WhatsApp and Google/Firebase process information under their respective policies. Never share passwords, UPI PINs, OTPs or banking details. Contact support listed in Profile for access, correction, deletion and grievances. Legacy payment records may be retained for reconciliation and legal obligations. Under-18 users should not create accounts. External deletion request route and publisher review remain required before commercial publication.
+    """.trimIndent() else if(contact && docType == LegalDocType.DELETION) """
+        Account & Data Deletion
+        Sign in and use Profile > Delete Data to request removal of your cloud profile, legacy chapter progress and linked app account. Internet and recent authentication may be required. Clear local learning records separately in Profile. Existing payment and membership records may remain for reconciliation or legal obligations. Contact support for correction or deletion of those records and existing payment issues. Deletion is not a refund and may prevent restoration. No new payment is accepted in this edition.
+    """.trimIndent() else if(spark && docType == LegalDocType.TERMS) """
         Life Science Academy — UPI pilot terms and refunds
         Unit 1 is free. Eligible adult learners may pay INR 299 once for 12 months of access from verified activation. No automatic renewal. The UPI app must show the correct merchant and amount. Do not pay twice. Submit the bank reference; a payment screenshot or UPI app response is not proof of activation. Support verifies actual bank credit and activates access manually.
         Request assistance or refunds via the support contact in Profile. Duplicate, failed, incorrect or undelivered purchases will be investigated using the bank reference. Refunds are processed separately by the merchant; revocation or deletion does not automatically refund money. Statutory consumer remedies are not excluded.

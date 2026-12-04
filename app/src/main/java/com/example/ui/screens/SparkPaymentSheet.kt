@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -30,6 +32,10 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, totalTopics: Int, publishedTopics: Int, onDismiss: () -> Unit, onSignIn: () -> Unit, onRestore: () -> Unit) {
+    if (BuildConfig.SPARK_CONTACT_ONLY) {
+        ContactAccessSheet(uid, hasActiveAccess, totalTopics, publishedTopics, onDismiss, onSignIn, onRestore)
+        return
+    }
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
     val repo=remember(uid) { if(uid.isBlank()) null else SparkManualRepository(context.applicationContext,uid) }
@@ -210,7 +216,7 @@ private fun SparkPremiumBenefits(totalTopics: Int, publishedTopics: Int) {
             HorizontalDivider()
             Text("Membership & payment", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
             SparkBenefitRow("12 months from verified activation, one upfront payment; no automatic renewal")
-            SparkBenefitRow("Manual UPI payment and bank credit verification before Premium access is activated")
+            SparkBenefitRow(if (BuildConfig.SPARK_CONTACT_ONLY) "Contact support for membership information. New purchases are not available in this edition." else "Manual UPI payment and bank credit verification before Premium access is activated")
             SparkBenefitRow("Restore verified access using your original Google account")
             SparkBenefitRow("Offline Premium reading after activation; online recheck at least every 30 days, after a device reboot, and at expiry")
         }
@@ -224,4 +230,44 @@ private fun SparkBenefitRow(text: String) {
             modifier = Modifier.padding(top = 2.dp).size(16.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
     }
+}
+
+// Separate read-only enquiry screen. No order creation, payment, report or admin mutation.
+@Composable
+private fun ContactAccessSheet(uid: String, hasActiveAccess: Boolean, totalTopics: Int, publishedTopics: Int, onDismiss: () -> Unit, onSignIn: () -> Unit, onRestore: () -> Unit) {
+    val context = LocalContext.current
+    var error by remember { mutableStateOf(false) }
+    var legal by remember { mutableStateOf(false) }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Life Science Academy Premium", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    TextButton(onClick = onDismiss) { Text("Close") }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PremiumPriceChip()
+                    Text("Planned annual membership • 12 months\\nNo automatic renewal", style = MaterialTheme.typography.bodyMedium)
+                }
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(if (hasActiveAccess) "Your verified Premium access is active." else "Online purchases are not available yet. Unit 1 remains free; contact us for information about future full access.", style = MaterialTheme.typography.bodyMedium)
+                    SparkPremiumBenefits(totalTopics, publishedTopics)
+                    TextButton(onClick = { legal = true }) { Text("Read membership terms") }
+                    if (uid.isBlank()) TextButton(onClick = onSignIn) { Text("Sign in with Google (optional for enquiry)") }
+                    else OutlinedButton(onClick = onRestore, modifier = Modifier.fillMaxWidth()) { Text("Restore existing verified access") }
+                    if (error) Text("Unable to open WhatsApp or a browser. Contact support using the phone or email in Profile.", color = MaterialTheme.colorScheme.error)
+                    Text("Enquiry only. Do not send money, UPI PINs, OTPs or banking details. No purchase or access activation occurs by sending a message.", style = MaterialTheme.typography.bodySmall)
+                }
+                Button(onClick = {
+                    val uri = Uri.parse("https://wa.me/917999145352").buildUpon()
+                        .appendQueryParameter("text", "Hello Life Science Academy, I am interested in the planned ₹299 annual Premium Membership. Please share information about full access when available.").build()
+                    error = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }.isFailure
+                }, modifier = Modifier.fillMaxWidth().testTag("contact_full_access"), colors = ButtonDefaults.buttonColors(containerColor = PremiumPriceBlack, contentColor = PremiumPriceGreen)) {
+                    Text("Contact for Full Access")
+                }
+                Text("Opens a WhatsApp draft for you to review and send.", style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+    if (legal) LegalDocumentDialog(docType = LegalDocType.TERMS, onDismiss = { legal = false })
 }

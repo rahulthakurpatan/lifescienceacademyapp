@@ -17,9 +17,11 @@ android {
     minSdk = 24
     targetSdk = 36
     buildConfigField("boolean", "SPARK_MANUAL_UPI", (providers.gradleProperty("sparkManualUpi").orNull == "true").toString())
-    buildConfigField("boolean", "SPARK_CHECKOUT_ENABLED", (providers.gradleProperty("sparkManualUpi").orNull == "true" && providers.gradleProperty("sparkPilotCheckout").orNull == "true").toString())
-    versionCode = if (providers.gradleProperty("sparkManualUpi").orNull == "true") 7 else 2
-    versionName = if (providers.gradleProperty("sparkManualUpi").orNull == "true") "2.5-spark-release" else "2.0-test"
+    // Contact-only release: no runtime setting or Gradle property can enable payment.
+    buildConfigField("boolean", "SPARK_CONTACT_ONLY", (providers.gradleProperty("sparkManualUpi").orNull == "true").toString())
+    buildConfigField("boolean", "SPARK_CHECKOUT_ENABLED", "false")
+    versionCode = if (providers.gradleProperty("sparkManualUpi").orNull == "true") 8 else 2
+    versionName = if (providers.gradleProperty("sparkManualUpi").orNull == "true") "2.6-contact" else "2.0-test"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
