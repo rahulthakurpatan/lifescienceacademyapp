@@ -30,8 +30,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Set up Android command-line tools
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
       - name: Android SDK platform
-        run: sdkmanager 'platforms;android-36.1' 'build-tools;36.0.0'
+        run: |
+          command -v sdkmanager
+          sdkmanager 'platforms;android-36.1' 'build-tools;36.0.0'
       - name: Compile and build debug APK
         run: bash gradlew --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
