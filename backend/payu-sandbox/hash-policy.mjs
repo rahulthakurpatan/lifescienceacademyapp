@@ -24,15 +24,23 @@ export function allowedHashInput(order,uid,request,now=Date.now()){
     get_user_cards:[command("get_user_cards",order.userCredential)]};
   const aliases={vas_for_mobile_sdk_hash:"vas_for_mobile_sdk",payment_related_details_for_mobile_sdk_hash:"payment_related_details_for_mobile_sdk",get_merchant_ibibo_codes_hash:"get_merchant_ibibo_codes",get_user_cards_hash:"get_user_cards",emi_hash:"getEmiAmountAccordingToInterest",get_checkout_details_hash:"get_checkout_details"};
   const name=Object.hasOwn(aliases,request.name)?aliases[request.name]:request.name;
+  if(name==="get_sdk_configuration"){
+    const f=request.data.split("|");
+    if(f.length!==4||f[0]!==key||f[1]!==name||f[3]!==""||!/^[-A-Za-z0-9_.:]{1,128}$/.test(f[2]))throw Error("hash_not_authorized");
+    return request.data;
+  }
   if(name==="get_checkout_details"){
     const fields=request.data.split("|");
     if(fields.length!==4||fields[0]!==key||fields[1]!==name||fields[3]!=="")throw Error("hash_not_authorized");
     let value;try{value=JSON.parse(fields[2]);}catch{throw Error("hash_not_authorized");}
     const only=(v,keys)=>v!==null&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).every(k=>keys.includes(k));
     const useCases=["getExtendedPaymentDetails","getTaxSpecification","checkDownStatus","getAdditionalCharges","getOfferDetails","getPgIdForEachOption","checkCustomerEligibility","getMerchantDetails","getPaymentDetailsWithExtraFields","getSdkDetails"];
-    if(!only(value,["requestId","transactionDetails","customerDetails","useCase"])||typeof value.requestId!=="string"||!/^[-A-Za-z0-9_]{1,100}$/.test(value.requestId)||
-       !only(value.transactionDetails,["amount","txnid"])||![299,"299","299.0","299.00"].includes(value.transactionDetails.amount)||
+    if(!only(value,["requestId","transactionDetails","customerDetails","useCase","isSITxn"])||typeof value.requestId!=="string"||!/^[-A-Za-z0-9_]{1,100}$/.test(value.requestId)||
+       !only(value.transactionDetails,["amount","txnid","txnId","source"])||![299,"299","299.0","299.00"].includes(value.transactionDetails.amount)||
        (Object.hasOwn(value.transactionDetails,"txnid")&&value.transactionDetails.txnid!==order.transactionId)||
+       (Object.hasOwn(value.transactionDetails,"txnId")&&value.transactionDetails.txnId!==order.transactionId)||
+       (Object.hasOwn(value.transactionDetails,"source")&&(typeof value.transactionDetails.source!=="string"||!/^[-A-Za-z0-9_.]{1,64}$/.test(value.transactionDetails.source)))||
+       (Object.hasOwn(value,"isSITxn")&&![false,"false",0,"0"].includes(value.isSITxn))||
        !only(value.useCase,useCases)||!Object.keys(value.useCase).length||!Object.values(value.useCase).every(v=>typeof v==="boolean")||
        (Object.hasOwn(value,"customerDetails")&&(!only(value.customerDetails,["mobile"])||value.customerDetails.mobile!==order.phone)))throw Error("hash_not_authorized");
     return request.data;
