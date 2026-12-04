@@ -1,5 +1,6 @@
 import {createOrder,issueOrderHash,sha512} from "./hash-policy.mjs";
 import {verifyFirebaseAuthorization} from "./firebase-auth.mjs";
+import {verifyPayuSandboxOrder,activeSandboxAccess,recordSandboxCapture,carrySandboxAccess} from "./sandbox-access.mjs";
 
 const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
 const fail=(error,status)=>{console.log("lsa_sandbox_failure",error,status);return json({error,paymentsEnabled:false},status);};
@@ -22,10 +23,10 @@ const txid=()=> "LSA"+crypto.randomUUID().replace(/-/g,"").slice(0,22);
 
 // store.get(uid) returns null or {order,revision}; store.save(uid,order,revision)
 // must atomically require either a nonexisting document or matching revision.
-export function makeSandboxApi({store,verify=verifyFirebaseAuthorization,now=Date.now,newTxid=txid,sign=issueOrderHash,staticSign=sha512}){
+export function makeSandboxApi({store,verify=verifyFirebaseAuthorization,now=Date.now,newTxid=txid,sign=issueOrderHash,staticSign=sha512,verifyPayment=verifyPayuSandboxOrder}){
   return async function handle(req,env){
     const path=new URL(req.url).pathname;
-    if(!["/sandbox/session","/sandbox/hash"].includes(path))return null;
+    if(!["/sandbox/session","/sandbox/hash","/sandbox/verify","/sandbox/access"].includes(path))return null;
     if(req.method!=="POST")return fail("method_not_allowed",405);
     const allVerified=env.SANDBOX_ACCESS==="all_verified";
     if(env.PAYU_MODE!=="test"||env.SANDBOX_CHECKOUT_ENABLED!=="true"||(!allVerified&&!isUid(env.SANDBOX_PILOT_UID)))return fail("sandbox_disabled",503);
@@ -49,12 +50,25 @@ export function makeSandboxApi({store,verify=verifyFirebaseAuthorization,now=Dat
           if(order.transactionId===previous.transactionId)return fail("retry_session",409);
           order.previousTransactionId=previous.transactionId;
         }
+        carrySandboxAccess(previous,order);
         if(!await store.save(identity.uid,order,record?.revision??null))return fail("retry_session",409);
         console.log("lsa_sandbox_fresh_order_created");
         const vas=await staticSign(order.merchantKey+"|vas_for_mobile_sdk|default|",env.PAYU_SALT);
         const details=await staticSign(order.merchantKey+"|payment_related_details_for_mobile_sdk|"+order.userCredential+"|",env.PAYU_SALT);
         console.log("lsa_sandbox_session_ready");
         return json({mode:"test",paymentsEnabled:false,transactionId:order.transactionId,merchantKey:order.merchantKey,amount:order.amount,productInfo:order.productInfo,firstName:order.firstName,email:order.email,phone:order.phone,userCredential:order.userCredential,expiresAt:order.expiresAt,staticHashes:{vas_for_mobile_sdk:vas,payment_related_details_for_mobile_sdk:details}});
+      }
+      if(path==="/sandbox/access"||path==="/sandbox/verify"){
+        if(!only(b,[]))return fail("invalid_fields",400);
+        const order=record?.order;
+        if(!order)return json(activeSandboxAccess(null,identity.uid,now()));
+        if(order.uid!==identity.uid||order.email!==identity.email||order.merchantKey!==env.PAYU_KEY||order.mode!=="test")return fail("order_not_authorized",403);
+        if(path==="/sandbox/access")return json(activeSandboxAccess(order,identity.uid,now()));
+        let result;try{result=await verifyPayment(order,env);}catch{return fail("sandbox_verification_unavailable",503);}
+        if(!result.verified)return json({status:"unverified",accessKind:"sandbox_only",mode:"test",paymentsEnabled:false});
+        const updated=recordSandboxCapture(order,result,now());
+        if(updated!==order&&!await store.save(identity.uid,updated,record.revision))return fail("retry_verification",409);
+        return json(activeSandboxAccess(updated,identity.uid,now()));
       }
       if(!only(b,["transactionId","name","data","type","postSalt"])||typeof b.name!=="string"||typeof b.data!=="string"||b.data.length>4096)return fail("invalid_fields",400);
       if(!record||record.order?.email!==identity.email||record.order?.merchantKey!==env.PAYU_KEY)return fail("order_not_authorized",403);
