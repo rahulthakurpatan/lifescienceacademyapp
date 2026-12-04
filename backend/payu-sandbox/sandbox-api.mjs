@@ -38,14 +38,19 @@ export function makeSandboxApi({store,verify=verifyFirebaseAuthorization,now=Dat
       const record=await store.get(identity.uid);
       if(path==="/sandbox/session"){
         if(!only(b,["firstName","phone"]))return fail("invalid_fields",400);
-        let order=record?.order;
-        if(order&&order.expiresAt>now()){
-          if(order.uid!==identity.uid||order.email!==identity.email||order.merchantKey!==env.PAYU_KEY||order.mode!=="test"||order.state!=="CREATED")return fail("order_conflict",409);
-        }else{
-          try{order=createOrder({uid:identity.uid,merchantKey:env.PAYU_KEY,firstName:b.firstName,email:identity.email,phone:b.phone,transactionId:newTxid(),now:now()});}
-          catch{return fail("invalid_billing_details",400);}
-          if(!await store.save(identity.uid,order,record?.revision??null))return fail("retry_session",409);
+        // Each explicit checkout session gets a new sandbox transaction ID.
+        // Never treat a previous order as unpaid just because its local TTL has not expired.
+        const previous=record?.order;
+        if(previous&&(previous.uid!==identity.uid||previous.email!==identity.email||previous.merchantKey!==env.PAYU_KEY||previous.mode!=="test"||previous.state!=="CREATED"))return fail("order_conflict",409);
+        let order;
+        try{order=createOrder({uid:identity.uid,merchantKey:env.PAYU_KEY,firstName:b.firstName,email:identity.email,phone:b.phone,transactionId:newTxid(),now:now()});}
+        catch{return fail("invalid_billing_details",400);}
+        if(previous){
+          if(order.transactionId===previous.transactionId)return fail("retry_session",409);
+          order.previousTransactionId=previous.transactionId;
         }
+        if(!await store.save(identity.uid,order,record?.revision??null))return fail("retry_session",409);
+        console.log("lsa_sandbox_fresh_order_created");
         const vas=await staticSign(order.merchantKey+"|vas_for_mobile_sdk|default|",env.PAYU_SALT);
         const details=await staticSign(order.merchantKey+"|payment_related_details_for_mobile_sdk|"+order.userCredential+"|",env.PAYU_SALT);
         console.log("lsa_sandbox_session_ready");
