@@ -20,8 +20,9 @@ android {
     // Contact-only release: no runtime setting or Gradle property can enable payment.
     buildConfigField("boolean", "SPARK_CONTACT_ONLY", (providers.gradleProperty("sparkManualUpi").orNull == "true").toString())
     buildConfigField("boolean", "SPARK_CHECKOUT_ENABLED", "false")
-    versionCode = if (providers.gradleProperty("sparkManualUpi").orNull == "true") 8 else 2
-    versionName = if (providers.gradleProperty("sparkManualUpi").orNull == "true") "2.6-contact" else "2.0-test"
+    buildConfigField("boolean", "PAYU_SANDBOX", "false")
+    versionCode = if (providers.gradleProperty("payuSandboxPilot").orNull == "true") 9 else if (providers.gradleProperty("sparkManualUpi").orNull == "true") 8 else 2
+    versionName = if (providers.gradleProperty("payuSandboxPilot").orNull == "true") "2.7-payu-test" else if (providers.gradleProperty("sparkManualUpi").orNull == "true") "2.6-contact" else "2.0-test"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -52,6 +53,13 @@ android {
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("release")
+    }
+    create("payuPilot") {
+      initWith(getByName("release"))
+      signingConfig = null
+      isDebuggable = false
+      matchingFallbacks += listOf("release")
+      buildConfigField("boolean", "PAYU_SANDBOX", "true")
     }
     create("sparkCandidate") {
       initWith(getByName("release"))
@@ -92,6 +100,7 @@ googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.W
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.
 dependencies {
+  add("payuPilotImplementation", "in.payu:payu-checkout-pro:3.4.0")
   implementation(platform(libs.androidx.compose.bom))
   implementation(platform(libs.firebase.bom))
   // implementation(libs.accompanist.permissions)

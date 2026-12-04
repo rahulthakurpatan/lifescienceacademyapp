@@ -215,6 +215,8 @@ fun SubscriptionPaywallSheet(
                 }
             }
 
+            if (com.example.BuildConfig.PAYU_SANDBOX) PayuSandboxButton(signedIn = signedIn)
+
             Button(
                 onClick = {
                     val activity = context as? Activity
@@ -222,7 +224,7 @@ fun SubscriptionPaywallSheet(
                         onSubscribe(activity, selectedPlan)
                     }
                 },
-                enabled = !signedIn || (!com.example.BuildConfig.DEBUG && billingState.verifierReachable && billingState.playStoreConfigured && selectedPlan?.offerToken != null),
+                enabled = !signedIn || (!com.example.BuildConfig.DEBUG && !com.example.BuildConfig.PAYU_SANDBOX && billingState.verifierReachable && billingState.playStoreConfigured && selectedPlan?.offerToken != null),
                 shape = MaterialTheme.shapes.medium,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -234,7 +236,7 @@ fun SubscriptionPaywallSheet(
                     .testTag("subscribe_play_billing_button")
             ) {
                 Text(
-                    text = if (!signedIn) "Sign in to unlock Premium" else if (com.example.BuildConfig.DEBUG) "Test preview · Payment disabled" else "Pay once with Google Play",
+                    text = if (!signedIn) "Sign in to unlock Premium" else if (com.example.BuildConfig.DEBUG || com.example.BuildConfig.PAYU_SANDBOX) "Google Play payment disabled" else "Pay once with Google Play",
                     style = MaterialTheme.typography.labelLarge
                 )
             }

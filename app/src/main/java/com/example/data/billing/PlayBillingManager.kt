@@ -192,7 +192,7 @@ class PlayBillingManager(
         if (spark != null) return
         val details = plan.productDetails
         val offerToken = plan.offerToken
-        if (!billingClient.isReady || details == null || offerToken == null || !_state.value.verifierReachable || plan.productId != PRODUCT_ID_ANNUAL || com.example.BuildConfig.DEBUG) {
+        if (!billingClient.isReady || details == null || offerToken == null || !_state.value.verifierReachable || plan.productId != PRODUCT_ID_ANNUAL || com.example.BuildConfig.DEBUG || com.example.BuildConfig.PAYU_SANDBOX) {
             _state.update {
                 it.copy(
                     statusMessage = "Checkout is disabled in debug builds or until the verified annual plan and backend are available."

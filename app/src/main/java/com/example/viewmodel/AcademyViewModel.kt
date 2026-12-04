@@ -12,6 +12,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.R
 import com.example.data.billing.BillingUiState
 import com.example.data.billing.PlayBillingManager
+import com.example.data.billing.SandboxAccess
 import com.example.data.billing.SubscriptionPlanOffer
 import com.example.data.local.AppDatabase
 import com.example.data.local.StudyProgressDatabase
@@ -167,10 +168,10 @@ class AcademyViewModel(
     private val learningFlow = combine(progressDao.observeProgress(), progressDao.observeDays(), prefsRepository.preferencesFlow) { rows, days, prefs ->
         Triple(rows, days, prefs)
     }
-    private val sessionFlow = combine(profileFlow, billingManager?.state ?: flowOf(BillingUiState()), ready, hydration) { profile, billing, loaded, error ->
-        Session(profile, billing, loaded, error)
+    private val sessionFlow = combine(profileFlow, billingManager?.state ?: flowOf(BillingUiState()), ready, hydration, SandboxAccess.observe(currentUserId)) { profile, billing, loaded, error, sandboxAccess ->
+        Session(profile, billing, loaded, error, sandboxAccess)
     }
-    private data class Session(val profile: UserProfile?, val billing: BillingUiState, val loaded: Boolean, val error: String?)
+    private data class Session(val profile: UserProfile?, val billing: BillingUiState, val loaded: Boolean, val error: String?, val sandboxAccess: Boolean)
 
     val uiState: StateFlow<AcademyUiState> = combine(
         localCatalogFlow, learningFlow, sessionFlow, _transientState
@@ -180,7 +181,7 @@ class AcademyViewModel(
         val billing = session.billing
         val prefs = learning.third
         val progressMap = learning.first.associateBy { it.chapterId }
-        val hasPro = currentUserId.isNotBlank() && billing.activePlayProductId != null
+        val hasPro = currentUserId.isNotBlank() && (billing.activePlayProductId != null || (com.example.BuildConfig.PAYU_SANDBOX && session.sandboxAccess))
 
         val unitFreeLookup = catalog.units.associate { it.unitId to it.isFree }
         val chaptersWithProgress = catalog.chapters.map { ch ->

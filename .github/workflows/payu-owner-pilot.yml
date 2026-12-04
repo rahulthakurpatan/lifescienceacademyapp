@@ -1,0 +1,83 @@
+name: PayU owner pilot unsigned build
+on:
+  push:
+    branches: [development/payu-signed-pilot]
+    paths:
+      - '.github/workflows/payu-owner-pilot.yml'
+      - 'app/**'
+      - 'backend/payu-sandbox/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: payu-owner-pilot
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.ref == 'refs/heads/development/payu-signed-pilot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+          cache-disabled: true
+      - name: Validate Firebase configuration for permanent certificate
+        env:
+          CONFIG: ${{ secrets.SPARK_GOOGLE_SERVICES_JSON }}
+        run: |
+          set -euo pipefail
+          test -n "$CONFIG"
+          printf '%s' "$CONFIG" > app/google-services.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open("app/google-services.json"))
+          assert d["project_info"]["project_id"]=="gen-lang-client-0931013854"
+          pkg="com.aistudio.lifescienceacademy.kqvzbm"
+          clients=[c for c in d["client"] if c["client_info"]["android_client_info"]["package_name"]==pkg]
+          assert any(o.get("android_info",{}).get("certificate_hash","").lower()=="ea130c89f2df6420aaa82f83adbf fa7aef848abc".replace(" ","") for c in clients for o in c.get("oauth_client",[])), "Permanent SHA1 OAuth client missing"
+          assert any(o.get("client_type")==3 for c in clients for o in c.get("oauth_client",[])), "Web OAuth client missing"
+          PY
+      - name: Install Android build tools
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:?}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null
+          set -o pipefail
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install 'platforms;android-36.1' 'build-tools;36.0.0'
+      - name: Bundle approved Academy source snapshot
+        run: |
+          git init "$RUNNER_TEMP/academy-source"
+          git -C "$RUNNER_TEMP/academy-source" remote add origin https://github.com/rahulthakurpatan/lifescienceacademy.git
+          git -C "$RUNNER_TEMP/academy-source" fetch --depth 1 origin b24c3c72ef7455f4487995468bfabe7f8442f4ef
+          git -C "$RUNNER_TEMP/academy-source" checkout --detach FETCH_HEAD
+          python3 tools/bundle_academy.py "$RUNNER_TEMP/academy-source"
+      - name: Build unsigned non-debuggable owner pilot
+        run: |
+          set -euo pipefail
+          gradle :app:assemblePayuPilot -PsparkManualUpi=true -PpayuSandboxPilot=true --no-daemon --no-configuration-cache
+          mkdir -p unsigned
+          mapfile -t apks < <(find app/build/outputs/apk/payuPilot -name '*.apk' -type f)
+          test "${#apks[@]}" -eq 1
+          cp "${apks[0]}" unsigned/lsa-payu-pilot-unsigned.apk
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging unsigned/lsa-payu-pilot-unsigned.apk | tee "$RUNNER_TEMP/badging.txt"
+          grep -F "versionCode='9'" "$RUNNER_TEMP/badging.txt"
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm'" "$RUNNER_TEMP/badging.txt"
+          ! grep -F "application-debuggable" "$RUNNER_TEMP/badging.txt"
+          if "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify unsigned/lsa-payu-pilot-unsigned.apk; then exit 1; fi
+          sha256sum unsigned/lsa-payu-pilot-unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: payu-owner-pilot-unsigned
+          path: unsigned/lsa-payu-pilot-unsigned.apk
+          if-no-files-found: error
+          retention-days: 3

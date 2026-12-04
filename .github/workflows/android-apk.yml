@@ -4,6 +4,7 @@ on:
   push:
     branches-ignore:
       - release/spark-production
+      - development/payu-signed-pilot
     paths:
       - '.github/workflows/android-apk.yml'
       - 'app/**'
@@ -20,6 +21,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    if: github.ref != 'refs/heads/development/payu-signed-pilot'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
