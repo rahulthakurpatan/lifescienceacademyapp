@@ -27,10 +27,11 @@ export function makeSandboxApi({store,verify=verifyFirebaseAuthorization,now=Dat
     const path=new URL(req.url).pathname;
     if(!["/sandbox/session","/sandbox/hash"].includes(path))return null;
     if(req.method!=="POST")return fail("method_not_allowed",405);
-    if(env.PAYU_MODE!=="test"||env.SANDBOX_CHECKOUT_ENABLED!=="true"||!isUid(env.SANDBOX_PILOT_UID))return fail("sandbox_disabled",503);
+    const allVerified=env.SANDBOX_ACCESS==="all_verified";
+    if(env.PAYU_MODE!=="test"||env.SANDBOX_CHECKOUT_ENABLED!=="true"||(!allVerified&&!isUid(env.SANDBOX_PILOT_UID)))return fail("sandbox_disabled",503);
     let identity;
     try{identity=await verify(req.headers.get("Authorization"));}catch{return fail("unauthorized",401);}
-    if(!isUid(identity?.uid)||identity.uid!==env.SANDBOX_PILOT_UID||!identity.email)return fail("pilot_only",403);
+    if(!isUid(identity?.uid)||!identity.email||(!allVerified&&identity.uid!==env.SANDBOX_PILOT_UID))return fail("sandbox_access_denied",403);
     if(typeof env.PAYU_KEY!=="string"||!env.PAYU_KEY||typeof env.PAYU_SALT!=="string"||!env.PAYU_SALT||env.PAYU_SALT!==env.PAYU_SALT.trim())return fail("configuration_unavailable",503);
     let b;try{b=await bodyObject(req);}catch{return fail("invalid_body",400);}
     try{
