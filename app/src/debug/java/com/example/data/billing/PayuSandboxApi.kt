@@ -82,6 +82,15 @@ internal class PayuSandboxApi(private val uid: String) : PayuSandboxCheckout.Bac
         }
     }
 
+    fun refreshAccess(verifyPayment: Boolean, complete: (Boolean, String) -> Unit) {
+        post(if (verifyPayment) "/sandbox/verify" else "/sandbox/access", JSONObject()) { body, msg ->
+            if (body == null) { complete(false, msg); return@post }
+            val granted = SandboxAccess.accept(uid, body)
+            if (!granted && body.optString("status") == "inactive") SandboxAccess.clear(uid)
+            complete(granted, if (granted) "TEST Premium active · Units 2–14 unlocked for sandbox testing." else "Test payment not verified; no access granted.")
+        }
+    }
+
     override fun requestHash(request: PayuSandboxCheckout.HashRequest, complete: (String?) -> Unit) {
         val body = JSONObject().put("transactionId", request.transactionId).put("name", request.name)
             .put("data", request.data).put("type", request.type ?: JSONObject.NULL)
