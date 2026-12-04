@@ -17,18 +17,22 @@ const orderOf=fields=>Object.fromEntries(Object.entries(fields).map(([k,v])=>{
   if(typeof v.integerValue==="string"&&Number.isSafeInteger(Number(v.integerValue)))return [k,Number(v.integerValue)];
   throw Error("invalid_record");
 }));
-export function makeFirestoreOrderStore(env,{request=fetch,now=Date.now}={}){
+export function makeFirestoreOrderStore(env,{request=(url,options)=>globalThis.fetch(url,options),now=Date.now}={}){
   let token=null,until=0;
+  async function send(stage,url,options){
+    try{const res=await request(url,{...options,redirect:"manual"});console.log("lsa_sandbox_store_http",stage,res.status);return res;}
+    catch(e){const msg=String(e?.message||"");const reason=/illegal invocation/i.test(msg)?"illegal_invocation":/network|connect|fetch failed/i.test(msg)?"network":/not implemented|not supported/i.test(msg)?"unsupported":"other";console.log("lsa_sandbox_store_transport",stage,reason);throw Error(stage+"_transport");}
+  }
   async function accessToken(){
     if(token&&until>now())return token;
-    const a=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+    let a;try{a=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);}catch{console.log("lsa_sandbox_store_config_invalid");throw Error("account_mismatch");}
     if(a.project_id!==PROJECT||a.client_email!=="lsa-payment-backend@"+PROJECT+".iam.gserviceaccount.com")throw Error("account_mismatch");
     const der=Uint8Array.from(atob(a.private_key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"")),c=>c.charCodeAt(0));
     const key=await crypto.subtle.importKey("pkcs8",der,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
     const t=Math.floor(now()/1000);
     const msg=part({alg:"RS256",typ:"JWT"})+"."+part({iss:a.client_email,scope:"https://www.googleapis.com/auth/datastore",aud:TOKEN_URL,iat:t,exp:t+300});
     const assertion=msg+"."+b64(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,enc.encode(msg)));
-    const r=await request(TOKEN_URL,{method:"POST",redirect:"error",signal:AbortSignal.timeout(5000),body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion})});
+    const r=await send("oauth",TOKEN_URL,{method:"POST",body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion})});
     if(!r.ok)throw Error("oauth_unavailable");
     const data=await r.json();
     if(typeof data.access_token!=="string"||!data.access_token||!Number.isFinite(data.expires_in))throw Error("invalid_oauth");
@@ -36,7 +40,7 @@ export function makeFirestoreOrderStore(env,{request=fetch,now=Date.now}={}){
   }
   const url=uid=>{if(!safeUid(uid))throw Error("invalid_uid");return BASE+"/"+COLLECTION+"/"+encodeURIComponent(uid);};
   async function call(path,options={}){
-    return request(path,{...options,redirect:"error",signal:AbortSignal.timeout(5000),headers:{Authorization:"Bearer "+await accessToken(),"Content-Type":"application/json",Accept:"application/json"}});
+    return send(options.method==="PATCH"?"firestore_write":"firestore_read",path,{...options,headers:{Authorization:"Bearer "+await accessToken(),"Content-Type":"application/json",Accept:"application/json"}});
   }
   return {
     async get(uid){
