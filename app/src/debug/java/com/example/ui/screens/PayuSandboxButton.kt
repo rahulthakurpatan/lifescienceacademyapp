@@ -45,7 +45,19 @@ internal fun PayuSandboxButton(signedIn: Boolean) {
         enabled = !busy,
         modifier = Modifier.fillMaxWidth().testTag("subscribe_payu_sandbox_button")
     ) { Text(if (busy) "Opening test checkout…" else "Subscribe · ₹299 (PayU TEST)") }
-    Text("Sandbox only. Use test payment details. No premium activation.")
+    Text("Sandbox only. Use test payment details. Verified test access is separate from paid membership.")
+    fun refresh(verifyPayment: Boolean) {
+        busy = true
+        api.refreshAccess(verifyPayment) { _, result ->
+            activity.runOnUiThread {
+                if (!active || activity.isFinishing || activity.isDestroyed || FirebaseAuth.getInstance().currentUser?.uid != uid) return@runOnUiThread
+                busy = false
+                message = result
+            }
+        }
+    }
+    TextButton(onClick = { refresh(true) }, enabled = !busy) { Text("Verify test payment") }
+    TextButton(onClick = { refresh(false) }, enabled = !busy) { Text("Restore test access") }
     if (message.isNotEmpty()) Text(message)
     if (dialog) AlertDialog(
         onDismissRequest = { dialog = false },
@@ -70,7 +82,10 @@ internal fun PayuSandboxButton(signedIn: Boolean) {
                                     if (!active || activity.isFinishing || activity.isDestroyed) return@runOnUiThread
                                     busy = false
                                     message = when(outcome) {
-                                        PayuSandboxCheckout.Outcome.CHECKOUT_REPORTED_SUCCESS -> "SDK reported success. Server verification pending; no access granted."
+                                        PayuSandboxCheckout.Outcome.CHECKOUT_REPORTED_SUCCESS -> {
+                                            refresh(true)
+                                            "Checking test payment with server…"
+                                        }
                                         PayuSandboxCheckout.Outcome.CHECKOUT_REPORTED_FAILURE -> "Test checkout failed."
                                         PayuSandboxCheckout.Outcome.CANCELLED -> "Test checkout cancelled."
                                         PayuSandboxCheckout.Outcome.SDK_ERROR -> "PayU SDK returned an error."
