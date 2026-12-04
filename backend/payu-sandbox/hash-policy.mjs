@@ -24,6 +24,28 @@ export function allowedHashInput(order,uid,request,now=Date.now()){
     get_user_cards:[command("get_user_cards",order.userCredential)]};
   const aliases={vas_for_mobile_sdk_hash:"vas_for_mobile_sdk",payment_related_details_for_mobile_sdk_hash:"payment_related_details_for_mobile_sdk",get_merchant_ibibo_codes_hash:"get_merchant_ibibo_codes",get_user_cards_hash:"get_user_cards",emi_hash:"getEmiAmountAccordingToInterest",get_checkout_details_hash:"get_checkout_details"};
   const name=Object.hasOwn(aliases,request.name)?aliases[request.name]:request.name;
+  // Observed CheckoutPro sandbox JSON/date requests. No general-purpose signing.
+  if(name==="get_all_offer_details"||name==="quickPayEvent"){
+    const fields=request.data.split("|");
+    if(fields.length!==3||fields[2]!==""||fields[0].length>1024)throw Error("hash_not_authorized");
+    const timestamp=Date.parse(fields[1]);
+    if(!Number.isFinite(timestamp)||new Date(timestamp).toUTCString()!==fields[1]||Math.abs(timestamp-now)>5*60*1000)throw Error("hash_not_authorized");
+    let value;try{value=JSON.parse(fields[0]);}catch{throw Error("hash_not_authorized");}
+    // Exact compact JSON rejects duplicate keys, hidden whitespace and alternative encodings.
+    if(!value||typeof value!=="object"||Array.isArray(value)||JSON.stringify(value)!==fields[0]||![299,"299","299.0","299.00"].includes(value.amount))throw Error("hash_not_authorized");
+    if(name==="get_all_offer_details"){
+      if(Object.keys(value).length!==1||!Object.hasOwn(value,"amount"))throw Error("hash_not_authorized");
+    }else{
+      const keys=["amount","phone","requestId","requestType","deviceId","userCredential","userToken"];
+      const identifier=(v,n)=>typeof v==="string"&&v.length<=n&&/^[-A-Za-z0-9_.:]+$/.test(v);
+      if(!Object.keys(value).every(k=>keys.includes(k))||
+         value.userCredential!==order.userCredential||
+         !["",order.phone].includes(value.phone)||
+         (Object.hasOwn(value,"userToken")&&!["",order.uid].includes(value.userToken))||
+         !identifier(value.requestId,100)||!identifier(value.requestType,64)||!identifier(value.deviceId,128))throw Error("hash_not_authorized");
+    }
+    return request.data;
+  }
   if(name==="get_sdk_configuration"){
     const f=request.data.split("|");
     if(f.length!==4||f[0]!==key||f[1]!==name||f[3]!==""||!/^[-A-Za-z0-9_.:]{1,128}$/.test(f[2]))throw Error("hash_not_authorized");
