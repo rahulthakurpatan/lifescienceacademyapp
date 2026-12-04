@@ -56,3 +56,27 @@ test("payment_source rejects altered amount, transaction and arbitrary input",()
     assert.throws(()=>allowedHashInput(order,order.uid,{...req,name:"payment_source",data:changed},1001));
   }
 });
+
+const metadataData=(body,time=1001)=>JSON.stringify(body)+"|"+new Date(time).toUTCString()+"|";
+const event={amount:"299.00",userToken:"",phone:"",requestId:"request_1",requestType:"checkout",deviceId:"test_device",userCredential:order.userCredential};
+for(const [name,body] of [["get_all_offer_details",{amount:"299.00"}],["quickPayEvent",event]]){
+  test(name+" matches independent SHA512",async()=>{
+    const data=metadataData(body);
+    assert.equal(await issueOrderHash({order,uid:order.uid,request:{...req,name,data},salt,now:1001}),createHash("sha512").update(data+salt).digest("hex"));
+  });
+  test(name+" rejects other amount and stale date",()=>{
+    for(const data of [metadataData({...body,amount:"1.00"}),metadataData(body,1001-600000)]){
+      assert.throws(()=>allowedHashInput(order,order.uid,{...req,name,data},1001));
+    }
+  });
+}
+test("offer rejects extra fields and duplicate JSON keys",()=>{
+  for(const data of [metadataData({amount:299,other:"x"}),'{"amount":1,"amount":299}|'+new Date(1001).toUTCString()+"|"]){
+    assert.throws(()=>allowedHashInput(order,order.uid,{...req,name:"get_all_offer_details",data},1001));
+  }
+});
+test("event rejects other identity or extra fields",()=>{
+  for(const body of [{...event,userCredential:"fixtureKey:studentB"},{...event,phone:"1111111111"},{...event,userToken:"studentB"},{...event,other:"x"}]){
+    assert.throws(()=>allowedHashInput(order,order.uid,{...req,name:"quickPayEvent",data:metadataData(body)},1001));
+  }
+});
