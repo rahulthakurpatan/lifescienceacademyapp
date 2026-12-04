@@ -31,3 +31,12 @@ for(const [name,run] of [
   ["pipe injection",()=>createOrder({...order,firstName:"A|B",now:1001})]
 ]) test(name,()=>assert.throws(run));
 test("invalid salt",async()=>assert.rejects(sha512(data,"  ")));
+
+const checkoutData=(value)=>"fixtureKey|get_checkout_details|"+JSON.stringify(value)+"|";
+const details={requestId:"test_123",transactionDetails:{amount:"299.00"},customerDetails:{mobile:order.phone},useCase:{checkDownStatus:true,getAdditionalCharges:true}};
+test("documented checkout metadata bound to order",()=>{const data=checkoutData(details);assert.equal(allowedHashInput(order,order.uid,{...req,name:"get_checkout_details",data},1001),data);});
+test("reject foreign checkout mobile",()=>assert.throws(()=>allowedHashInput(order,order.uid,{...req,name:"get_checkout_details",data:checkoutData({...details,customerDetails:{mobile:"1111111111"}})},1001)));
+test("reject checkout altered amount",()=>assert.throws(()=>allowedHashInput(order,order.uid,{...req,name:"get_checkout_details",data:checkoutData({...details,transactionDetails:{amount:1}})},1001)));
+test("reject arbitrary checkout fields",()=>assert.throws(()=>allowedHashInput(order,order.uid,{...req,name:"get_checkout_details",data:checkoutData({...details,other:"x"})},1001)));
+test("merchant metadata hash exact match",()=>{const data="fixtureKey|get_merchant_ibibo_codes|default|";assert.equal(allowedHashInput(order,order.uid,{...req,name:"get_merchant_ibibo_codes_hash",data},1001),data);});
+test("reject other user saved cards",()=>assert.throws(()=>allowedHashInput(order,order.uid,{...req,name:"get_user_cards",data:"fixtureKey|get_user_cards|fixtureKey:studentB|"},1001)));
