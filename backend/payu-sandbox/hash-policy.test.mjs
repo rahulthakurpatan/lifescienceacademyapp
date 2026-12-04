@@ -40,3 +40,9 @@ test("reject checkout altered amount",()=>assert.throws(()=>allowedHashInput(ord
 test("reject arbitrary checkout fields",()=>assert.throws(()=>allowedHashInput(order,order.uid,{...req,name:"get_checkout_details",data:checkoutData({...details,other:"x"})},1001)));
 test("merchant metadata hash exact match",()=>{const data="fixtureKey|get_merchant_ibibo_codes|default|";assert.equal(allowedHashInput(order,order.uid,{...req,name:"get_merchant_ibibo_codes_hash",data},1001),data);});
 test("reject other user saved cards",()=>assert.throws(()=>allowedHashInput(order,order.uid,{...req,name:"get_user_cards",data:"fixtureKey|get_user_cards|fixtureKey:studentB|"},1001)));
+
+const sdkDetails={...details,transactionDetails:{amount:"299.00",txnId:order.transactionId,source:"checkoutpro"},isSITxn:false};
+test("observed SDK checkout fields",()=>{const data=checkoutData(sdkDetails);assert.equal(allowedHashInput(order,order.uid,{...req,name:"get_checkout_details",data},1001),data);});
+test("reject foreign SDK transaction id",()=>assert.throws(()=>allowedHashInput(order,order.uid,{...req,name:"get_checkout_details",data:checkoutData({...sdkDetails,transactionDetails:{...sdkDetails.transactionDetails,txnId:"LSATEST999"}})},1001)));
+test("reject recurring SDK checkout",()=>assert.throws(()=>allowedHashInput(order,order.uid,{...req,name:"get_checkout_details",data:checkoutData({...sdkDetails,isSITxn:true})},1001)));
+test("configuration hash confined to read-only command",()=>{const data="fixtureKey|get_sdk_configuration|checkoutpro|";assert.equal(allowedHashInput(order,order.uid,{...req,name:"get_sdk_configuration",data},1001),data);assert.throws(()=>allowedHashInput(order,order.uid,{...req,name:"get_sdk_configuration",data:"fixtureKey|cancel_refund_transaction|checkoutpro|"},1001));});
