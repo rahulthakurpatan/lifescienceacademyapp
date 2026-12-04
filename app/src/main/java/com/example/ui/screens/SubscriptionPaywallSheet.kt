@@ -215,6 +215,8 @@ fun SubscriptionPaywallSheet(
                 }
             }
 
+            PayuSandboxButton(signedIn = signedIn)
+
             Button(
                 onClick = {
                     val activity = context as? Activity
