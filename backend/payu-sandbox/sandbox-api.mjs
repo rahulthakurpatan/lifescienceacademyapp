@@ -2,7 +2,7 @@ import {createOrder,issueOrderHash,sha512} from "./hash-policy.mjs";
 import {verifyFirebaseAuthorization} from "./firebase-auth.mjs";
 
 const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
-const fail=(error,status)=>json({error,paymentsEnabled:false},status);
+const fail=(error,status)=>{console.log("lsa_sandbox_failure",error,status);return json({error,paymentsEnabled:false},status);};
 const isUid=s=>typeof s==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(s);
 async function bodyObject(req){
   if(!/^application\/json(?:;|$)/i.test(req.headers.get("Content-Type")||""))throw Error("invalid_body");
@@ -48,12 +48,13 @@ export function makeSandboxApi({store,verify=verifyFirebaseAuthorization,now=Dat
         }
         const vas=await staticSign(order.merchantKey+"|vas_for_mobile_sdk|default|",env.PAYU_SALT);
         const details=await staticSign(order.merchantKey+"|payment_related_details_for_mobile_sdk|"+order.userCredential+"|",env.PAYU_SALT);
+        console.log("lsa_sandbox_session_ready");
         return json({mode:"test",paymentsEnabled:false,transactionId:order.transactionId,merchantKey:order.merchantKey,amount:order.amount,productInfo:order.productInfo,firstName:order.firstName,email:order.email,phone:order.phone,userCredential:order.userCredential,expiresAt:order.expiresAt,staticHashes:{vas_for_mobile_sdk:vas,payment_related_details_for_mobile_sdk:details}});
       }
       if(!only(b,["transactionId","name","data","type","postSalt"])||typeof b.name!=="string"||typeof b.data!=="string"||b.data.length>4096)return fail("invalid_fields",400);
       if(!record||record.order?.email!==identity.email||record.order?.merchantKey!==env.PAYU_KEY)return fail("order_not_authorized",403);
-      try{return json({name:b.name,hash:await sign({order:record.order,uid:identity.uid,request:b,salt:env.PAYU_SALT,now:now()}),mode:"test",paymentsEnabled:false});}
+      try{const hash=await sign({order:record.order,uid:identity.uid,request:b,salt:env.PAYU_SALT,now:now()});console.log("lsa_sandbox_hash_ready");return json({name:b.name,hash,mode:"test",paymentsEnabled:false});}
       catch{return fail("hash_not_authorized",403);}
-    }catch{return fail("backend_unavailable",503);}
+    }catch(e){const known=["account_mismatch","oauth_unavailable","invalid_oauth","store_read_failed","store_write_failed","invalid_record","invalid_order","invalid_order_field"];const stage=known.includes(e?.message)?e.message:"unexpected_backend_error";console.log("lsa_sandbox_backend_stage",stage);return fail("backend_unavailable",503);}
   };
 }
