@@ -46,3 +46,13 @@ test("observed SDK checkout fields",()=>{const data=checkoutData(sdkDetails);ass
 test("reject foreign SDK transaction id",()=>assert.throws(()=>allowedHashInput(order,order.uid,{...req,name:"get_checkout_details",data:checkoutData({...sdkDetails,transactionDetails:{...sdkDetails.transactionDetails,txnId:"LSATEST999"}})},1001)));
 test("reject recurring SDK checkout",()=>assert.throws(()=>allowedHashInput(order,order.uid,{...req,name:"get_checkout_details",data:checkoutData({...sdkDetails,isSITxn:true})},1001)));
 test("configuration hash confined to read-only command",()=>{const data="fixtureKey|get_sdk_configuration|checkoutpro|";assert.equal(allowedHashInput(order,order.uid,{...req,name:"get_sdk_configuration",data},1001),data);assert.throws(()=>allowedHashInput(order,order.uid,{...req,name:"get_sdk_configuration",data:"fixtureKey|cancel_refund_transaction|checkoutpro|"},1001));});
+
+test("observed payment_source matches exact 17-field payment hash",async()=>{
+  assert.equal(data.split("|").length,17);
+  assert.equal(await issueOrderHash({order,uid:order.uid,request:{...req,name:"payment_source"},salt,now:1001}),createHash("sha512").update(data+salt).digest("hex"));
+});
+test("payment_source rejects altered amount, transaction and arbitrary input",()=>{
+  for(const changed of [data.replace("299.00","1.00"),data.replace("LSATEST001","LSATEST002"),"fixtureKey|cancel_refund_transaction|default|",data+"|"]){
+    assert.throws(()=>allowedHashInput(order,order.uid,{...req,name:"payment_source",data:changed},1001));
+  }
+});
