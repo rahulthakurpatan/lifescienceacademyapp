@@ -68,6 +68,14 @@ export function makeSandboxApi({store,verify=verifyFirebaseAuthorization,now=Dat
             jsonShape={top:keys(v),transaction:keys(v.transactionDetails),customer:keys(v.customerDetails),useCase:keys(v.useCase),filters:keys(v.filters),amountMatches:[299,"299","299.0","299.00"].includes(v.transactionDetails?.amount),hasRequestId:typeof v.requestId==="string"};
           }catch{}
         }
+        if(fields.length===3&&fields[0].startsWith("{")&&fields[2]===""){
+          try{
+            const v=JSON.parse(fields[0]);
+            const classify=(x,depth=0)=>{if(depth>2)return "nested";if(x===null)return "null";if(x===o.merchantKey)return "own_key";if(x===o.uid||x===o.userCredential)return "own_user";if(x===o.transactionId)return "own_order";if([299,"299","299.0","299.00"].includes(x))return "own_amount";if(x===o.phone||x===o.email||x===o.firstName)return "own_contact";if(typeof x==="boolean")return x?"true":"false";if(typeof x==="string")return x===""?"empty":"string";if(typeof x==="number")return "number";if(Array.isArray(x))return {arrayLength:x.length};if(typeof x==="object")return Object.fromEntries(Object.keys(x).slice(0,25).map(k=>[identifier(k),classify(x[k],depth+1)]));return "other";};
+            const suffix=fields[1];
+            jsonShape={body:classify(v),suffix:/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} [A-Za-z]{3} \d{4} \d{2}:\d{2}:\d{2} GMT$/.test(suffix)?"http_date":/^\d{10,13}$/.test(suffix)?"epoch":/^\d{4}-\d{2}-\d{2}T/.test(suffix)?"iso_date":"other"};
+          }catch{}
+        }
         console.log("lsa_sandbox_hash_rejected",identifier(b.name),type,Boolean(b.postSalt),reason,JSON.stringify({count:fields.length,shape,jsonShape}));
         return fail("hash_not_authorized",403);
       }
