@@ -2,7 +2,7 @@ import {X509Certificate} from "node:crypto";
 // Firebase ID-token verification for sandbox requests. No token/PII logging.
 // A valid token alone does not authorize a payment: pilot allowlist and order checks are separate.
 const PROJECT = "gen-lang-client-0931013854";
-const JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
+const JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken%40system.gserviceaccount.com";
 const deny = (stage="malformed_token") => { console.log("lsa_sandbox_auth_stage",stage); throw new Error("unauthorized"); };
 function decodePart(s) {
   if (typeof s !== "string" || !/^[A-Za-z0-9_-]+$/.test(s) || s.length % 4 === 1) deny();
@@ -12,40 +12,46 @@ function parsePart(s) {
   try { const v=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(decodePart(s))); if(!v||typeof v!=="object"||Array.isArray(v))deny();return v; } catch { deny(); }
 }
 let cached = null;
-const CERT_URL="https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
+const CERT_URL="https://www.googleapis.com/robot/v1/metadata/x509/securetoken%40system.gserviceaccount.com";
 async function fetchKeys(url,certs){
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),6000);
+  const source=certs?"x509":"jwk";
+  let res;
+  try{res=await globalThis.fetch(url,{method:"GET",redirect:"manual"});}
+  catch(e){
+    const name=["TypeError","Error","NetworkError","AbortError"].includes(e?.name)?e.name:"unknown";
+    const msg=String(e?.message||"");
+    const reason=/illegal invocation/i.test(msg)?"illegal_invocation":/network|connect|fetch failed/i.test(msg)?"network":/internal error/i.test(msg)?"internal":/not implemented|not supported/i.test(msg)?"unsupported":/timeout|timed out/i.test(msg)?"timeout":"other";
+    console.log("lsa_sandbox_key_transport",source,name,reason);
+    throw Error("key_transport");
+  }
+  console.log("lsa_sandbox_key_http",source,res.status);
+  if(!res.ok){await res.body?.cancel();throw Error("key_http");}
+  let data;
+  try{data=await res.json();}catch{console.log("lsa_sandbox_key_parse_failed",source);throw Error("key_parse");}
+  let keys;
   try{
-    const res=await fetch(url,{redirect:"error",signal:controller.signal,headers:{Accept:"application/json"}});
-    if(!res.ok){console.log("lsa_sandbox_key_http",certs?"x509":"jwk",res.status);throw Error("key_http");}
-    const data=await res.json();
-    let keys;
     if(certs){
       const entries=Object.entries(data);
       if(!entries.length||entries.length>30)throw Error("cert_format");
-      keys=entries.map(([kid,pem])=>{
-        if(typeof pem!=="string"||!pem.startsWith("-----BEGIN CERTIFICATE-----"))throw Error("cert_format");
+      keys=entries.flatMap(([kid,pem])=>{
+        if(typeof pem!=="string"||!pem.startsWith("-----BEGIN CERTIFICATE-----"))return [];
         const cert=new X509Certificate(pem);
-        if(Date.parse(cert.validFrom)>Date.now()||Date.parse(cert.validTo)<=Date.now())throw Error("cert_expired");
+        if(Date.parse(cert.validFrom)>Date.now()||Date.parse(cert.validTo)<=Date.now())return [];
         const key=cert.publicKey.export({format:"jwk"});
-        if(key.kty!=="RSA")throw Error("cert_key_type");
-        return {...key,kid,alg:"RS256",use:"sig"};
+        return key.kty==="RSA"?[{...key,kid,alg:"RS256",use:"sig"}]:[];
       });
     }else keys=data.keys;
     if(!Array.isArray(keys)||!keys.length||keys.length>30)throw Error("key_format");
-    const age=Number((res.headers.get("Cache-Control")||"").match(/(?:^|,\s*)max-age=(\d+)/i)?.[1]||0);
-    cached={keys,until:Date.now()+Math.max(0,Math.min(age,3600))*1000};
-    console.log("lsa_sandbox_google_keys_ready",certs?"x509":"jwk");
-    return keys;
-  }catch(e){console.log("lsa_sandbox_key_fetch_failed",certs?"x509":"jwk",e?.name==="AbortError"?"timeout":"fetch_or_parse_error");throw e;}
-  finally{clearTimeout(timer);}
+  }catch(e){console.log("lsa_sandbox_key_decode_failed",source,["cert_format","key_format"].includes(e?.message)?e.message:"crypto_or_format");throw Error("key_decode");}
+  const age=Number((res.headers.get("Cache-Control")||"").match(/(?:^|,\s*)max-age=(\d+)/i)?.[1]||0);
+  cached={keys,until:Date.now()+Math.max(0,Math.min(age,3600))*1000};
+  console.log("lsa_sandbox_google_keys_ready",source);
+  return keys;
 }
 async function googleKeys(){
   if(cached&&cached.until>Date.now())return cached.keys;
-  // No shared in-flight I/O promise across Worker requests.
-  try{return await fetchKeys(CERT_URL,true);}
-  catch{return await fetchKeys(JWKS_URL,false);}
+  try{return await fetchKeys(JWKS_URL,false);}
+  catch{return await fetchKeys(CERT_URL,true);}
 }
 export function makeFirebaseVerifier({getKeys=googleKeys,now=()=>Math.floor(Date.now()/1000)}={}) {
   return async function verifyAuthorization(header) {
