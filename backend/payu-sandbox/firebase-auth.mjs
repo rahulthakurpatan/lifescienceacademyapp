@@ -1,3 +1,4 @@
+import {X509Certificate} from "node:crypto";
 // Firebase ID-token verification for sandbox requests. No token/PII logging.
 // A valid token alone does not authorize a payment: pilot allowlist and order checks are separate.
 const PROJECT = "gen-lang-client-0931013854";
@@ -11,20 +12,40 @@ function parsePart(s) {
   try { const v=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(decodePart(s))); if(!v||typeof v!=="object"||Array.isArray(v))deny();return v; } catch { deny(); }
 }
 let cached = null;
-let pending = null;
-async function googleKeys() {
-  if(cached && cached.until>Date.now())return cached.keys;
-  if(pending)return pending;
-  pending=(async()=>{
-    const res=await fetch(JWKS_URL,{redirect:"error",signal:AbortSignal.timeout(5000),headers:{Accept:"application/json"}});
-    if(!res.ok)deny("google_jwks_http_"+res.status);
+const CERT_URL="https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
+async function fetchKeys(url,certs){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),6000);
+  try{
+    const res=await fetch(url,{redirect:"error",signal:controller.signal,headers:{Accept:"application/json"}});
+    if(!res.ok){console.log("lsa_sandbox_key_http",certs?"x509":"jwk",res.status);throw Error("key_http");}
     const data=await res.json();
-    if(!Array.isArray(data.keys)||!data.keys.length||data.keys.length>30)deny("google_jwks_format");
+    let keys;
+    if(certs){
+      const entries=Object.entries(data);
+      if(!entries.length||entries.length>30)throw Error("cert_format");
+      keys=entries.map(([kid,pem])=>{
+        if(typeof pem!=="string"||!pem.startsWith("-----BEGIN CERTIFICATE-----"))throw Error("cert_format");
+        const cert=new X509Certificate(pem);
+        if(Date.parse(cert.validFrom)>Date.now()||Date.parse(cert.validTo)<=Date.now())throw Error("cert_expired");
+        const key=cert.publicKey.export({format:"jwk"});
+        if(key.kty!=="RSA")throw Error("cert_key_type");
+        return {...key,kid,alg:"RS256",use:"sig"};
+      });
+    }else keys=data.keys;
+    if(!Array.isArray(keys)||!keys.length||keys.length>30)throw Error("key_format");
     const age=Number((res.headers.get("Cache-Control")||"").match(/(?:^|,\s*)max-age=(\d+)/i)?.[1]||0);
-    cached={keys:data.keys,until:Date.now()+Math.max(0,Math.min(age,3600))*1000};
-    return cached.keys;
-  })();
-  try{return await pending;}finally{pending=null;}
+    cached={keys,until:Date.now()+Math.max(0,Math.min(age,3600))*1000};
+    console.log("lsa_sandbox_google_keys_ready",certs?"x509":"jwk");
+    return keys;
+  }catch(e){console.log("lsa_sandbox_key_fetch_failed",certs?"x509":"jwk",e?.name==="AbortError"?"timeout":"fetch_or_parse_error");throw e;}
+  finally{clearTimeout(timer);}
+}
+async function googleKeys(){
+  if(cached&&cached.until>Date.now())return cached.keys;
+  // No shared in-flight I/O promise across Worker requests.
+  try{return await fetchKeys(CERT_URL,true);}
+  catch{return await fetchKeys(JWKS_URL,false);}
 }
 export function makeFirebaseVerifier({getKeys=googleKeys,now=()=>Math.floor(Date.now()/1000)}={}) {
   return async function verifyAuthorization(header) {
