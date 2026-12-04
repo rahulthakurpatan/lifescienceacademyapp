@@ -78,11 +78,16 @@ jobs:
         run: |
           set -euo pipefail
           node --test functions/*.test.js
-          gradle :app:assembleSparkCandidate -PsparkManualUpi=true -PsparkPilotCheckout=false --no-daemon --no-configuration-cache
+          gradle :app:assembleSparkCandidate :app:bundleSparkCandidate -PsparkManualUpi=true -PsparkPilotCheckout=false --no-daemon --no-configuration-cache
           mkdir -p unsigned
           mapfile -t apks < <(find app/build/outputs/apk/sparkCandidate -name '*.apk' -type f)
           test "${#apks[@]}" -eq 1
           cp "${apks[0]}" unsigned/candidate.apk
+          mapfile -t bundles < <(find app/build/outputs/bundle/sparkCandidate -name '*.aab' -type f)
+          test "${#bundles[@]}" -eq 1
+          cp "${bundles[0]}" unsigned/candidate.aab
+          unzip -tq unsigned/candidate.aab
+          sha256sum unsigned/candidate.aab
           cp academy-bundle-audit.json unsigned/
           sha256sum unsigned/candidate.apk
       - uses: actions/upload-artifact@v4
@@ -123,7 +128,14 @@ jobs:
           mkdir -p signed
           "$tools/zipalign" -P 16 -f 4 unsigned/candidate.apk "$RUNNER_TEMP/aligned.apk"
           "$tools/apksigner" sign --ks "$key" --ks-key-alias upload --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out signed/lifescienceacademy-signed-candidate.apk "$RUNNER_TEMP/aligned.apk"
+          cp unsigned/candidate.aab signed/lifescienceacademy-2.6-contact.aab
+          jarsigner -keystore "$key" -storepass:env STORE_PASS -keypass:env KEY_PASS -sigalg SHA256withRSA -digestalg SHA-256 signed/lifescienceacademy-2.6-contact.aab upload
           unset STORE_PASS KEY_PASS
+          jarsigner -verify signed/lifescienceacademy-2.6-contact.aab
+          LC_ALL=C keytool -printcert -jarfile signed/lifescienceacademy-2.6-contact.aab | tee "$RUNNER_TEMP/bundle-cert.txt"
+          grep -Fqi 'SHA256: 5F:3D:E6:E4:81:80:DD:0A:45:FC:71:BB:A0:2E:0C:A9:DA:DD:10:46:7B:FB:A1:2D:E6:D6:66:16:D4:06:34:90' "$RUNNER_TEMP/bundle-cert.txt"
+          unzip -tq signed/lifescienceacademy-2.6-contact.aab
+          sha256sum signed/lifescienceacademy-2.6-contact.aab
           "$tools/apksigner" verify --verbose --print-certs signed/lifescienceacademy-signed-candidate.apk | tee "$RUNNER_TEMP/signature.txt"
           grep -Fqi 'Signer #1 certificate SHA-256 digest: 5f3de6e48180dd0a45fc71bba02e0ca9dadd10467bfba12de6d66616d4063490' "$RUNNER_TEMP/signature.txt"
           cp unsigned/academy-bundle-audit.json signed/
