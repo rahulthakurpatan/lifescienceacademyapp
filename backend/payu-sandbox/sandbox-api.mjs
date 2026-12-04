@@ -58,7 +58,17 @@ export function makeSandboxApi({store,verify=verifyFirebaseAuthorization,now=Dat
         const known=["Payment","payment","payment_hash","vas_for_mobile_sdk","vas_for_mobile_sdk_hash","payment_related_details_for_mobile_sdk","payment_related_details_for_mobile_sdk_hash","get_merchant_ibibo_codes","get_merchant_ibibo_codes_hash","get_checkout_details","get_checkout_details_hash","eligibleBinsForEMI","getEmiAmountAccordingToInterest","emi_hash","get_payment_instrument","get_user_cards","get_user_cards_hash","get_payment_details","validateVPA","getBinInfo","mcpLookup","get_eligible_payment_options","getPaymentOptions","getCheckoutDetails","getSdkDetails","get_sdk_details"];
         const type=["V1","V2",""].includes(b.type)?b.type:b.type==null?"missing":"other";
         const reason=["order_not_authorized","unsupported_hash_type","hash_not_authorized","invalid_salt"].includes(e?.message)?e.message:"other";
-        console.log("lsa_sandbox_hash_rejected",known.includes(b.name)?b.name:"other",type,Boolean(b.postSalt),reason);
+        const identifier=s=>typeof s==="string"&&/^[A-Za-z_][A-Za-z_]{0,63}$/.test(s)?s:"redacted";
+        const fields=b.data.split("|");
+        const o=record.order;
+        const shape=fields.slice(0,24).map((v,i)=>v===""?"empty":v===o.merchantKey?"merchant_key":v===o.transactionId?"order_id":v===o.userCredential?"own_credential":v===o.uid?"own_uid":v===o.email?"own_email":v===o.phone?"own_phone":v===o.firstName?"own_name":v===o.productInfo?"product":/^(299|299\.0|299\.00)$/.test(v)?"order_amount":v==="default"?"default":v.startsWith("{")?"json":i===1&&fields.length===4?identifier(v):"redacted");
+        let jsonShape=null;
+        if(fields.length===4&&fields[2].startsWith("{")){
+          try{const v=JSON.parse(fields[2]);const keys=x=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).slice(0,25).map(identifier):[];
+            jsonShape={top:keys(v),transaction:keys(v.transactionDetails),customer:keys(v.customerDetails),useCase:keys(v.useCase),filters:keys(v.filters),amountMatches:[299,"299","299.0","299.00"].includes(v.transactionDetails?.amount),hasRequestId:typeof v.requestId==="string"};
+          }catch{}
+        }
+        console.log("lsa_sandbox_hash_rejected",identifier(b.name),type,Boolean(b.postSalt),reason,JSON.stringify({count:fields.length,shape,jsonShape}));
         return fail("hash_not_authorized",403);
       }
     }catch(e){const known=["account_mismatch","oauth_unavailable","invalid_oauth","store_read_failed","store_write_failed","invalid_record","invalid_order","invalid_order_field"];const stage=known.includes(e?.message)?e.message:"unexpected_backend_error";console.log("lsa_sandbox_backend_stage",stage);return fail("backend_unavailable",503);}
