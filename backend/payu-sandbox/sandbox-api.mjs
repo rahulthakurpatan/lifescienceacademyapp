@@ -1,0 +1,58 @@
+import {createOrder,issueOrderHash,sha512} from "./hash-policy.mjs";
+import {verifyFirebaseAuthorization} from "./firebase-auth.mjs";
+
+const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+const fail=(error,status)=>json({error,paymentsEnabled:false},status);
+const isUid=s=>typeof s==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(s);
+async function bodyObject(req){
+  if(!/^application\/json(?:;|$)/i.test(req.headers.get("Content-Type")||""))throw Error("invalid_body");
+  const reader=req.body?.getReader();
+  if(!reader)throw Error("invalid_body");
+  const chunks=[];let size=0;
+  try{
+    while(true){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;
+      if(size>8192){await reader.cancel();throw Error("invalid_body");}chunks.push(value);}
+  }finally{reader.releaseLock();}
+  const bytes=new Uint8Array(size);let pos=0;for(const c of chunks){bytes.set(c,pos);pos+=c.length;}
+  const value=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+  if(!value||typeof value!=="object"||Array.isArray(value))throw Error("invalid_body");return value;
+}
+function only(obj,keys){return Object.keys(obj).every(k=>keys.includes(k));}
+const txid=()=> "LSA"+crypto.randomUUID().replace(/-/g,"").slice(0,22);
+
+// store.get(uid) returns null or {order,revision}; store.save(uid,order,revision)
+// must atomically require either a nonexisting document or matching revision.
+export function makeSandboxApi({store,verify=verifyFirebaseAuthorization,now=Date.now,newTxid=txid,sign=issueOrderHash,staticSign=sha512}){
+  return async function handle(req,env){
+    const path=new URL(req.url).pathname;
+    if(!["/sandbox/session","/sandbox/hash"].includes(path))return null;
+    if(req.method!=="POST")return fail("method_not_allowed",405);
+    if(env.PAYU_MODE!=="test"||env.SANDBOX_CHECKOUT_ENABLED!=="true"||!isUid(env.SANDBOX_PILOT_UID))return fail("sandbox_disabled",503);
+    let identity;
+    try{identity=await verify(req.headers.get("Authorization"));}catch{return fail("unauthorized",401);}
+    if(!isUid(identity?.uid)||identity.uid!==env.SANDBOX_PILOT_UID||!identity.email)return fail("pilot_only",403);
+    if(typeof env.PAYU_KEY!=="string"||!env.PAYU_KEY||typeof env.PAYU_SALT!=="string"||!env.PAYU_SALT||env.PAYU_SALT!==env.PAYU_SALT.trim())return fail("configuration_unavailable",503);
+    let b;try{b=await bodyObject(req);}catch{return fail("invalid_body",400);}
+    try{
+      const record=await store.get(identity.uid);
+      if(path==="/sandbox/session"){
+        if(!only(b,["firstName","phone"]))return fail("invalid_fields",400);
+        let order=record?.order;
+        if(order&&order.expiresAt>now()){
+          if(order.uid!==identity.uid||order.email!==identity.email||order.merchantKey!==env.PAYU_KEY||order.mode!=="test"||order.state!=="CREATED")return fail("order_conflict",409);
+        }else{
+          try{order=createOrder({uid:identity.uid,merchantKey:env.PAYU_KEY,firstName:b.firstName,email:identity.email,phone:b.phone,transactionId:newTxid(),now:now()});}
+          catch{return fail("invalid_billing_details",400);}
+          if(!await store.save(identity.uid,order,record?.revision??null))return fail("retry_session",409);
+        }
+        const vas=await staticSign(order.merchantKey+"|vas_for_mobile_sdk|default|",env.PAYU_SALT);
+        const details=await staticSign(order.merchantKey+"|payment_related_details_for_mobile_sdk|"+order.userCredential+"|",env.PAYU_SALT);
+        return json({mode:"test",paymentsEnabled:false,transactionId:order.transactionId,merchantKey:order.merchantKey,amount:order.amount,productInfo:order.productInfo,firstName:order.firstName,email:order.email,phone:order.phone,userCredential:order.userCredential,expiresAt:order.expiresAt,staticHashes:{vas_for_mobile_sdk:vas,payment_related_details_for_mobile_sdk:details}});
+      }
+      if(!only(b,["transactionId","name","data","type","postSalt"])||typeof b.name!=="string"||typeof b.data!=="string"||b.data.length>4096)return fail("invalid_fields",400);
+      if(!record||record.order?.email!==identity.email||record.order?.merchantKey!==env.PAYU_KEY)return fail("order_not_authorized",403);
+      try{return json({name:b.name,hash:await sign({order:record.order,uid:identity.uid,request:b,salt:env.PAYU_SALT,now:now()}),mode:"test",paymentsEnabled:false});}
+      catch{return fail("hash_not_authorized",403);}
+    }catch{return fail("backend_unavailable",503);}
+  };
+}
