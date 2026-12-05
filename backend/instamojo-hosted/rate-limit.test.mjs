@@ -1,0 +1,4 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {makeRateLimit} from "./rate-limit.mjs";
+test("separate users, persistent limit and new time window",async()=>{const data=new Map();let time=1796490000000;const db={collection:()=>({doc:key=>key}),runTransaction:async f=>f({get:async k=>({exists:data.has(k),data:()=>data.get(k)}),set:(k,v)=>data.set(k,v)})};const limit=makeRateLimit(db,{now:()=>time});for(let i=0;i<4;i++)assert.equal(await limit({scope:"/instamojo/orders",uid:"student"}),true);assert.equal(await limit({scope:"/instamojo/orders",uid:"student"}),false);assert.equal(await limit({scope:"/instamojo/orders",uid:"another"}),true);assert.equal(await limit({scope:"/instamojo/orders",uid:"../bad"}),false);time+=60000;assert.equal(await limit({scope:"/instamojo/orders",uid:"student"}),true);});

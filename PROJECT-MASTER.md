@@ -199,3 +199,6 @@ Implemented provider transport, injected named Firestore transaction adapter, or
 
 ### HTTP integration checkpoint — 2026-12-06
 Added Fetch-compatible HTTP API and runtime dependency composition with authenticated student routes, bounded bodies, injected rate limiting, sanitized errors, independent sales/settlement/restore gates. Actual runtime credentials, IAM, Cloudflare SDK compatibility, rate limiter, refund/cancel reconciliation and live verification remain open. Default Worker disabled. No secret values, deployment or real payment. See docs/INSTAMOJO-HOSTED.md.
+
+### Release blocker checkpoint — 2026-12-06
+Added Firestore REST transaction adapter and durable rate limiter source with fixtures for edge runtime; existing named database and legacy read-only protections preserved. No live runtime or credentials configured. OAuth/auth runtime and provider validation still required. See docs/INSTAMOJO-HOSTED.md.
