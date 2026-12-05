@@ -5,6 +5,7 @@ on:
     branches-ignore:
       - release/spark-production
       - development/payu-signed-pilot
+      - development/instamojo-hosted
     paths:
       - '.github/workflows/android-apk.yml'
       - 'app/**'
@@ -21,7 +22,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    if: github.ref != 'refs/heads/development/payu-signed-pilot'
+    if: github.ref != 'refs/heads/development/payu-signed-pilot' && github.ref != 'refs/heads/development/instamojo-hosted'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
