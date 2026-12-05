@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {generateKeyPairSync} from "node:crypto";
-import {preflight} from "./owner-preflight.mjs";
+import {preflight,transactionCheck} from "./owner-preflight.mjs";
 import {DATABASE} from "./firestore-preview.mjs";
 const {privateKey}=generateKeyPairSync("rsa",{modulusLength:2048});
 const secret="fixture_token_0123456789_abcdefghijk";
@@ -10,3 +10,21 @@ const req=(token=secret,method="POST")=>new Request("https://worker.example/owne
 test("unauthorized requests cannot access external services",async()=>{for(const r of [req("wrong"),req(secret,"GET")])assert.equal((await preflight(r,env,()=>{throw Error("unexpected")})).status,404)});
 test("owner checks exact database and provider using read-only operations",async()=>{const calls=[];const r=await preflight(req(),env,async(url,init)=>{calls.push(url);if(url.includes("oauth2.googleapis.com"))return Response.json({access_token:"fixture",token_type:"Bearer",expires_in:3600});if(url.includes("firestore.googleapis.com")){assert.equal(url,"https://firestore.googleapis.com/v1/"+DATABASE);return Response.json({name:DATABASE,type:"FIRESTORE_NATIVE"})}if(url.includes("identitytoolkit.googleapis.com"))return Response.json({users:[]});assert.equal(init.method,"GET");return Response.json({private:"not exposed"})});assert.equal(r.status,200);assert.deepEqual(await r.json(),{passed:true,checks:{oauth:true,firestore:true,authLookup:true,instamojoRead:true},checkoutChanged:false,writesChanged:false});assert.equal(calls.length,4)});
 test("failed checks never enable sales",async()=>{const r=await preflight(req(),env,async()=>new Response("private diagnostic",{status:403}));assert.equal(r.status,503);const b=await r.json();assert.equal(b.passed,false);assert.equal(b.writesChanged,false);assert.equal(b.checkoutChanged,false)});
+
+test("transaction diagnostic confines writes to isolated collection and cleans up",async()=>{
+ let doc=null,serial=0;const base="https://firestore.googleapis.com/v1/"+DATABASE+"/documents";
+ const r=await transactionCheck(req(),env,async(url,init)=>{
+  if(url.includes("oauth2.googleapis.com"))return Response.json({access_token:"fixture",token_type:"Bearer",expires_in:3600});
+  if(url===base+":beginTransaction")return Response.json({transaction:"tx"+(++serial)});
+  if(url===base+":rollback")return Response.json({});
+  if(url===base+":commit"){
+   const writes=JSON.parse(init.body).writes;assert.equal(writes.length,1);const w=writes[0];
+   assert.ok((w.update?.name??w.delete).startsWith(DATABASE+"/documents/instamojoDiagnostics/"));
+   if(w.delete)doc=null;else doc={name:w.update.name,fields:{...doc?.fields,...w.update.fields}};
+   return Response.json({writeResults:[{}]});
+  }
+  assert.ok(url.startsWith(base+"/instamojoDiagnostics/"));return doc?Response.json(doc):new Response(null,{status:404});
+ });
+ assert.equal(r.status,200);assert.deepEqual((await r.json()).checks,{create:true,read:true,update:true,rollback:true,cleanup:true});assert.equal(doc,null);
+});
+test("transaction check is owner-only",async()=>{assert.equal((await transactionCheck(req("wrong"),env,()=>{throw Error("unexpected")})).status,404)});
