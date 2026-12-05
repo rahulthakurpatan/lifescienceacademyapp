@@ -21,8 +21,13 @@ android {
     buildConfigField("boolean", "SPARK_CONTACT_ONLY", (providers.gradleProperty("sparkManualUpi").orNull == "true").toString())
     buildConfigField("boolean", "SPARK_CHECKOUT_ENABLED", "false")
     buildConfigField("boolean", "PAYU_SANDBOX", "false")
-    versionCode = if (providers.gradleProperty("payuSandboxPilot").orNull == "true") 10 else if (providers.gradleProperty("sparkManualUpi").orNull == "true") 8 else 2
-    versionName = if (providers.gradleProperty("payuSandboxPilot").orNull == "true") "2.8-syllabus-test" else if (providers.gradleProperty("sparkManualUpi").orNull == "true") "2.6-contact" else "2.0-test"
+    val instamojoHosted = providers.gradleProperty("instamojoHosted").orNull == "true"
+    val instamojoOrigin = providers.gradleProperty("instamojoOrigin").orNull.orEmpty()
+    require(instamojoOrigin.isEmpty() || Regex("^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+$").matches(instamojoOrigin)) { "Use an approved HTTPS backend origin" }
+    buildConfigField("boolean", "INSTAMOJO_HOSTED", instamojoHosted.toString())
+    buildConfigField("String", "INSTAMOJO_ORIGIN", "\"$instamojoOrigin\"")
+    versionCode = if (instamojoHosted) 11 else if (providers.gradleProperty("payuSandboxPilot").orNull == "true") 10 else if (providers.gradleProperty("sparkManualUpi").orNull == "true") 8 else 2
+    versionName = if (instamojoHosted) "2.9-instamojo" else if (providers.gradleProperty("payuSandboxPilot").orNull == "true") "2.8-syllabus-test" else if (providers.gradleProperty("sparkManualUpi").orNull == "true") "2.6-contact" else "2.0-test"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

@@ -66,6 +66,7 @@ class PlayBillingManager(
 
     private val entitlement = AnnualEntitlement(context.applicationContext, uid)
     private val spark = if (com.example.BuildConfig.SPARK_MANUAL_UPI) SparkManualRepository(context.applicationContext, uid) else null
+    private val hosted = if (com.example.BuildConfig.INSTAMOJO_HOSTED) InstamojoHostedClient(uid) else null
     private val _state = MutableStateFlow(BillingUiState())
     private var verificationInFlight = false
     private var pendingToken: String? = null
@@ -91,7 +92,7 @@ class PlayBillingManager(
         .build()
 
     fun connectAndRefresh() {
-        if (spark != null) { verifyPurchase(null); return }
+        if (hosted != null || spark != null) { verifyPurchase(null); return }
         if (billingClient.isReady) {
             querySubscriptionProducts()
             queryActiveSubscriptions()
@@ -170,7 +171,7 @@ class PlayBillingManager(
     }
 
     fun queryActiveSubscriptions() {
-        if (spark != null) { verifyPurchase(null); return }
+        if (hosted != null || spark != null) { verifyPurchase(null); return }
         if (!billingClient.isReady) {
             verifyPurchase(null)
             connectAndRefresh()
@@ -189,7 +190,7 @@ class PlayBillingManager(
     }
 
     fun launchSubscriptionPurchase(activity: Activity, plan: SubscriptionPlanOffer) {
-        if (spark != null) return
+        if (hosted != null || spark != null) return
         val details = plan.productDetails
         val offerToken = plan.offerToken
         if (!billingClient.isReady || details == null || offerToken == null || !_state.value.verifierReachable || plan.productId != PRODUCT_ID_ANNUAL || com.example.BuildConfig.DEBUG || com.example.BuildConfig.PAYU_SANDBOX) {
@@ -255,7 +256,9 @@ class PlayBillingManager(
         verificationInFlight = true
         scope.launch {
             try {
-                val lease = if (spark != null) spark.lease() else entitlement.verify(token)
+                val lease = if (hosted != null) {
+                    if (hosted.configured) hosted.restore() ?: spark?.lease() else spark?.lease()
+                } else if (spark != null) spark.lease() else entitlement.verify(token)
                 if (lease == null) entitlement.clear() else entitlement.cache(lease)
                 val expiry = entitlement.activeExpiry()
                 _state.update { it.copy(verifierReachable = true,

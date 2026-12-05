@@ -190,3 +190,6 @@ Verified named Firebase database metadata through owner CLI: Enterprise, Firesto
 
 ### Scope correction — real students, 2026-12-06
 Owner explicitly rejects single-user/pilot-only development; build for all real verified Google users. No UID allowlist in target architecture. Added student identity adapter with revocation-aware Admin Auth contract and named DB read-only restore adapter, synthetic tests. Trusted runtime and OAuth provisioning pending; no Worker route activation, production data reads/writes, checkout, APK, or deployment. Prior Worker/preview CI 47558484533 passed. Existing manual UPI and signed 2.8 preserved. KYC and commercial activation gates remain. See docs/INSTAMOJO-HOSTED.md.
+
+### Production-oriented Android integration — 2026-12-06
+Owner asks for final live-payment APK, handles merchant-side setup. Added Instamojo native paywall/client and account restore integration with separate v2.9 code 11 unsigned build workflow. No verified backend origin available; candidate checkout closed and no credential material in app. Signing approval and runtime/provider/persistence verification remain required. Prior student CI passed. Preserve existing key, 2.8, main, PayU and offline syllabus. See docs/INSTAMOJO-HOSTED.md.

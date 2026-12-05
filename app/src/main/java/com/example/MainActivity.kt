@@ -75,6 +75,7 @@ import com.example.ui.screens.ProfileComplianceScreen
 import com.example.ui.screens.SearchScreen
 import com.example.ui.screens.SubscriptionPaywallSheet
 import com.example.ui.screens.SparkPaymentSheet
+import com.example.ui.screens.InstamojoPaywallSheet
 import com.example.ui.screens.SyllabusExplorerScreen
 import com.example.ui.theme.LifeScienceAcademyTheme
 import com.example.ui.theme.ThemeMode
@@ -403,7 +404,12 @@ private fun AuthenticatedAcademyShell(currentUserId: String, onSignIn: () -> Uni
         }
     }
 
-    if (showPaywallSheet && com.example.BuildConfig.SPARK_MANUAL_UPI && !com.example.BuildConfig.PAYU_SANDBOX) {
+    if (showPaywallSheet && com.example.BuildConfig.INSTAMOJO_HOSTED) {
+        InstamojoPaywallSheet(uid = currentUserId, active = uiState.billingState.activePlayProductId != null,
+            total = uiState.allChapters.size, published = uiState.allChapters.count { it.chapter.assetPath.isNotBlank() },
+            onDismiss = { showPaywallSheet = false }, onSignIn = { showPaywallSheet = false; onSignIn() },
+            onRestore = { viewModel.restorePurchases() })
+    } else if (showPaywallSheet && com.example.BuildConfig.SPARK_MANUAL_UPI && !com.example.BuildConfig.PAYU_SANDBOX) {
         SparkPaymentSheet(uid = currentUserId, hasActiveAccess = uiState.billingState.activePlayProductId != null,
              totalTopics=uiState.allChapters.size, publishedTopics=uiState.allChapters.count { it.chapter.assetPath.isNotBlank() },
             onDismiss = { showPaywallSheet = false },
