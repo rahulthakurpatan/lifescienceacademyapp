@@ -65,7 +65,7 @@ jobs:
       - name: Build unsigned non-debuggable production candidate
         run: |
           set -euo pipefail
-          gradle :app:assembleSparkCandidate -PsparkManualUpi=true -PinstamojoHosted=true --no-daemon --no-configuration-cache
+          gradle :app:assembleSparkCandidate -PsparkManualUpi=true -PinstamojoHosted=true -PinstamojoOrigin=https://lsa-instamojo.rahulyouthakuryou.workers.dev --no-daemon --no-configuration-cache
           mkdir -p unsigned
           mapfile -t apks < <(find app/build/outputs/apk/sparkCandidate -name '*.apk' -type f)
           test "${#apks[@]}" -eq 1
