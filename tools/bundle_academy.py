@@ -10,7 +10,7 @@ menu=(root/"index.html").read_text(encoding="utf-8")
 rows=re.findall(r'<span class="topic-code">(\d+\.[A-Z]+\.\d+)</span>\s*<span>\s*<strong>(.*?)</strong>',menu,re.S)
 assert len(rows)==723 and len({i for i,_ in rows})==723
 menu_paths={i:(re.search(r'href="([^"]+)"',body).group(1) if re.search(r'href="([^"]+)"',body) else "") for i,body in rows}
-urls={x.text.strip() for x in ET.parse(root/"sitemap.xml").getroot().iter("{*}loc") if x.text}
+urls={x.text.strip() for x in ET.parse(root/"sitemap.xml").getroot().findall(".//{*}loc") if x.text}
 assert set(menu_paths)=={c["nodeId"] for c in nodes}
 for c in nodes:
     p=menu_paths[c["nodeId"]]
