@@ -6,7 +6,12 @@ export function makeProvider({apiKey,authToken,transport=(url,init)=>globalThis.
  async function send(url,method="GET",body){
   if(!url.startsWith(BASE))throw Error("invalid_provider_url");
   const r=await transport(url,{method,body,redirect:"error",headers:{"X-Api-Key":apiKey,"X-Auth-Token":authToken,Accept:"application/json"},signal:AbortSignal.timeout(15000)});
-  if(!r.ok){await r.body?.cancel();throw Error("provider_unavailable")}
+  if(!r.ok){
+   // Allowlisted status and field names only: never log provider payloads or PII.
+   const status=r.status;let fields=[];
+   try{const raw=await r.text();if(raw.length<=16384){const j=JSON.parse(raw);const m=j.message??j.errors??j;const allowed=["amount","purpose","buyer_name","email","phone","redirect_url","webhook","allow_repeated_payments","send_email","send_sms","expires_at","non_field_errors"];if(m&&typeof m==="object")fields=allowed.filter(k=>Object.hasOwn(m,k));}}catch{}
+   console.warn("lsa_provider_rejection",JSON.stringify({method,status,fields}));throw Error("provider_unavailable")
+  }
   const raw=await r.text();if(raw.length>262144)throw Error("provider_response_too_large");
   return JSON.parse(raw);
  }
