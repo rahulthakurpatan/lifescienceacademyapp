@@ -181,3 +181,6 @@ Owner chooses hosted V1.1 payment links rather than native SDK. New isolated dev
 
 ### Instamojo live-account decision — 2026-12-05 20:00 IST
 Owner confirms live API key/auth token/salt and prefers direct live account integration without sandbox account. No secret values received. Initial sandbox contract CI passed (47531161754). Added isolated read-only live authentication preflight, no actual API request, checkout, cloud deployment or premium grant. Mock tests only; production account eligibility and API access still unverified. Preserve 2.8 and PayU, no new APK. See updated hosted checkout document. No live activation until order persistence, verification and entitlement gates are satisfied.
+
+### Instamojo contract checkpoint — 2026-12-06
+Owner local Firebase CLI login/read listings and permanent fingerprints verified from screenshots. No direct assistant remote access or write permissions established. KYC and collection pending. Pure production-shaped order verification and expiry preview contract added with mock fixtures. No live API, deployment, grants or APK. See docs/INSTAMOJO-HOSTED.md. Preserve signed 2.8 and PayU.
