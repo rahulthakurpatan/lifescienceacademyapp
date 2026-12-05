@@ -97,3 +97,33 @@ export async function draftInventory(request,env,transport=globalThis.fetch){
   return reply(complete?200:503,{providerScanComplete:complete,drafts:drafts.map(d=>({...d,matches:matches.get(d.orderId)})),writesChanged:false});
  }catch{return reply(503,{error:"inventory_unavailable",writesChanged:false})}
 }
+
+ // Explicit owner recovery: only stale drafts absent from a freshly completed provider scan.
+export async function recoverDrafts(request,env,transport=globalThis.fetch){
+ if(request.method!=="POST"||!authorized(request,env))return reply(404,{error:"not_found"});
+ try{
+  const raw=await request.text();if(raw.length>2048)return reply(400,{error:"invalid_selection"});
+  const ids=JSON.parse(raw).orderIds;
+  if(!Array.isArray(ids)||ids.length<1||ids.length>20||new Set(ids).size!==ids.length)return reply(400,{error:"invalid_selection"});
+  for(const id of ids)compactPurpose(id);
+  const inventory=await draftInventory(request,env,transport),data=await inventory.json();
+  if(!inventory.ok||data.providerScanComplete!==true)return reply(409,{error:"fresh_inventory_required"});
+  if(!ids.every(id=>data.drafts.some(d=>d.orderId===id&&d.matches.length===0&&Number.isSafeInteger(d.createdAt)&&Date.now()-d.createdAt>=120000)))return reply(409,{error:"draft_not_eligible"});
+  const sa=JSON.parse(env.GOOGLE_SERVICE_ACCOUNT_JSON);
+  const accessToken=makeGoogleAccessToken({clientEmail:sa.client_email,privateKey:sa.private_key,keyId:sa.private_key_id,transport});
+  const db=makeRestFirestore({accessToken,transport});
+  const recovered=await db.runTransaction(async tx=>{
+   const items=[];
+   for(const id of ids){
+    const ref=db.collection("instamojoOrders").doc(id),snap=await tx.get(ref),d=snap.data();
+    if(!snap.exists||d.state!=="DRAFT"||d.orderId!==id||d.mode!=="live"||d.amountPaise!==29900||d.requestId!==undefined||d.paymentId!==undefined||d.checkoutUrl!==undefined||!Number.isSafeInteger(d.createdAt)||Date.now()-d.createdAt<120000)throw Error("draft_changed");
+    const slot=await tx.get(db.collection("instamojoOpenOrders").doc(d.uid));
+    if(!slot.exists||slot.data().uid!==d.uid||slot.data().orderId!==id)throw Error("draft_changed");
+    items.push(ref);
+   }
+   for(const ref of items)tx.update(ref,{state:"CREATE_REJECTED",recoveredAtMs:Date.now(),recoveryReason:"owner_confirmed_no_provider_request"});
+   return items.length;
+  });
+  return reply(200,{passed:true,recovered,ordersPreserved:true,checkoutChanged:false});
+ }catch{return reply(409,{error:"recovery_not_confirmed",checkoutChanged:false})}
+}
