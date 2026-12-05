@@ -19,7 +19,7 @@ const decode=v=>{
 };
 const fields=v=>Object.fromEntries(Object.entries(v).map(([k,x])=>{if(!safe(k))throw Error("invalid_field");return [k,encode(x)]}));
 const snapshot=(name,d)=>{if(d&&d.name!==name)throw Error("document_mismatch");return {exists:!!d,data:()=>d?Object.fromEntries(Object.entries(d.fields??{}).map(([k,x])=>[k,decode(x)])):undefined}};
-export function makeRestFirestore({accessToken,transport=(url,init)=>globalThis.fetch(url,init)}){
+export function makeRestFirestore({accessToken,allowDiagnostics=false,transport=(url,init)=>globalThis.fetch(url,init)}){
  if(typeof accessToken!=="function")throw Error("store_unavailable");
  async function send(url,method="GET",body,allowMissing=false){
   const token=await accessToken();if(typeof token!=="string"||!token||/[\r\n]/.test(token))throw Error("store_unavailable");
@@ -33,7 +33,7 @@ export function makeRestFirestore({accessToken,transport=(url,init)=>globalThis.
  const owned=new WeakSet();
  const assertRef=r=>{if(!owned.has(r))throw Error("invalid_reference");return r};
  function collection(c){
-  if(!collections.has(c))throw Error("invalid_collection");
+  if(!collections.has(c)&&!(allowDiagnostics===true&&c==="instamojoDiagnostics"))throw Error("invalid_collection");
   return {doc(k){if(!safe(k))throw Error("invalid_id");const path=c+"/"+k,name=PREFIX+path;
    const r={name,path,get:async()=>snapshot(name,await send(BASE+"/"+path,"GET",undefined,true))};owned.add(r);return Object.freeze(r);
   }};
@@ -53,7 +53,8 @@ export function makeRestFirestore({accessToken,transport=(url,init)=>globalThis.
    };
    const tx={
     async get(r){assertRef(r);if(writing)throw Error("read_after_write");const d=await send(BASE+"/"+r.path+"?transaction="+encodeURIComponent(transaction),"GET",undefined,true);return snapshot(r.name,d)},
-    create:(r,d)=>add(r,d,"create"),set:(r,d)=>add(r,d,"set"),update:(r,d)=>add(r,d,"update")
+    create:(r,d)=>add(r,d,"create"),set:(r,d)=>add(r,d,"set"),update:(r,d)=>add(r,d,"update"),
+    deleteDiagnostic(r){assertRef(r);if(allowDiagnostics!==true||!r.path.startsWith("instamojoDiagnostics/")||seen.has(r.name))throw Error("invalid_reference");seen.add(r.name);writing=true;writes.push({delete:r.name,currentDocument:{exists:true}})}
    };
    try{
     const result=await fn(tx);
