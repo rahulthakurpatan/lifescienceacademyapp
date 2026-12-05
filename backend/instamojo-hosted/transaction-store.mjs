@@ -27,7 +27,7 @@ export function makeTransactionStore(db,{databaseResource,now=Date.now,uuid=()=>
      if(!old||old.uid!==uid||old.orderId!==pointer.orderId)throw Error("ownership_conflict");
      if(old.state==="DRAFT")return {kind:"pending",order:old};
      if(old.state==="REQUEST_RECORDED")return {kind:"existing",order:old};
-     if(old.state!=="VERIFIED")throw Error("order_review");
+     if(old.state!=="VERIFIED"&&old.state!=="CREATE_REJECTED")throw Error("order_review");
     }
     tx.create(order(draft.orderId),draft);tx.set(slot(uid),{uid,orderId:draft.orderId});
     return {kind:"new",order:draft};
