@@ -187,3 +187,6 @@ Owner local Firebase CLI login/read listings and permanent fingerprints verified
 
 ### Instamojo backend checkpoint — 2026-12-06
 Verified named Firebase database metadata through owner CLI: Enterprise, Firestore Native, asia-east1. Added disabled Worker route scaffold and pure named database transaction preview with fixture tests. Existing Android lease accepts only manual_upi; preserve legacy grants and explicitly integrate new source in future APK. No real persistence, auth adapter, cloud deploy, secrets, checkout or Android changes. See docs/INSTAMOJO-HOSTED.md.
+
+### Scope correction — real students, 2026-12-06
+Owner explicitly rejects single-user/pilot-only development; build for all real verified Google users. No UID allowlist in target architecture. Added student identity adapter with revocation-aware Admin Auth contract and named DB read-only restore adapter, synthetic tests. Trusted runtime and OAuth provisioning pending; no Worker route activation, production data reads/writes, checkout, APK, or deployment. Prior Worker/preview CI 47558484533 passed. Existing manual UPI and signed 2.8 preserved. KYC and commercial activation gates remain. See docs/INSTAMOJO-HOSTED.md.
