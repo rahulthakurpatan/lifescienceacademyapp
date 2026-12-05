@@ -47,6 +47,7 @@ internal fun InstamojoPaywallSheet(uid: String, active: Boolean, total: Int, pub
                 "Part B and Part C practice with explanations", "Misconceptions, active recall and revision",
                 "Progress tracking, bookmarks, themes and offline study", "Restore access with your original Google account",
                 "Online membership verification at least every 30 days").forEach { Text("✓ $it") }
+            Text("No voluntary refunds or cancellations after verified activation. Try free Unit 1 before buying. Statutory and mandatory payment-provider remedies remain available. See Privacy Policy and Terms in Profile.", style = MaterialTheme.typography.bodySmall)
             Text(message, style = MaterialTheme.typography.bodyMedium)
             Button(enabled = !busy && !active && (uid.isBlank() || ready), modifier = Modifier.fillMaxWidth(), onClick = {
                 if (uid.isBlank()) onSignIn() else {
