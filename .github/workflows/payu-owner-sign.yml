@@ -26,14 +26,19 @@ jobs:
       - name: Verify exact approved build and install tools
         run: |
           set -euo pipefail
-          printf '%s  %s\n' 'a52873b28b10a632af28b247e4b0fd0208a913ecd1111ea9b2c01d31efca63e5' unsigned/lsa-payu-pilot-unsigned.apk | sha256sum -c -
+          # Multi-file artifact preserves the unsigned/ subdirectory.
+          mapfile -t candidates < <(find unsigned -type f -name 'lsa-payu-pilot-unsigned.apk')
+          test "${#candidates[@]}" -eq 1
+          apk="${candidates[0]}"
+          test "$apk" = 'unsigned/unsigned/lsa-payu-pilot-unsigned.apk' || test "$apk" = 'unsigned/lsa-payu-pilot-unsigned.apk'
+          printf '%s  %s\n' 'a52873b28b10a632af28b247e4b0fd0208a913ecd1111ea9b2c01d31efca63e5' "$apk" | sha256sum -c -
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'build-tools;36.0.0'
           tools="$ANDROID_HOME/build-tools/36.0.0"
-          "$tools/aapt" dump badging unsigned/lsa-payu-pilot-unsigned.apk > "$RUNNER_TEMP/badging.txt"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
           grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='10'" "$RUNNER_TEMP/badging.txt"
           ! grep -F "application-debuggable" "$RUNNER_TEMP/badging.txt"
-          if "$tools/apksigner" verify unsigned/lsa-payu-pilot-unsigned.apk; then exit 1; fi
-          "$tools/zipalign" -P 16 -f 4 unsigned/lsa-payu-pilot-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          if "$tools/apksigner" verify "$apk"; then exit 1; fi
+          "$tools/zipalign" -P 16 -f 4 "$apk" "$RUNNER_TEMP/aligned.apk"
       - name: Sign with existing owner certificate
         env:
           KEY_B64: ${{ secrets.SPARK_KEYSTORE_BASE64 }}
