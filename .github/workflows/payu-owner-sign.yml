@@ -1,0 +1,62 @@
+name: PayU owner pilot permanent signing
+on:
+  push:
+    branches: [development/payu-signed-pilot]
+    paths: ['.github/workflows/payu-owner-sign.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: payu-owner-permanent-sign
+  cancel-in-progress: false
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/development/payu-signed-pilot'
+    environment: spark-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47414718831
+          name: payu-owner-pilot-unsigned
+          path: unsigned
+      - name: Verify exact approved build and install tools
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' '4a99465f7669e0872f5502e1343d529191b0b9ffb433b780557588457c8bde75' unsigned/lsa-payu-pilot-unsigned.apk | sha256sum -c -
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'build-tools;36.0.0'
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/aapt" dump badging unsigned/lsa-payu-pilot-unsigned.apk > "$RUNNER_TEMP/badging.txt"
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='9'" "$RUNNER_TEMP/badging.txt"
+          ! grep -F "application-debuggable" "$RUNNER_TEMP/badging.txt"
+          if "$tools/apksigner" verify unsigned/lsa-payu-pilot-unsigned.apk; then exit 1; fi
+          "$tools/zipalign" -P 16 -f 4 unsigned/lsa-payu-pilot-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+      - name: Sign with existing owner certificate
+        env:
+          KEY_B64: ${{ secrets.SPARK_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.SPARK_STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.SPARK_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$(mktemp "$RUNNER_TEMP/lsa-key.XXXXXX")"
+          trap 'rm -f "$key"' EXIT
+          test -n "$KEY_B64" && test -n "$STORE_PASS" && test -n "$KEY_PASS"
+          printf '%s' "$KEY_B64" | base64 --decode > "$key"
+          unset KEY_B64
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          mkdir -p signed
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias upload --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out signed/LSA-2.7-PayU-Test-Signed.apk "$RUNNER_TEMP/aligned.apk"
+          unset STORE_PASS KEY_PASS
+          "$tools/apksigner" verify --verbose --print-certs signed/LSA-2.7-PayU-Test-Signed.apk | tee "$RUNNER_TEMP/signature.txt"
+          grep -Fqi 'Signer #1 certificate SHA-256 digest: 5f3de6e48180dd0a45fc71bba02e0ca9dadd10467bfba12de6d66616d4063490' "$RUNNER_TEMP/signature.txt"
+          sha256sum signed/LSA-2.7-PayU-Test-Signed.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lsa-2.7-payu-owner-signed
+          path: signed/LSA-2.7-PayU-Test-Signed.apk
+          if-no-files-found: error
+          retention-days: 3
