@@ -196,3 +196,6 @@ Owner asks for final live-payment APK, handles merchant-side setup. Added Instam
 
 ### Production business-service checkpoint — 2026-12-06
 Implemented provider transport, injected named Firestore transaction adapter, order reservation and atomic settlement, authenticated create/verify/restore plus webhook orchestration, fixture tests. Default Worker still disabled, runtime integration and actual provider/database/emulator verification pending. No live calls, deployments, grants or secrets. See docs/INSTAMOJO-HOSTED.md.
+
+### HTTP integration checkpoint — 2026-12-06
+Added Fetch-compatible HTTP API and runtime dependency composition with authenticated student routes, bounded bodies, injected rate limiting, sanitized errors, independent sales/settlement/restore gates. Actual runtime credentials, IAM, Cloudflare SDK compatibility, rate limiter, refund/cancel reconciliation and live verification remain open. Default Worker disabled. No secret values, deployment or real payment. See docs/INSTAMOJO-HOSTED.md.
