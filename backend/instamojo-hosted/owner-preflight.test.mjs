@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {generateKeyPairSync} from "node:crypto";
-import {preflight,transactionCheck} from "./owner-preflight.mjs";
+import {preflight,transactionCheck,draftInventory} from "./owner-preflight.mjs";
 import {DATABASE} from "./firestore-preview.mjs";
 const {privateKey}=generateKeyPairSync("rsa",{modulusLength:2048});
 const secret="fixture_token_0123456789_abcdefghijk";
@@ -28,3 +28,15 @@ test("transaction diagnostic confines writes to isolated collection and cleans u
  assert.equal(r.status,200);assert.deepEqual((await r.json()).checks,{create:true,read:true,update:true,rollback:true,cleanup:true});assert.equal(doc,null);
 });
 test("transaction check is owner-only",async()=>{assert.equal((await transactionCheck(req("wrong"),env,()=>{throw Error("unexpected")})).status,404)});
+
+test("draft inventory requires owner and checks full pagination without writes",async()=>{
+ const id="12345678-1234-4234-8234-123456789abc";let calls=0;
+ assert.equal((await draftInventory(req("wrong"),env,()=>{throw Error("unexpected")})).status,404);
+ const result=await draftInventory(req(),env,async(url,init)=>{
+  calls++;
+  if(url.includes("oauth2.googleapis.com"))return Response.json({access_token:"fixture",token_type:"Bearer",expires_in:3600});
+  if(url.includes("documents:runQuery"))return Response.json([{document:{fields:{orderId:{stringValue:id},createdAt:{integerValue:"123"}}}}]);
+  assert.equal(init.method,"GET");return Response.json({success:true,payment_requests:[{purpose:"LSA annual "+id,id:"a".repeat(32),status:"Pending",buyer:"private"}]},{headers:{total_count:"1",pages:"1"}});
+ });
+ assert.equal(result.status,200);const b=await result.json();assert.equal(b.providerScanComplete,true);assert.equal(b.drafts[0].matches.length,1);assert.equal(JSON.stringify(b).includes("private"),false);assert.equal(calls,3);
+});
