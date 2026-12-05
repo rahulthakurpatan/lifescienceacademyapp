@@ -303,7 +303,22 @@ fun LegalDocumentDialog(
 ) {
     val spark = com.example.BuildConfig.SPARK_MANUAL_UPI
     val contact = com.example.BuildConfig.SPARK_CONTACT_ONLY
-    val body = if(contact && docType == LegalDocType.TERMS) """
+    val instamojo = com.example.BuildConfig.INSTAMOJO_HOSTED
+    val noRefund = "No Refund & Cancellation Policy: Unit 1 is available free without signing in so you can evaluate the content before purchase. Once payment is successful and Premium access is activated, voluntary refunds or cancellations for a change of mind, personal preference or non-use are not offered. There is no automatic renewal. This policy does not exclude applicable statutory remedies or mandatory payment-provider obligations, including eligible claims involving duplicate or erroneous charges, defective or undelivered access. Contact Support in Profile for payment grievances and reconciliation. Do not pay again if debited."
+    val body = if(instamojo && docType == LegalDocType.TERMS) """
+        Life Science Academy — Terms of Use, Payments and Refunds
+        Unit 1 is free without signing in. Eligible adult learners can purchase verified Premium access to Units 2–14 for INR 299 for 365 days from activation, with no automatic renewal. Purchase is available only when checkout is enabled. Instamojo processes payment on its hosted page. The server verifies payment before granting access; screenshots and redirects alone do not establish payment. Restore with the original Google account. Internet verification is required at least every 30 days, after reboot and at expiry. Pending chapters arrive through app updates. No examination outcome is guaranteed. Content is for personal study only. Contact Support in Profile for payment and other grievances.
+        $noRefund
+    """.trimIndent() else if(instamojo && docType == LegalDocType.PRIVACY) """
+        Life Science Academy — Privacy Notice (India)
+        Google sign-in is optional for Unit 1 and supplies name, email, profile image URL and Firebase UID. Google/Firebase, Cloudflare and Instamojo process information for authentication, secure checkout, payment verification, access restoration, fraud prevention and reconciliation. Firestore stores account and transaction identifiers, membership status and expiry. Study progress and bookmarks are stored on the device. Payment information is entered on Instamojo; never share PINs, OTPs or banking passwords with us. We do not intend to sell personal data or use it for targeted advertising. Providers may process data outside India under their policies.
+        Contact Support in Profile for access, correction, deletion and grievances. Payment and anti-fraud records may be retained where necessary for reconciliation or legal obligations. Account deletion may prevent restoration. Under-18 users should not create accounts. Applicable privacy and consumer rights remain unaffected.
+        
+        $noRefund
+    """.trimIndent() else if(instamojo && docType == LegalDocType.DELETION) """
+        Account & Data Deletion
+        Use Profile > Delete Data to request removal of your cloud profile, legacy chapter progress and linked app account; internet and recent authentication may be necessary. Clear local learning records separately. Instamojo payment and membership records may remain where necessary for reconciliation or legal obligations. Contact Support for deletion or correction of those records. Account deletion does not itself issue a refund and may prevent access restoration.
+    """.trimIndent() else if(contact && docType == LegalDocType.TERMS) """
         Life Science Academy — membership enquiry terms
         Unit 1 is free without sign-in. Units 2–14 require existing verified Premium entitlement. The planned annual membership price is INR 299 for 12 months, without automatic renewal. New purchases are unavailable in this edition. The WhatsApp link is for information only; do not send money or banking details. No entitlement is granted by contacting support. Future checkout, pricing, tax and refund terms will be disclosed before purchases become available.
         Restore existing verified access using the original Google account. Online checks are required at least every 30 days, after reboot and at expiry. Pending chapters require an app update. No examination result is guaranteed. Contact support in Profile for existing payment reconciliation, refund or grievance requests; statutory rights are not excluded.
