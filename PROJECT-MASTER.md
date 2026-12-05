@@ -184,3 +184,6 @@ Owner confirms live API key/auth token/salt and prefers direct live account inte
 
 ### Instamojo contract checkpoint — 2026-12-06
 Owner local Firebase CLI login/read listings and permanent fingerprints verified from screenshots. No direct assistant remote access or write permissions established. KYC and collection pending. Pure production-shaped order verification and expiry preview contract added with mock fixtures. No live API, deployment, grants or APK. See docs/INSTAMOJO-HOSTED.md. Preserve signed 2.8 and PayU.
+
+### Instamojo backend checkpoint — 2026-12-06
+Verified named Firebase database metadata through owner CLI: Enterprise, Firestore Native, asia-east1. Added disabled Worker route scaffold and pure named database transaction preview with fixture tests. Existing Android lease accepts only manual_upi; preserve legacy grants and explicitly integrate new source in future APK. No real persistence, auth adapter, cloud deploy, secrets, checkout or Android changes. See docs/INSTAMOJO-HOSTED.md.

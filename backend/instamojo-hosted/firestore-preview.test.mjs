@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {draftOrder,acceptRequest,reconcileCandidate,TERM_MS} from "./live-contract.mjs";
+import {DATABASE,documentNames,planTransaction} from "./firestore-preview.mjs";
+const now=1796490000000,uid="fixture-user",orderId="a1234567-1234-4123-8123-123456789abc",id="a".repeat(32),paymentId="MOJO1234567890123456";
+const r={success:true,payment_request:{id,amount:"299.00",purpose:"LSA annual "+orderId,allow_repeated_payments:false,longurl:"https://www.instamojo.com/@fixture/"+id,payments:[{payment_id:paymentId,status:"Credit"}]}};
+const order=acceptRequest(draftOrder(uid,orderId,now),r);
+const c=reconcileCandidate(order,uid,paymentId,r,{success:true,payment:{payment_id:paymentId,status:"Credit",currency:"INR",amount:"299.00",payment_request_id:id}});
+test("named database only, separate collection paths",()=>{const n=documentNames(c);assert.ok(n.entitlement.startsWith(DATABASE+"/documents/instamojoEntitlements/"));assert.ok(n.legacy.includes("/lsaMemberships/"));assert.throws(()=>documentNames({...c,uid:"../other"}));});
+test("valid transaction is preview, not write",()=>{const p=planTransaction(c,{order},now);assert.equal(p.decision,"preview_only");assert.equal(p.writesAllowed,false);assert.equal(p.proposedExpiry,now+TERM_MS);assert.equal(p.documents.length,4);});
+test("wrong UID or absent order rejected",()=>{assert.equal(planTransaction(c,{order:{...order,uid:"other"}},now).reason,"order_mismatch");assert.equal(planTransaction(c,{},now).reason,"order_mismatch");});
+test("active legacy and revoked grants protected",()=>{assert.equal(planTransaction(c,{order,legacy:{uid,status:"active",expiryMs:now+1}},now).reason,"active_legacy_membership");assert.equal(planTransaction(c,{order,entitlement:{uid,source:"instamojo",status:"revoked",expiryMs:now}},now).reason,"revoked_membership_review_required");});
+test("duplicate and mismatched ownership",()=>{assert.equal(planTransaction(c,{order:{...order,state:"VERIFIED",paymentId},paymentOwner:c,requestOwner:c},now).decision,"duplicate");assert.equal(planTransaction(c,{order,paymentOwner:{...c,uid:"other"}},now).decision,"conflict");});
