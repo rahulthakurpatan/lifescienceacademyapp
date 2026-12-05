@@ -193,3 +193,6 @@ Owner explicitly rejects single-user/pilot-only development; build for all real 
 
 ### Production-oriented Android integration — 2026-12-06
 Owner asks for final live-payment APK, handles merchant-side setup. Added Instamojo native paywall/client and account restore integration with separate v2.9 code 11 unsigned build workflow. No verified backend origin available; candidate checkout closed and no credential material in app. Signing approval and runtime/provider/persistence verification remain required. Prior student CI passed. Preserve existing key, 2.8, main, PayU and offline syllabus. See docs/INSTAMOJO-HOSTED.md.
+
+### Production business-service checkpoint — 2026-12-06
+Implemented provider transport, injected named Firestore transaction adapter, order reservation and atomic settlement, authenticated create/verify/restore plus webhook orchestration, fixture tests. Default Worker still disabled, runtime integration and actual provider/database/emulator verification pending. No live calls, deployments, grants or secrets. See docs/INSTAMOJO-HOSTED.md.
