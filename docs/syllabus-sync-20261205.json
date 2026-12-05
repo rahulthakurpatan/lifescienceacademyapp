@@ -1,0 +1,459 @@
+{
+  "previousSourceCommit": "b24c3c72ef7455f4487995468bfabe7f8442f4ef",
+  "sourceCommit": "cc9e0c974ee781d069c0fc9548dff417e80e652c",
+  "previousPublished": 654,
+  "published": 709,
+  "pending": 14,
+  "units": 14,
+  "subunits": 97,
+  "nodes": 723,
+  "validation": "Exact node ID, menu href, source Git tree blob and sitemap URL; full HTML byte audit pending build.",
+  "added": [
+    {
+      "nodeId": "11.F.01",
+      "title": "Foundations of Computational Drug Discovery and Chemical Databases",
+      "sourcePath": "foundations-of-computational-drug-discovery-and-chemical-databases.html",
+      "sourceBlob": "4e151e1222240ba9d636bf2b2f7d276887f3faee",
+      "bytes": 198235
+    },
+    {
+      "nodeId": "11.F.05",
+      "title": "Pharmacophore Modelling and Computational Lead Optimisation",
+      "sourcePath": "pharmacophore-modelling-and-computational-lead-optimisation.html",
+      "sourceBlob": "0521c502a76f35bbce899d2b34367a19c752ddc1",
+      "bytes": 199497
+    },
+    {
+      "nodeId": "11.G.06",
+      "title": "Precision Medicine and Integrated Computational Biology",
+      "sourcePath": "precision-medicine-and-integrated-computational-biology.html",
+      "sourceBlob": "c606beb0873dad3a399ee418214b5eec950b1f56",
+      "bytes": 212318
+    },
+    {
+      "nodeId": "12.B.06",
+      "title": "Mass Transfer and Separation Equipment",
+      "sourcePath": "mass-transfer-and-separation-equipment.html",
+      "sourceBlob": "e06090b2d3766c684c2832794b28b0f62b60f88a",
+      "bytes": 187342
+    },
+    {
+      "nodeId": "12.C.03",
+      "title": "Thermodynamic Forces, Fluxes and Entropy Production",
+      "sourcePath": "thermodynamic-forces-fluxes-and-entropy-production.html",
+      "sourceBlob": "7ee13a3e7031ec49ebac122bb391610729b730d2",
+      "bytes": 206621
+    },
+    {
+      "nodeId": "12.C.04",
+      "title": "Thermodynamics of Coupled Biochemical Reactions",
+      "sourcePath": "thermodynamics-of-coupled-biochemical-reactions.html",
+      "sourceBlob": "5596f0375b5f316ce3f4f7e6368a5ef4c382576c",
+      "bytes": 192792
+    },
+    {
+      "nodeId": "12.C.05",
+      "title": "Thermodynamic Analysis of Oxidative Phosphorylation",
+      "sourcePath": "thermodynamic-analysis-of-oxidative-phosphorylation.html",
+      "sourceBlob": "cf16c6262fee488d1b0691a9ed95676b0a242015",
+      "bytes": 193504
+    },
+    {
+      "nodeId": "12.C.06",
+      "title": "Glycolytic Oscillations and Biological Clocks",
+      "sourcePath": "glycolytic-oscillations-and-biological-clocks.html",
+      "sourceBlob": "a5837c39126bb62895f89edc3bd3384b144c6204",
+      "bytes": 219785
+    },
+    {
+      "nodeId": "12.D.01",
+      "title": "Microbial Growth and Industrial Culture Fundamentals",
+      "sourcePath": "microbial-growth-and-industrial-culture-fundamentals.html",
+      "sourceBlob": "9f8d1d839cb5e6748499caebc2cb144d61d50f5d",
+      "bytes": 212691
+    },
+    {
+      "nodeId": "12.D.02",
+      "title": "Microbial Growth Kinetics and Substrate Utilisation",
+      "sourcePath": "microbial-growth-kinetics-and-substrate-utilisation.html",
+      "sourceBlob": "eb5d5b9c9d0be4aa77e28bc446efd3b9d71f600c",
+      "bytes": 186414
+    },
+    {
+      "nodeId": "12.D.03",
+      "title": "Bioreactor Design and Operating Configurations",
+      "sourcePath": "bioreactor-design-and-operating-configurations.html",
+      "sourceBlob": "81decf35199ad59886320d51b8530b3f47a2387f",
+      "bytes": 205355
+    },
+    {
+      "nodeId": "12.D.04",
+      "title": "Sterilisation and Aseptic Bioprocess Technology",
+      "sourcePath": "sterilisation-and-aseptic-bioprocess-technology.html",
+      "sourceBlob": "afddbf8f176f5605f5bb8a614f5c2162fa381416",
+      "bytes": 223090
+    },
+    {
+      "nodeId": "12.D.05",
+      "title": "Material and Energy Balances in Microbial Processes",
+      "sourcePath": "material-and-energy-balances-in-microbial-processes.html",
+      "sourceBlob": "c5997a1dbd6f2fce02a1f5428c4db267f6702a00",
+      "bytes": 198603
+    },
+    {
+      "nodeId": "12.D.06",
+      "title": "Oxygen Transfer, Aeration, Agitation and Fluid Rheology",
+      "sourcePath": "oxygen-transfer-aeration-agitation-and-fluid-rheology.html",
+      "sourceBlob": "b70b9683f598da6ab83cb7fe3f4477f7e2087b72",
+      "bytes": 203319
+    },
+    {
+      "nodeId": "12.D.07",
+      "title": "Industrial Fermentation and Microbial Product Technology",
+      "sourcePath": "industrial-fermentation-and-microbial-product-technology.html",
+      "sourceBlob": "8788b638dae33b607410dbed76c2bd5a148da460",
+      "bytes": 205513
+    },
+    {
+      "nodeId": "12.D.08",
+      "title": "Integrated Fermentation Processes and Process Economics",
+      "sourcePath": "integrated-fermentation-processes-and-process-economics.html",
+      "sourceBlob": "102de5f5232065edc614ac5d193e306cc04644e1",
+      "bytes": 200113
+    },
+    {
+      "nodeId": "12.E.01",
+      "title": "Industrial Enzymes and Fundamentals of Biocatalysis",
+      "sourcePath": "industrial-enzymes-and-fundamentals-of-biocatalysis.html",
+      "sourceBlob": "f794b320a31860f636c0da611197bea80269aac8",
+      "bytes": 232581
+    },
+    {
+      "nodeId": "12.E.02",
+      "title": "Enzymes in Organic Solvents and Ionic Liquids",
+      "sourcePath": "enzymes-in-organic-solvents-and-ionic-liquids.html",
+      "sourceBlob": "80bc44da7b2ebc9d1c20a979f8401ea936181e37",
+      "bytes": 233672
+    },
+    {
+      "nodeId": "12.E.03",
+      "title": "Enzyme Engineering and Protein Engineering Strategies",
+      "sourcePath": "enzyme-engineering-and-protein-engineering-strategies.html",
+      "sourceBlob": "022e2456e8690b86f1b3468dae548c0e23d5fa19",
+      "bytes": 232665
+    },
+    {
+      "nodeId": "12.E.04",
+      "title": "Immobilisation of Enzymes and Whole Cells",
+      "sourcePath": "immobilisation-of-enzymes-and-whole-cells.html",
+      "sourceBlob": "d5fcbc7786c1411ec7885cbc8a7d68a7e85aeaf5",
+      "bytes": 196184
+    },
+    {
+      "nodeId": "12.E.05",
+      "title": "Immobilised Enzyme Kinetics and Reactor Engineering",
+      "sourcePath": "immobilised-enzyme-kinetics-and-reactor-engineering.html",
+      "sourceBlob": "44e679b17d4b7bd6f131afdbebcced19da5ddf2d",
+      "bytes": 245019
+    },
+    {
+      "nodeId": "12.E.06",
+      "title": "Diffusional Resistance, Thiele Modulus and Effectiveness Factor",
+      "sourcePath": "diffusional-resistance-thiele-modulus-and-effectiveness-factor.html",
+      "sourceBlob": "3d3420174ccb072dba71cc28c27ed9de3bc0efe2",
+      "bytes": 227957
+    },
+    {
+      "nodeId": "12.F.01",
+      "title": "Biomass Removal and Cell Disruption Technologies",
+      "sourcePath": "biomass-removal-and-cell-disruption-technologies.html",
+      "sourceBlob": "5cd8fca0412dfdc342f0a9504e5b5c2b2d941b48",
+      "bytes": 195882
+    },
+    {
+      "nodeId": "12.F.02",
+      "title": "Product Isolation by Precipitation and Extraction",
+      "sourcePath": "product-isolation-by-precipitation-and-extraction.html",
+      "sourceBlob": "dcc98937cbe67c922b62857f18efe65aefe646b5",
+      "bytes": 185807
+    },
+    {
+      "nodeId": "12.F.03",
+      "title": "Membrane-Based Separation and Purification",
+      "sourcePath": "membrane-based-separation-and-purification.html",
+      "sourceBlob": "da10620dc65ac56984fd2b4301044830ed0f7251",
+      "bytes": 184571
+    },
+    {
+      "nodeId": "12.H.04",
+      "title": "Synthetic Biology, Biological Parts and Genetic Circuit Design",
+      "sourcePath": "synthetic-biology-biological-parts-and-genetic-circuit-design.html",
+      "sourceBlob": "5bef3bdce84c4e0c526045f8d39a4d16a7daf7f0",
+      "bytes": 169959
+    },
+    {
+      "nodeId": "13.A.02",
+      "title": "Genomic and cDNA Libraries and Gene Retrieval",
+      "sourcePath": "genomic-and-cdna-libraries-and-gene-retrieval.html",
+      "sourceBlob": "23be147c336364da57d6bfdb370aa7724b3b06c8",
+      "bytes": 177998
+    },
+    {
+      "nodeId": "13.A.03",
+      "title": "Recombinant Protein Expression and Product Characterisation",
+      "sourcePath": "recombinant-protein-expression-and-product-characterisation.html",
+      "sourceBlob": "0e8fc82579312935e4312aa6774e969888690e16",
+      "bytes": 193959
+    },
+    {
+      "nodeId": "13.A.04",
+      "title": "In Vitro Mutagenesis, Deletion and Functional Gene Knockout",
+      "sourcePath": "in-vitro-mutagenesis-deletion-and-functional-gene-knockout.html",
+      "sourceBlob": "acc5ce5b71f678a813797b2a76bf73e5b48ad65a",
+      "bytes": 204801
+    },
+    {
+      "nodeId": "13.A.05",
+      "title": "Genome Editing and Functional Genome Modification",
+      "sourcePath": "genome-editing-and-functional-genome-modification.html",
+      "sourceBlob": "1212d9a1405e6d5bf55f6fd4ac40744bf9e2c9d2",
+      "bytes": 179947
+    },
+    {
+      "nodeId": "13.B.01",
+      "title": "Applied Immunology and Transplantation Biology",
+      "sourcePath": "applied-immunology-and-transplantation-biology.html",
+      "sourceBlob": "56a1b86c16538c84045af59177c7c1b9a9a7b1cc",
+      "bytes": 217489
+    },
+    {
+      "nodeId": "13.B.03",
+      "title": "Antibody Engineering and Immunotherapy",
+      "sourcePath": "antibody-engineering-and-immunotherapy.html",
+      "sourceBlob": "3e9f6a60c69529920785be5a7ab32456a17a5a79",
+      "bytes": 202623
+    },
+    {
+      "nodeId": "13.B.04",
+      "title": "Recombinant DNA-Based Therapies and Molecular Medicine",
+      "sourcePath": "recombinant-dna-based-therapies-and-molecular-medicine.html",
+      "sourceBlob": "5eb132ab2b393e97d7a929052b38aaebc6a3a2a1",
+      "bytes": 209128
+    },
+    {
+      "nodeId": "13.B.07",
+      "title": "Neurobiotechnology and Behavioural Assessment",
+      "sourcePath": "neurobiotechnology-and-behavioural-assessment.html",
+      "sourceBlob": "2729712aa947d6e60f6e62516899afa1b055a255",
+      "bytes": 221283
+    },
+    {
+      "nodeId": "13.B.08",
+      "title": "Medical Devices, Implants and Biosensors",
+      "sourcePath": "medical-devices-implants-and-biosensors.html",
+      "sourceBlob": "3ac77ee9d4035b8fcb63ead08134a7610d8db7d5",
+      "bytes": 245020
+    },
+    {
+      "nodeId": "13.C.03",
+      "title": "Transgenic and Genome-Modified Animals",
+      "sourcePath": "transgenic-and-genome-modified-animals.html",
+      "sourceBlob": "4633e6c6e5a2cbe7d3ab92558fc253b6fec557f0",
+      "bytes": 222370
+    },
+    {
+      "nodeId": "13.C.04",
+      "title": "Animal Breeding and Marker-Assisted Selection",
+      "sourcePath": "animal-breeding-and-marker-assisted-selection.html",
+      "sourceBlob": "aef8e0c60e57c3933b3813176602811a0fe0866c",
+      "bytes": 195861
+    },
+    {
+      "nodeId": "13.C.05",
+      "title": "Animal Germplasm Conservation and Genetic Health Monitoring",
+      "sourcePath": "animal-germplasm-conservation-and-genetic-health-monitoring.html",
+      "sourceBlob": "21c8c608714d0b674e8f86c17d408615b1510207",
+      "bytes": 199787
+    },
+    {
+      "nodeId": "13.D.03",
+      "title": "Agricultural Genomics and Expressed Sequence Tags",
+      "sourcePath": "agricultural-genomics-and-expressed-sequence-tags.html",
+      "sourceBlob": "066820b8589c97f7f0cbf4acac6f3655a9c8030d",
+      "bytes": 172501
+    },
+    {
+      "nodeId": "13.D.04",
+      "title": "Molecular Diagnosis, Strain Identification and Plant Genotyping",
+      "sourcePath": "molecular-diagnosis-strain-identification-and-plant-genotyping.html",
+      "sourceBlob": "85a9ed4bcfc197960d56ce49d4ba1b635c3621f1",
+      "bytes": 222738
+    },
+    {
+      "nodeId": "13.D.05",
+      "title": "Germplasm Analysis and Marker-Assisted Breeding",
+      "sourcePath": "germplasm-analysis-and-marker-assisted-breeding.html",
+      "sourceBlob": "8940e68110cc27c483547db71241890ca346c617",
+      "bytes": 233489
+    },
+    {
+      "nodeId": "13.D.06",
+      "title": "Foreground and Background Selection, Introgression and Pyramiding",
+      "sourcePath": "foreground-and-background-selection-introgression-and-pyramiding.html",
+      "sourceBlob": "145675be9383befdbd91f859970838c25a1dc965",
+      "bytes": 199809
+    },
+    {
+      "nodeId": "13.D.07",
+      "title": "GE Crops, Biodiversity and Responsible Agricultural Innovation",
+      "sourcePath": "ge-crops-biodiversity-and-responsible-agricultural-innovation.html",
+      "sourceBlob": "fd67f4524c86e7392451a2bd18752507cd32a4ec",
+      "bytes": 221804
+    },
+    {
+      "nodeId": "13.E.02",
+      "title": "Marine Organisms, Biology and Behaviour",
+      "sourcePath": "marine-organisms-biology-and-behaviour.html",
+      "sourceBlob": "931f3a49fb0ae1f82e8fd991988f4addce6ec2d1",
+      "bytes": 180376
+    },
+    {
+      "nodeId": "13.E.04",
+      "title": "Marine Microbiology and Microbial Metabolites",
+      "sourcePath": "marine-microbiology-and-microbial-metabolites.html",
+      "sourceBlob": "96486fe72499111659e85bd7865159b8c5be35ff",
+      "bytes": 224703
+    },
+    {
+      "nodeId": "13.E.05",
+      "title": "Seafood Microbiology and Marine Pharmacology",
+      "sourcePath": "seafood-microbiology-and-marine-pharmacology.html",
+      "sourceBlob": "ddf2fdf1555c74d80e25a22d728b34eb3d9670f9",
+      "bytes": 212653
+    },
+    {
+      "nodeId": "13.E.06",
+      "title": "Marine Biofilms, Biofouling and Biocorrosion",
+      "sourcePath": "marine-biofilms-biofouling-and-biocorrosion.html",
+      "sourceBlob": "4310e9662ec3f78dd70074970144c6ecc53379ed",
+      "bytes": 212054
+    },
+    {
+      "nodeId": "13.F.01",
+      "title": "Wastewater Treatment and Biological Pollution Control",
+      "sourcePath": "wastewater-treatment-and-biological-pollution-control.html",
+      "sourceBlob": "7384b233441b76ff3d93b04688736f7f521f9708",
+      "bytes": 193423
+    },
+    {
+      "nodeId": "13.F.02",
+      "title": "Bioremediation and Microbial Pollution Transformation",
+      "sourcePath": "bioremediation-and-microbial-pollution-transformation.html",
+      "sourceBlob": "ed495c2ba3978ae8e83a0e80df680f7fcf59227f",
+      "bytes": 207143
+    },
+    {
+      "nodeId": "13.F.03",
+      "title": "Phytoremediation and Plant-Based Environmental Recovery",
+      "sourcePath": "phytoremediation-and-plant-based-environmental-recovery.html",
+      "sourceBlob": "bb561044e188f49979601b3f082304459c6973c8",
+      "bytes": 201224
+    },
+    {
+      "nodeId": "13.F.04",
+      "title": "Biosurfactants, Biofertilisers and Biopesticides",
+      "sourcePath": "biosurfactants-biofertilisers-and-biopesticides.html",
+      "sourceBlob": "14c2d96008509ceed1d8b5c306df10068c5f674f",
+      "bytes": 219327
+    },
+    {
+      "nodeId": "13.F.05",
+      "title": "Integrated Waste Management, Biogas and Biofuels",
+      "sourcePath": "integrated-waste-management-biogas-and-biofuels.html",
+      "sourceBlob": "f10c517e6cad91d997d6f07ee73d3ef8f19e19ea",
+      "bytes": 210748
+    },
+    {
+      "nodeId": "13.F.06",
+      "title": "Microbially Enhanced Oil Recovery and Sustainable Technology Assessment",
+      "sourcePath": "microbially-enhanced-oil-recovery-and-sustainable-technology-assessment.html",
+      "sourceBlob": "d87ded0a51da74a7d3685696b79ff21c59d74b5b",
+      "bytes": 200532
+    },
+    {
+      "nodeId": "14.D.01",
+      "title": "Radioisotopes and Principles of Biological Tracing",
+      "sourcePath": "radioisotopes-and-principles-of-biological-tracing.html",
+      "sourceBlob": "14dfa19b6b8a66d907e3460b2edf3eb6586127e6",
+      "bytes": 212427
+    },
+    {
+      "nodeId": "14.J.02",
+      "title": "Biosafety, Containment and Regulatory Governance",
+      "sourcePath": "biosafety-containment-and-regulatory-governance.html",
+      "sourceBlob": "c414c0fa8c191e2a77b847f8e7a40d682fdd91ec",
+      "bytes": 232601
+    }
+  ],
+  "pendingNodes": [
+    {
+      "nodeId": "12.F.04",
+      "title": "Adsorption and Chromatographic Purification"
+    },
+    {
+      "nodeId": "12.F.05",
+      "title": "Product Concentration, Crystallisation and Drying"
+    },
+    {
+      "nodeId": "12.F.06",
+      "title": "Integrated Downstream Process Design and Recovery Analysis"
+    },
+    {
+      "nodeId": "12.G.01",
+      "title": "Fundamentals of Bioprocess Plant Design and Process Flow Sheets"
+    },
+    {
+      "nodeId": "12.G.02",
+      "title": "Bioprocess Equipment Selection and Engineering Specifications"
+    },
+    {
+      "nodeId": "12.G.03",
+      "title": "Bioreactor Scale-Up and Scale-Down Principles"
+    },
+    {
+      "nodeId": "12.G.04",
+      "title": "Scale-Up of Downstream Processing and Integrated Operations"
+    },
+    {
+      "nodeId": "12.G.05",
+      "title": "Plant Layout, Process Control, Safety and Economic Evaluation"
+    },
+    {
+      "nodeId": "12.H.01",
+      "title": "Foundations of Metabolic Engineering and Pathway Regulation"
+    },
+    {
+      "nodeId": "12.H.02",
+      "title": "Metabolic Flux Analysis and Pathway Optimisation"
+    },
+    {
+      "nodeId": "12.H.03",
+      "title": "Metabolic Pathway Engineering and Industrial Cell Factories"
+    },
+    {
+      "nodeId": "12.H.05",
+      "title": "Integrated Synthetic Biology Applications and Responsible Biomanufacturing"
+    },
+    {
+      "nodeId": "13.E.01",
+      "title": "Oceanography and Marine Environmental Foundations"
+    },
+    {
+      "nodeId": "13.E.03",
+      "title": "Marine Resource Assessment and Population Protection"
+    }
+  ],
+  "versionCode": 10,
+  "versionName": "2.8-syllabus-test",
+  "signing": "Existing signing workflow pins old version 9; prepare exact new artifact signing request after successful build, owner approval retained."
+}

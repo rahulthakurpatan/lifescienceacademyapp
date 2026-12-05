@@ -1,6 +1,6 @@
 {
-  "bundleVersion": 2,
-  "sourceCommit": "b24c3c72ef7455f4487995468bfabe7f8442f4ef",
+  "bundleVersion": 3,
+  "sourceCommit": "cc9e0c974ee781d069c0fc9548dff417e80e652c",
   "defaultGithubPagesUrl": "",
   "units": [
     {
@@ -6811,11 +6811,11 @@
               "nodeId": "11.F.01",
               "title": "Foundations of Computational Drug Discovery and Chemical Databases",
               "summary": "Explore target identification, hits, leads and optimisation, using NCI resources, PubChem, ChEMBL, DrugBank, ZINC, SMILES, InChI and fingerprints.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/foundations-of-computational-drug-discovery-and-chemical-databases.html",
+              "sourcePath": "foundations-of-computational-drug-discovery-and-chemical-databases.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "11_F_02",
@@ -6855,11 +6855,11 @@
               "nodeId": "11.F.05",
               "title": "Pharmacophore Modelling and Computational Lead Optimisation",
               "summary": "Compare pharmacophore features, feature alignment, ligand-based screening, scaffold hopping and general principles of balancing lead properties.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/pharmacophore-modelling-and-computational-lead-optimisation.html",
+              "sourcePath": "pharmacophore-modelling-and-computational-lead-optimisation.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "11_F_06",
@@ -6939,11 +6939,11 @@
               "nodeId": "11.G.06",
               "title": "Precision Medicine and Integrated Computational Biology",
               "summary": "Integrate personalised medicine, pharmacogenomics, multi-omics biomarkers, digital health, electronic health records, wearables, predictive modelling, privacy, bias and reproducibility.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/precision-medicine-and-integrated-computational-biology.html",
+              "sourcePath": "precision-medicine-and-integrated-computational-biology.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             }
           ]
         }
@@ -7095,11 +7095,11 @@
               "nodeId": "12.B.06",
               "title": "Mass Transfer and Separation Equipment",
               "summary": "Molecular diffusion, Fick's laws, convective and interphase mass transfer, coefficients, Sherwood and Schmidt numbers, packed towers, plate columns and gas–liquid contactors.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/mass-transfer-and-separation-equipment.html",
+              "sourcePath": "mass-transfer-and-separation-equipment.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             }
           ]
         },
@@ -7135,44 +7135,44 @@
               "nodeId": "12.C.03",
               "title": "Thermodynamic Forces, Fluxes and Entropy Production",
               "summary": "Chemical potential, temperature and concentration gradients, conjugate forces and fluxes, entropy balance, entropy production, constitutive equations and Onsager reciprocity.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/thermodynamic-forces-fluxes-and-entropy-production.html",
+              "sourcePath": "thermodynamic-forces-fluxes-and-entropy-production.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_C_04",
               "nodeId": "12.C.04",
               "title": "Thermodynamics of Coupled Biochemical Reactions",
               "summary": "Exergonic and endergonic reactions, reaction affinity, ATP coupling, phosphorylation potential, chemical and transport coupling, coupling coefficients and efficiency.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/thermodynamics-of-coupled-biochemical-reactions.html",
+              "sourcePath": "thermodynamics-of-coupled-biochemical-reactions.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_C_05",
               "nodeId": "12.C.05",
               "title": "Thermodynamic Analysis of Oxidative Phosphorylation",
               "summary": "Redox potentials, electrochemical gradients, proton motive force, membrane potential, chemiosmotic coupling, ATP synthesis, proton leakage and energy-conversion efficiency.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/thermodynamic-analysis-of-oxidative-phosphorylation.html",
+              "sourcePath": "thermodynamic-analysis-of-oxidative-phosphorylation.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_C_06",
               "nodeId": "12.C.06",
               "title": "Glycolytic Oscillations and Biological Clocks",
               "summary": "Nonlinear dynamics, positive and negative feedback, glycolytic oscillations, phosphofructokinase regulation, limit cycles, dissipative structures, circadian oscillations and entrainment.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/glycolytic-oscillations-and-biological-clocks.html",
+              "sourcePath": "glycolytic-oscillations-and-biological-clocks.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             }
           ]
         },
@@ -7186,88 +7186,88 @@
               "nodeId": "12.D.01",
               "title": "Microbial Growth and Industrial Culture Fundamentals",
               "summary": "Microbial growth phases, biomass estimation, specific growth rate, generation time, nutrients, industrial production organisms, media components, growth factors and growth-associated products.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/microbial-growth-and-industrial-culture-fundamentals.html",
+              "sourcePath": "microbial-growth-and-industrial-culture-fundamentals.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_D_02",
               "nodeId": "12.D.02",
               "title": "Microbial Growth Kinetics and Substrate Utilisation",
               "summary": "Monod kinetics, substrate saturation, inhibition, biomass and product yields, maintenance, Pirt and Luedeking–Piret models and substrate consumption.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/microbial-growth-kinetics-and-substrate-utilisation.html",
+              "sourcePath": "microbial-growth-kinetics-and-substrate-utilisation.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_D_03",
               "nodeId": "12.D.03",
               "title": "Bioreactor Design and Operating Configurations",
               "summary": "Stirred-tank, airlift, bubble-column, packed and fluidised beds, batch, fed-batch, continuous, plug-flow and enzyme reactors, chemostats, turbidostats, dilution and washout.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/bioreactor-design-and-operating-configurations.html",
+              "sourcePath": "bioreactor-design-and-operating-configurations.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_D_04",
               "nodeId": "12.D.04",
               "title": "Sterilisation and Aseptic Bioprocess Technology",
               "summary": "Thermal inactivation concepts, D-, Z- and F-values, batch and continuous sterilisation principles, media and air filtration, contamination control, aseptic design and CIP/SIP.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/sterilisation-and-aseptic-bioprocess-technology.html",
+              "sourcePath": "sterilisation-and-aseptic-bioprocess-technology.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_D_05",
               "nodeId": "12.D.05",
               "title": "Material and Energy Balances in Microbial Processes",
               "summary": "Growth stoichiometry, elemental balances, respiratory quotient, oxygen demand, biomass and product yields, degree of reduction, metabolic heat and cooling requirements.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/material-and-energy-balances-in-microbial-processes.html",
+              "sourcePath": "material-and-energy-balances-in-microbial-processes.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_D_06",
               "nodeId": "12.D.06",
               "title": "Oxygen Transfer, Aeration, Agitation and Fluid Rheology",
               "summary": "Dissolved oxygen, oxygen uptake and transfer, volumetric transfer coefficient, oxygen limitation, mixing, power and Newtonian/non-Newtonian broth rheology.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/oxygen-transfer-aeration-agitation-and-fluid-rheology.html",
+              "sourcePath": "oxygen-transfer-aeration-agitation-and-fluid-rheology.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_D_07",
               "nodeId": "12.D.07",
               "title": "Industrial Fermentation and Microbial Product Technology",
               "summary": "Compare industrial production principles and process flow sheets for antibiotics, organic acids, alcohols, vitamins, enzymes, bioplastics and microbial steroid biotransformation.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/industrial-fermentation-and-microbial-product-technology.html",
+              "sourcePath": "industrial-fermentation-and-microbial-product-technology.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_D_08",
               "nodeId": "12.D.08",
               "title": "Integrated Fermentation Processes and Process Economics",
               "summary": "Integrate upstream and downstream flow sheets, titre, yield, productivity, raw materials, utilities, capital and operating costs and industrial feasibility.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/integrated-fermentation-processes-and-process-economics.html",
+              "sourcePath": "integrated-fermentation-processes-and-process-economics.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             }
           ]
         },
@@ -7281,66 +7281,66 @@
               "nodeId": "12.E.01",
               "title": "Industrial Enzymes and Fundamentals of Biocatalysis",
               "summary": "Microbial enzymes, industrial biocatalysts, activity, specificity, stability, catalytic efficiency, cofactors, enzyme selection and industrial applications.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/industrial-enzymes-and-fundamentals-of-biocatalysis.html",
+              "sourcePath": "industrial-enzymes-and-fundamentals-of-biocatalysis.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_E_02",
               "nodeId": "12.E.02",
               "title": "Enzymes in Organic Solvents and Ionic Liquids",
               "summary": "Non-aqueous enzymology, water activity, solvent polarity, organic solvent effects, ionic liquids, biphasic reactions, selectivity and limitations.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/enzymes-in-organic-solvents-and-ionic-liquids.html",
+              "sourcePath": "enzymes-in-organic-solvents-and-ionic-liquids.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_E_03",
               "nodeId": "12.E.03",
               "title": "Enzyme Engineering and Protein Engineering Strategies",
               "summary": "Structure–function relationships, random mutagenesis, directed evolution, rational and semi-rational design, screening and computational approaches to activity, specificity and stability.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/enzyme-engineering-and-protein-engineering-strategies.html",
+              "sourcePath": "enzyme-engineering-and-protein-engineering-strategies.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_E_04",
               "nodeId": "12.E.04",
               "title": "Immobilisation of Enzymes and Whole Cells",
               "summary": "Adsorption, covalent attachment, entrapment, encapsulation, cross-linking, carrier materials, whole-cell immobilisation, recovery, reuse and stability.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/immobilisation-of-enzymes-and-whole-cells.html",
+              "sourcePath": "immobilisation-of-enzymes-and-whole-cells.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_E_05",
               "nodeId": "12.E.05",
               "title": "Immobilised Enzyme Kinetics and Reactor Engineering",
               "summary": "Free versus immobilised kinetics, apparent Michaelis–Menten parameters, batch and continuous reactors, packed/fluidised beds, residence time, conversion and deactivation.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/immobilised-enzyme-kinetics-and-reactor-engineering.html",
+              "sourcePath": "immobilised-enzyme-kinetics-and-reactor-engineering.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_E_06",
               "nodeId": "12.E.06",
               "title": "Diffusional Resistance, Thiele Modulus and Effectiveness Factor",
               "summary": "External and internal mass-transfer resistance, diffusion in porous matrices, reaction–diffusion equations, Thiele modulus, effectiveness factor and concentration profiles.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/diffusional-resistance-thiele-modulus-and-effectiveness-factor.html",
+              "sourcePath": "diffusional-resistance-thiele-modulus-and-effectiveness-factor.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             }
           ]
         },
@@ -7354,33 +7354,33 @@
               "nodeId": "12.F.01",
               "title": "Biomass Removal and Cell Disruption Technologies",
               "summary": "Product location, sedimentation, flocculation, filtration, centrifugation, mechanical and non-mechanical disruption, homogenisation and bead milling.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/biomass-removal-and-cell-disruption-technologies.html",
+              "sourcePath": "biomass-removal-and-cell-disruption-technologies.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_F_02",
               "nodeId": "12.F.02",
               "title": "Product Isolation by Precipitation and Extraction",
               "summary": "Salting-in/out, ammonium sulfate, isoelectric and solvent precipitation, partition coefficients, liquid–liquid, aqueous two-phase and supercritical extraction.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/product-isolation-by-precipitation-and-extraction.html",
+              "sourcePath": "product-isolation-by-precipitation-and-extraction.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_F_03",
               "nodeId": "12.F.03",
               "title": "Membrane-Based Separation and Purification",
               "summary": "Microfiltration, ultrafiltration, nanofiltration, reverse osmosis, dialysis, diafiltration, molecular-weight cut-off, flux, rejection, concentration polarisation and fouling.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/membrane-based-separation-and-purification.html",
+              "sourcePath": "membrane-based-separation-and-purification.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_F_04",
@@ -7522,11 +7522,11 @@
               "nodeId": "12.H.04",
               "title": "Synthetic Biology, Biological Parts and Genetic Circuit Design",
               "summary": "Biological parts, devices and systems, modularity, standardisation, orthogonality, promoters, regulatory elements, toggle switches, oscillatory circuits, biosensors and design–build–test–learn concepts.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/synthetic-biology-biological-parts-and-genetic-circuit-design.html",
+              "sourcePath": "synthetic-biology-biological-parts-and-genetic-circuit-design.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "12_H_05",
@@ -7572,44 +7572,44 @@
               "nodeId": "13.A.02",
               "title": "Genomic and cDNA Libraries and Gene Retrieval",
               "summary": "Genomic versus cDNA libraries, plasmid, phage, cosmid, BAC and YAC vector classes, representation, library screening principles, nucleic acid hybridisation and sequence-specific retrieval.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/genomic-and-cdna-libraries-and-gene-retrieval.html",
+              "sourcePath": "genomic-and-cdna-libraries-and-gene-retrieval.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_A_03",
               "nodeId": "13.A.03",
               "title": "Recombinant Protein Expression and Product Characterisation",
               "summary": "Bacterial, animal and plant expression systems, regulatory elements, fusion tags, folding, post-translational modifications, product identity and expression versus biological activity.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/recombinant-protein-expression-and-product-characterisation.html",
+              "sourcePath": "recombinant-protein-expression-and-product-characterisation.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_A_04",
               "nodeId": "13.A.04",
               "title": "In Vitro Mutagenesis, Deletion and Functional Gene Knockout",
               "summary": "Random and targeted mutation concepts, deletion analysis, bacterial and eukaryotic knockout, knockdown, conditional loss of function, complementation and rescue as evidence of gene function.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/in-vitro-mutagenesis-deletion-and-functional-gene-knockout.html",
+              "sourcePath": "in-vitro-mutagenesis-deletion-and-functional-gene-knockout.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_A_05",
               "nodeId": "13.A.05",
               "title": "Genome Editing and Functional Genome Modification",
               "summary": "Conceptual comparison of ZFN, TALEN, CRISPR-associated editing, repair outcomes, base and prime editing, off-target uncertainty, mosaicism, verification and ethical constraints.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/genome-editing-and-functional-genome-modification.html",
+              "sourcePath": "genome-editing-and-functional-genome-modification.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_A_06",
@@ -7645,11 +7645,11 @@
               "nodeId": "13.B.01",
               "title": "Applied Immunology and Transplantation Biology",
               "summary": "Immunological applications in autoimmunity, transplantation, HLA compatibility, rejection, tolerance, tumour immunology and immune monitoring; mechanisms in Unit 4.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/applied-immunology-and-transplantation-biology.html",
+              "sourcePath": "applied-immunology-and-transplantation-biology.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_B_02",
@@ -7667,22 +7667,22 @@
               "nodeId": "13.B.03",
               "title": "Antibody Engineering and Immunotherapy",
               "summary": "Monoclonal antibodies, humanisation, antibody fragments, bispecific antibodies, phage display libraries, checkpoint immunotherapy, target specificity and therapeutic evidence.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/antibody-engineering-and-immunotherapy.html",
+              "sourcePath": "antibody-engineering-and-immunotherapy.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_B_04",
               "nodeId": "13.B.04",
               "title": "Recombinant DNA-Based Therapies and Molecular Medicine",
               "summary": "Recombinant therapeutic proteins, gene addition and correction concepts, somatic gene therapy, delivery categories, RNA-based therapies, genomic medicine, evidence, safety and limitations.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/recombinant-dna-based-therapies-and-molecular-medicine.html",
+              "sourcePath": "recombinant-dna-based-therapies-and-molecular-medicine.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_B_05",
@@ -7711,22 +7711,22 @@
               "nodeId": "13.B.07",
               "title": "Neurobiotechnology and Behavioural Assessment",
               "summary": "Brain electrophysiology, neural activity recording, behavioural tests, neurological disease models, experimental design and links between neural and behavioural evidence.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/neurobiotechnology-and-behavioural-assessment.html",
+              "sourcePath": "neurobiotechnology-and-behavioural-assessment.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_B_08",
               "nodeId": "13.B.08",
               "title": "Medical Devices, Implants and Biosensors",
               "summary": "Biocompatibility, implant interfaces, medical devices, biosensor biorecognition and transduction, electrochemical and optical sensors, calibration, sensitivity, selectivity and clinical validation.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/medical-devices-implants-and-biosensors.html",
+              "sourcePath": "medical-devices-implants-and-biosensors.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             }
           ]
         },
@@ -7762,33 +7762,33 @@
               "nodeId": "13.C.03",
               "title": "Transgenic and Genome-Modified Animals",
               "summary": "Transgenic, knockout, knock-in and conditional model concepts, animal models, recombinant product applications, phenotype validation and welfare and containment considerations.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/transgenic-and-genome-modified-animals.html",
+              "sourcePath": "transgenic-and-genome-modified-animals.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_C_04",
               "nodeId": "13.C.04",
               "title": "Animal Breeding and Marker-Assisted Selection",
               "summary": "Selection, mating systems, crossbreeding, estimated breeding values, heritability, genomic selection, marker-assisted breeding and livestock trait trade-offs.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/animal-breeding-and-marker-assisted-selection.html",
+              "sourcePath": "animal-breeding-and-marker-assisted-selection.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_C_05",
               "nodeId": "13.C.05",
               "title": "Animal Germplasm Conservation and Genetic Health Monitoring",
               "summary": "Germplasm banks, semen, oocytes and embryos, cryopreservation concepts, pedigree and genomic diversity, inherited disorders, genetic erosion and conservation breeding.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/animal-germplasm-conservation-and-genetic-health-monitoring.html",
+              "sourcePath": "animal-germplasm-conservation-and-genetic-health-monitoring.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_C_06",
@@ -7835,55 +7835,55 @@
               "nodeId": "13.D.03",
               "title": "Agricultural Genomics and Expressed Sequence Tags",
               "summary": "Plant genome organisation, sequencing resources, EST development concepts, transcript-derived markers, functional genomics, comparative genomics and crop trait associations.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/agricultural-genomics-and-expressed-sequence-tags.html",
+              "sourcePath": "agricultural-genomics-and-expressed-sequence-tags.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_D_04",
               "nodeId": "13.D.04",
               "title": "Molecular Diagnosis, Strain Identification and Plant Genotyping",
               "summary": "Molecular approaches to crop disease diagnosis and strain identification, RFLP, RAPD, AFLP, SSR and SNP markers, non-gel techniques including SNP arrays, KASP and sequencing-based genotyping.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/molecular-diagnosis-strain-identification-and-plant-genotyping.html",
+              "sourcePath": "molecular-diagnosis-strain-identification-and-plant-genotyping.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_D_05",
               "nodeId": "13.D.05",
               "title": "Germplasm Analysis and Marker-Assisted Breeding",
               "summary": "Genetic diversity, germplasm characterisation, linkage and QTL prerequisites, marker-assisted selection, marker–trait association, trait improvement and comparison with genomic selection.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/germplasm-analysis-and-marker-assisted-breeding.html",
+              "sourcePath": "germplasm-analysis-and-marker-assisted-breeding.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_D_06",
               "nodeId": "13.D.06",
               "title": "Foreground and Background Selection, Introgression and Pyramiding",
               "summary": "Marker-assisted backcrossing concepts, foreground and background selection, recombinant selection, linkage drag, introgression, gene pyramiding and multiple-trait selection.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/foreground-and-background-selection-introgression-and-pyramiding.html",
+              "sourcePath": "foreground-and-background-selection-introgression-and-pyramiding.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_D_07",
               "nodeId": "13.D.07",
               "title": "GE Crops, Biodiversity and Responsible Agricultural Innovation",
               "summary": "Environmental assessment of genetically engineered crops, gene flow concepts, non-target effects, biodiversity, agricultural sustainability, comparative risk assessment and regulatory context.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/ge-crops-biodiversity-and-responsible-agricultural-innovation.html",
+              "sourcePath": "ge-crops-biodiversity-and-responsible-agricultural-innovation.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             }
           ]
         },
@@ -7908,11 +7908,11 @@
               "nodeId": "13.E.02",
               "title": "Marine Organisms, Biology and Behaviour",
               "summary": "Plankton, nekton and benthos, algae, marine invertebrates, fishes and representative marine mammals, adaptation, reproduction, movement and behaviour.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/marine-organisms-biology-and-behaviour.html",
+              "sourcePath": "marine-organisms-biology-and-behaviour.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_E_03",
@@ -7930,33 +7930,33 @@
               "nodeId": "13.E.04",
               "title": "Marine Microbiology and Microbial Metabolites",
               "summary": "Marine microbial diversity, microbial loop, nutrient cycling, symbiosis, extremophile adaptations, microbial metabolites, enzymes and bioresource discovery.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/marine-microbiology-and-microbial-metabolites.html",
+              "sourcePath": "marine-microbiology-and-microbial-metabolites.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_E_05",
               "nodeId": "13.E.05",
               "title": "Seafood Microbiology and Marine Pharmacology",
               "summary": "Seafood spoilage, foodborne hazards, quality indicators and safety principles, marine natural products, pharmacological discovery, bioactivity and evidence limitations.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/seafood-microbiology-and-marine-pharmacology.html",
+              "sourcePath": "seafood-microbiology-and-marine-pharmacology.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_E_06",
               "nodeId": "13.E.06",
               "title": "Marine Biofilms, Biofouling and Biocorrosion",
               "summary": "Biofilm formation concepts, surface colonisation, macrofouling, microbially influenced corrosion, environmental and economic effects and sustainable prevention approaches.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/marine-biofilms-biofouling-and-biocorrosion.html",
+              "sourcePath": "marine-biofilms-biofouling-and-biocorrosion.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             }
           ]
         },
@@ -7970,66 +7970,66 @@
               "nodeId": "13.F.01",
               "title": "Wastewater Treatment and Biological Pollution Control",
               "summary": "Wastewater characteristics, BOD/COD, primary, secondary and tertiary treatment, activated sludge, trickling filters, anaerobic treatment concepts, nutrient removal and effluent assessment.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/wastewater-treatment-and-biological-pollution-control.html",
+              "sourcePath": "wastewater-treatment-and-biological-pollution-control.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_F_02",
               "nodeId": "13.F.02",
               "title": "Bioremediation and Microbial Pollution Transformation",
               "summary": "Biodegradation, bioaugmentation and biostimulation concepts, in-situ/ex-situ remediation, organic contaminants, metals, biosorption, bioavailability, monitoring and limitations.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/bioremediation-and-microbial-pollution-transformation.html",
+              "sourcePath": "bioremediation-and-microbial-pollution-transformation.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_F_03",
               "nodeId": "13.F.03",
               "title": "Phytoremediation and Plant-Based Environmental Recovery",
               "summary": "Phytoextraction, phytostabilisation, rhizofiltration, phytodegradation, rhizosphere interactions, contaminant fate and plant-based restoration limitations.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/phytoremediation-and-plant-based-environmental-recovery.html",
+              "sourcePath": "phytoremediation-and-plant-based-environmental-recovery.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_F_04",
               "nodeId": "13.F.04",
               "title": "Biosurfactants, Biofertilisers and Biopesticides",
               "summary": "Biological surfactants, nutrient-mobilising biofertilisers, nitrogen-fixing associations, biological pest control concepts, ecological benefits, specificity and safety evaluation.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/biosurfactants-biofertilisers-and-biopesticides.html",
+              "sourcePath": "biosurfactants-biofertilisers-and-biopesticides.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_F_05",
               "nodeId": "13.F.05",
               "title": "Integrated Waste Management, Biogas and Biofuels",
               "summary": "Waste hierarchy, segregation, composting, anaerobic digestion, biogas, biofuel from waste, circular economy, energy recovery and life-cycle assessment boundaries.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/integrated-waste-management-biogas-and-biofuels.html",
+              "sourcePath": "integrated-waste-management-biogas-and-biofuels.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "13_F_06",
               "nodeId": "13.F.06",
               "title": "Microbially Enhanced Oil Recovery and Sustainable Technology Assessment",
               "summary": "Concepts of microbial effects on oil displacement, biosurfactant roles, environmental constraints, integrated pollution control, resource recovery and sustainability assessment.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/microbially-enhanced-oil-recovery-and-sustainable-technology-assessment.html",
+              "sourcePath": "microbially-enhanced-oil-recovery-and-sustainable-technology-assessment.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             }
           ]
         }
@@ -8294,11 +8294,11 @@
               "nodeId": "14.D.01",
               "title": "Radioisotopes and Principles of Biological Tracing",
               "summary": "Isotopes, radioactive decay, alpha, beta and gamma emissions, half-life, activity units, specific activity and tracer versus stable isotope concepts.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/radioisotopes-and-principles-of-biological-tracing.html",
+              "sourcePath": "radioisotopes-and-principles-of-biological-tracing.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "14_D_02",
@@ -8732,11 +8732,11 @@
               "nodeId": "14.J.02",
               "title": "Biosafety, Containment and Regulatory Governance",
               "summary": "Biological risk assessment, biological safety measures, biosafety levels BSL-1–4, containment principles, institutional oversight, Indian DBT biosafety framework and relevant regulatory guidelines, dual-use awareness.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "estimatedMinutes": 90,
+              "assetPath": "notes/academy/biosafety-containment-and-regulatory-governance.html",
+              "sourcePath": "biosafety-containment-and-regulatory-governance.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             },
             {
               "chapterId": "14_J_03",

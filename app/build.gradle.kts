@@ -21,8 +21,8 @@ android {
     buildConfigField("boolean", "SPARK_CONTACT_ONLY", (providers.gradleProperty("sparkManualUpi").orNull == "true").toString())
     buildConfigField("boolean", "SPARK_CHECKOUT_ENABLED", "false")
     buildConfigField("boolean", "PAYU_SANDBOX", "false")
-    versionCode = if (providers.gradleProperty("payuSandboxPilot").orNull == "true") 9 else if (providers.gradleProperty("sparkManualUpi").orNull == "true") 8 else 2
-    versionName = if (providers.gradleProperty("payuSandboxPilot").orNull == "true") "2.7-payu-test" else if (providers.gradleProperty("sparkManualUpi").orNull == "true") "2.6-contact" else "2.0-test"
+    versionCode = if (providers.gradleProperty("payuSandboxPilot").orNull == "true") 10 else if (providers.gradleProperty("sparkManualUpi").orNull == "true") 8 else 2
+    versionName = if (providers.gradleProperty("payuSandboxPilot").orNull == "true") "2.8-syllabus-test" else if (providers.gradleProperty("sparkManualUpi").orNull == "true") "2.6-contact" else "2.0-test"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
