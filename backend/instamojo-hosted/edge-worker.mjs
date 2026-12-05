@@ -7,12 +7,17 @@ import {makeRateLimit} from "./rate-limit.mjs";
 import {makeRuntime} from "./runtime-factory.mjs";
 import {DATABASE} from "./firestore-preview.mjs";
 import {PROJECT} from "./student-auth.mjs";
+import {preflight} from "./owner-preflight.mjs";
 const required=["GOOGLE_SERVICE_ACCOUNT_JSON","INSTAMOJO_API_KEY","INSTAMOJO_AUTH_TOKEN","INSTAMOJO_SALT","BACKEND_ORIGIN"];
 const configured=env=>required.every(k=>typeof env?.[k]==="string"&&env[k].trim()!=="");
 const safeJson=(status,data)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
 export function makeEdgeWorker({transport=(url,init)=>fetch(url,init),compose=makeRuntime}={}){
  return {async fetch(request,env={}){
   const url=new URL(request.url);
+  if(url.pathname==="/owner/preflight"){
+   if(url.origin!==env.BACKEND_ORIGIN)return safeJson(404,{error:"not_found"});
+   return preflight(request,env,transport);
+  }
   const ready=configured(env);
   // An independent gate must remain off until integration has been verified.
   const writes=ready&&env.PRODUCTION_REVIEWED==="true"&&env.WRITES_ENABLED==="true";
