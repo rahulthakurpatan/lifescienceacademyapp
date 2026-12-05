@@ -1,6 +1,6 @@
 // Production business logic, intentionally not wired to the disabled Worker yet.
 // Only a separately reviewed trusted runtime may provide real adapters.
-import {authenticatedWebhook} from "./live-contract.mjs";
+import {authenticatedWebhook,orderIdFromPurpose} from "./live-contract.mjs";
 export function makePaymentService({authenticate,provider,store,restore,origin,salt,enabled=()=>false,settlementEnabled=enabled}){
  if(typeof authenticate!=="function"||typeof restore!=="function"||typeof enabled!=="function")throw Error("service_unavailable");
  const guard=()=>{if(enabled()!==true)throw Error("integration_disabled")};
@@ -43,8 +43,9 @@ export function makePaymentService({authenticate,provider,store,restore,origin,s
   },
   async webhook(form){
    settleGuard();const s=await authenticatedWebhook(form,salt);
-   if(!s||typeof s.purpose!=="string"||!/^LSA annual [a-f0-9-]{36}$/i.test(s.purpose))throw Error("invalid_webhook");
-   const order=await store.getOrder(s.purpose.slice(11));
+   const orderId=orderIdFromPurpose(s?.purpose);
+   if(!orderId)throw Error("invalid_webhook");
+   const order=await store.getOrder(orderId);
    if(!order||order.requestId!==s.requestId)throw Error("ownership_conflict");
    return verifyOrder(order,s.paymentId);
   },
