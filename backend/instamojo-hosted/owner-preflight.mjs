@@ -5,6 +5,7 @@ import {checkLiveApi} from "./live-readiness.mjs";
 import {DATABASE} from "./firestore-preview.mjs";
 import {PROJECT} from "./student-auth.mjs";
 import {makeRestFirestore} from "./firestore-rest.mjs";
+import {compactPurpose} from "./live-contract.mjs";
 const reply=(status,data)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
 function authorized(request,env){
  const secret=env?.PREFLIGHT_TOKEN,h=request.headers.get("Authorization")||"";
@@ -62,4 +63,37 @@ export async function transactionCheck(request,env,transport=globalThis.fetch){
  }
  const passed=Object.values(checks).every(Boolean);
  return reply(passed?200:503,{passed,checks,scope:"isolated_diagnostic",checkoutChanged:false,writesChanged:false});
+}
+
+ // Owner-only read-only recovery inventory. Return no UID, customer data, payment link or credential.
+export async function draftInventory(request,env,transport=globalThis.fetch){
+ if(request.method!=="POST"||!authorized(request,env))return reply(404,{error:"not_found"});
+ try{
+  const sa=JSON.parse(env.GOOGLE_SERVICE_ACCOUNT_JSON);
+  if(sa.type!=="service_account"||sa.project_id!==PROJECT||!sa.client_email?.endsWith("@"+PROJECT+".iam.gserviceaccount.com"))throw Error("wrong_project");
+  const getToken=makeGoogleAccessToken({clientEmail:sa.client_email,privateKey:sa.private_key,keyId:sa.private_key_id,transport});
+  const token=await getToken();
+  const q=await transport("https://firestore.googleapis.com/v1/"+DATABASE+"/documents:runQuery",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({structuredQuery:{from:[{collectionId:"instamojoOrders"}],where:{fieldFilter:{field:{fieldPath:"state"},op:"EQUAL",value:{stringValue:"DRAFT"}}},select:{fields:[{fieldPath:"orderId"},{fieldPath:"createdAt"}]},limit:21}}),redirect:"error",signal:AbortSignal.timeout(10000)});
+  if(!q.ok){await q.body?.cancel();return reply(503,{error:"draft_query_failed",httpStatus:q.status})}
+  const rows=await q.json();if(!Array.isArray(rows))throw Error("draft_query_invalid");
+  const drafts=rows.filter(r=>r.document).map(r=>({orderId:r.document.fields?.orderId?.stringValue,createdAt:Number(r.document.fields?.createdAt?.integerValue)}));
+  if(drafts.length>20)return reply(409,{error:"too_many_drafts"});
+  for(const d of drafts)compactPurpose(d.orderId);
+  if(!drafts.length)return reply(200,{drafts:[],providerScanComplete:true});
+  const matches=new Map(drafts.map(d=>[d.orderId,[]]));
+  let count=null,pages=null,seen=0,complete=false;
+  for(let page=1;page<=10;page++){
+   const r=await transport("https://www.instamojo.com/api/1.1/payment-requests/?page="+page+"&limit=100",{method:"GET",redirect:"error",headers:{"X-Api-Key":env.INSTAMOJO_API_KEY,"X-Auth-Token":env.INSTAMOJO_AUTH_TOKEN,Accept:"application/json"},signal:AbortSignal.timeout(10000)});
+   if(!r.ok){await r.body?.cancel();return reply(503,{error:"provider_scan_failed",httpStatus:r.status})}
+   const ct=r.headers.get("total_count"),pg=r.headers.get("pages"),j=await r.json();
+   if(j.success!==true||!Array.isArray(j.payment_requests))throw Error("provider_scan_invalid");
+   if(ct===null||pg===null||!/^\d+$/.test(ct)||!/^\d+$/.test(pg))throw Error("provider_pagination_unknown");
+   if(count===null){count=Number(ct);pages=Number(pg)}
+   if(count!==Number(ct)||pages!==Number(pg)||pages>10)throw Error("provider_scan_unstable");
+   seen+=j.payment_requests.length;
+   for(const p of j.payment_requests){for(const d of drafts){if(p.purpose===compactPurpose(d.orderId)||p.purpose==="LSA annual "+d.orderId)matches.get(d.orderId).push({requestId:typeof p.id==="string"&&/^[a-f0-9]{32}$/i.test(p.id)?p.id:null,status:["Pending","Sent","Failed","Completed"].includes(p.status)?p.status:"unknown"})}}
+   if(page>=Math.max(1,pages)){complete=seen===count;break}
+  }
+  return reply(complete?200:503,{providerScanComplete:complete,drafts:drafts.map(d=>({...d,matches:matches.get(d.orderId)})),writesChanged:false});
+ }catch{return reply(503,{error:"inventory_unavailable",writesChanged:false})}
 }
