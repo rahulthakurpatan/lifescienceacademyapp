@@ -43,6 +43,8 @@ export function makeHttpApi({service,authenticate,limit,readiness=()=>({checkout
    return json(200,result);
   }catch(e){
    const code=e?.message;
+   const known=new Set(["unauthorized","invalid_body","invalid_webhook","body_too_large","order_review","ownership_conflict","membership_review","settlement_review","already_active","provider_unavailable","invalid_request","invalid_url","store_unavailable","transaction_aborted","payment_not_verified","integration_disabled","unsupported_field","invalid_provider_response"]);
+   console.warn("lsa_checkout_error",JSON.stringify({path:new URL(request.url).pathname.split("/").slice(0,3).join("/"),reason:known.has(code)?code:"unclassified"}));
    if(code==="unauthorized")return json(401,{error:"unauthorized"});
    if(["invalid_body","invalid_webhook","body_too_large"].includes(code))return json(400,{error:"invalid_request"});
    if(["order_review","ownership_conflict","membership_review","settlement_review","already_active"].includes(code))return json(409,{error:"review_required"});
