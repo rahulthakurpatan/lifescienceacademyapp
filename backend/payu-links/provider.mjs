@@ -24,7 +24,8 @@ export function makeProvider({clientId,clientSecret,merchantId,transport=globalT
  async function json(r,operation){
   if(!r.ok){
    const type=(r.headers.get("content-type")||"").toLowerCase();
-   const details={operation,status:r.status,format:type.includes("json")?"json":type.includes("html")?"html":"other",challenge:r.headers.get("cf-mitigated")==="challenge",reason:"unknown"};
+   const details={operation,status:r.status,format:type.includes("json")?"json":type.includes("html")?"html":"other",challenge:r.headers.get("cf-mitigated")==="challenge",reason:"unknown",reference:null};
+   const requestId=r.headers.get("x-request-id");if(requestId&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(requestId))details.reference=requestId;
    // Read only a bounded prefix and return fixed classifications, never provider text, headers, or credentials.
    try{
     const reader=r.body?.getReader();let size=0,raw="";const decoder=new TextDecoder();
@@ -33,6 +34,7 @@ export function makeProvider({clientId,clientSecret,merchantId,transport=globalT
     else if(/cloudflare|cf-error-details|cf-challenge/i.test(raw))details.reason="edge_security_page";
     else if(/akamai|reference\s*#[0-9a-f.]+|errors\.edgesuite\.net/i.test(raw))details.reason="edge_security_page";
     else if(/access denied|request blocked|request rejected|forbidden/i.test(raw))details.reason="access_denied_page";
+    if(details.format==="html"&&!details.reference){const m=raw.match(/Reference\s*#\s*([0-9a-f]{1,16}(?:\.[0-9a-f]{1,16}){2,4})\b/i);if(m)details.reference=m[1]}
    }catch{}
    console.warn("lsa_payu_rejection",JSON.stringify(details));
    const e=Error("provider_http_"+r.status);e.providerDetails=details;throw e;
@@ -43,7 +45,7 @@ export function makeProvider({clientId,clientSecret,merchantId,transport=globalT
  }
  async function authorize(){
   if(token&&Date.now()<deadline)return token;
-  const r=await transport(TOKEN_URL,{method:"POST",redirect:"error",headers:{"Content-Type":"application/x-www-form-urlencoded",Accept:"application/json"},body:new URLSearchParams({client_id:clientId,client_secret:clientSecret,grant_type:"client_credentials",scope:"create_payment_links update_payment_links read_payment_links"}),signal:AbortSignal.timeout(15000)});
+  const r=await transport(TOKEN_URL,{method:"POST",redirect:"error",headers:{"Content-Type":"application/x-www-form-urlencoded",Accept:"application/json"},body:new URLSearchParams({client_id:clientId,client_secret:clientSecret,grant_type:"client_credentials",scope:"create_payment_links update_payment_links read_payment_links"}).toString(),signal:AbortSignal.timeout(15000)});
   const j=await json(r,"oauth");if(typeof j.access_token!=="string"||!j.access_token||/\s/.test(j.access_token)||String(j.token_type).toLowerCase()!=="bearer"||!Number.isFinite(Number(j.expires_in))||Number(j.expires_in)<=60)throw Error("provider_oauth");
   token=j.access_token;deadline=Date.now()+(Number(j.expires_in)-60)*1000;return token;
  }
