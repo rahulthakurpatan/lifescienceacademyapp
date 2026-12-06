@@ -7,6 +7,7 @@ import {makeProvider,PRICE_PAISE,validLink} from "./provider.mjs";
 import {makeStore} from "./store.mjs";
 import {preflight,transactionCheck,hostedVerifyCheck} from "./owner-preflight.mjs";
 import {permanentWebhook} from "./permanent-webhook.mjs";
+import {paymentButtonReturn} from "./payment-button-return.mjs";
 const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"};
 const json=(status,value)=>new Response(JSON.stringify(value),{status,headers});
 export default {async fetch(request,env){
@@ -19,7 +20,7 @@ export default {async fetch(request,env){
  if(p==="/owner/hosted-verify-check")return hostedVerifyCheck(request,env);
  if(p==="/owner/transaction-check")return transactionCheck(request,env);
  if(p==="/health"&&request.method==="GET")return json(200,{service:"lsa-payu-links",mode:"live",amountPaise:PRICE_PAISE,checkoutEnabled:sales,writesEnabled:writes,configurationPresent:!!configured});
- if(p==="/payu/return"&&request.method==="GET")return new Response("Return to Life Science Academy and select Restore / Verify. Do not pay again if debited.",{headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'"}});
+ if(p==="/payu/return")return paymentButtonReturn(request,env);
  if(!["/payu/orders","/payu/restore"].includes(p))return json(404,{error:"not_found"});
  if(request.method!==(p==="/payu/orders"?"POST":"GET"))return json(405,{error:"method_not_allowed"});
  if(!writes||(p==="/payu/orders"&&!sales))return json(503,{error:"integration_disabled"});
