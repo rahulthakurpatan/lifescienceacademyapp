@@ -2,6 +2,7 @@
 import {timingSafeEqual} from "node:crypto";
 import {makeGoogleAccessToken} from "./google-oauth.mjs";
 import {makeProvider,API} from "./provider.mjs";
+import {hostedVerifyProbe} from "./hosted-verify-probe.mjs";
 import {DATABASE} from "./database.mjs";
 import {PROJECT} from "./student-auth.mjs";
 import {makeRestFirestore} from "./firestore-rest.mjs";
@@ -78,3 +79,9 @@ export async function transactionCheck(request,env,transport=globalThis.fetch){
  return reply(passed?200:503,{passed,checks,scope:"isolated_diagnostic",checkoutChanged:false,writesChanged:false});
 }
 
+
+export async function hostedVerifyCheck(request,env,transport=globalThis.fetch){
+ if(request.method!=="POST"||!authorized(request,env))return reply(404,{error:"not_found"});
+ const result=await hostedVerifyProbe(env,transport);
+ return reply(result.notFound?200:503,{...result,checkoutChanged:false,writesChanged:false});
+}
