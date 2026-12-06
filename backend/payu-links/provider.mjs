@@ -22,24 +22,24 @@ export function makeProvider({clientId,clientSecret,merchantId,transport=globalT
  if(![clientId,clientSecret,merchantId].every(v=>typeof v==="string"&&v.length>0&&v===v.trim()&&!/[\r\n]/.test(v))||!/^\d+$/.test(merchantId))throw Error("provider_configuration");
  let token,deadline=0;
  async function json(r,operation){
+  if(!r.ok){console.warn("lsa_payu_rejection",JSON.stringify({operation,status:r.status}));await r.body?.cancel();throw Error("provider_http_"+r.status)}
   const raw=await r.text();if(raw.length>262144)throw Error("provider_response_size");
   let j;try{j=JSON.parse(raw)}catch{throw Error("provider_non_json")}
-  if(!r.ok){console.warn("lsa_payu_rejection",JSON.stringify({operation,status:r.status}));throw Error("provider_http_"+r.status)}
   return j;
  }
  async function authorize(){
   if(token&&Date.now()<deadline)return token;
-  const r=await transport(TOKEN_URL,{method:"POST",redirect:"error",headers:{"Content-Type":"application/x-www-form-urlencoded",Accept:"application/json"},body:new URLSearchParams({client_id:clientId,client_secret:clientSecret,grant_type:"client_credentials",scope:"create_payment_links read_payment_links update_payment_links"}),signal:AbortSignal.timeout(15000)});
+  const r=await transport(TOKEN_URL,{method:"POST",redirect:"error",headers:{"Content-Type":"application/x-www-form-urlencoded",Accept:"application/json"},body:new URLSearchParams({client_id:clientId,client_secret:clientSecret,grant_type:"client_credentials",scope:"create_payment_links update_payment_links read_payment_links"}),signal:AbortSignal.timeout(15000)});
   const j=await json(r,"oauth");if(typeof j.access_token!=="string"||!j.access_token||/\s/.test(j.access_token)||String(j.token_type).toLowerCase()!=="bearer"||!Number.isFinite(Number(j.expires_in))||Number(j.expires_in)<=60)throw Error("provider_oauth");
   token=j.access_token;deadline=Date.now()+(Number(j.expires_in)-60)*1000;return token;
  }
  async function request(path,method="GET",payload){
-  const r=await transport(API+path,{method,redirect:"error",headers:{Authorization:"Bearer "+await authorize(),merchantId,Accept:"application/json","Content-Type":"application/json"},body:payload===undefined?undefined:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});
+  const r=await transport(API+path,{method,redirect:"error",headers:{Authorization:"Bearer "+await authorize(),merchantId,Accept:"application/json",...(payload===undefined?{}:{"Content-Type":"application/json"})},body:payload===undefined?undefined:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});
   return json(r,method==="POST"?"create":"read");
  }
  return {
   authorize:async()=>{await authorize();return true},
-  async readCheck(){const d=n=>new Date(n+19800000).toISOString().slice(0,10);const q=new URLSearchParams({dateFrom:d(Date.now()-7*86400000),dateTo:d(Date.now()),pageSize:"1",pageOffset:"0"});const j=await request("?"+q);return j?.status===0&&Array.isArray(j.result?.paymentLinksList)},
+  async readCheck(){const d=n=>new Date(n+19800000).toISOString().slice(0,10);const q=new URLSearchParams({dateFrom:d(Date.now()-7*86400000),dateTo:d(Date.now()),pageSize:"1",pageOffset:"0"});const j=await request("?"+q);if(j?.status!==0)throw Error("provider_read_rejected");if(!Array.isArray(j.result?.paymentLinksList)||!Number.isSafeInteger(j.result?.rows))throw Error("provider_read_schema");return true},
   async create(invoice,origin){const r=linkRecord(invoice,await request("","POST",planLink(invoice,origin)));if(!r.active)throw Error("provider_inactive");return r.url},
   async lookup(invoice){if(!validInvoice(invoice))throw Error("invalid_order");return linkRecord(invoice,await request("/"+invoice))},
   async verifiedPayment(order){

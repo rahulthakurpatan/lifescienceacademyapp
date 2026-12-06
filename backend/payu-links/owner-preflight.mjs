@@ -15,6 +15,7 @@ function authorized(request,env){
 export async function preflight(request,env,transport=globalThis.fetch){
  if(request.method!=="POST"||!authorized(request,env))return reply(404,{error:"not_found"});
  const results={googleOauth:false,firestore:false,authLookup:false,payuOauth:false,payuRead:false};
+ let payuError=null;
  try{
   const sa=JSON.parse(env.GOOGLE_SERVICE_ACCOUNT_JSON);
   if(sa.type!=="service_account"||sa.project_id!==PROJECT||typeof sa.client_email!=="string"||!sa.client_email.endsWith("@"+PROJECT+".iam.gserviceaccount.com"))throw Error("wrong_project");
@@ -28,9 +29,9 @@ export async function preflight(request,env,transport=globalThis.fetch){
   const auth=await transport("https://identitytoolkit.googleapis.com/v1/projects/"+PROJECT+"/accounts:lookup",{method:"POST",headers,redirect:"error",body:JSON.stringify({localId:["lsa_preflight_nonexistent_3f090e58"]}),signal:AbortSignal.timeout(10000)});
   results.authLookup=auth.ok;await auth.body?.cancel();
  }catch{}
- try{const provider=makeProvider({clientId:env.PAYU_CLIENT_ID,clientSecret:env.PAYU_CLIENT_SECRET,merchantId:env.PAYU_MERCHANT_ID,transport});results.payuOauth=await provider.authorize();results.payuRead=await provider.readCheck()}catch{}
+ try{const provider=makeProvider({clientId:env.PAYU_CLIENT_ID,clientSecret:env.PAYU_CLIENT_SECRET,merchantId:env.PAYU_MERCHANT_ID,transport});results.payuOauth=await provider.authorize();results.payuRead=await provider.readCheck()}catch(e){const code=String(e?.message||"");payuError=/^provider_(?:[a-z_]+|http_[0-9]{3})$/.test(code)?code:e?.name==="TimeoutError"?"network_timeout":e?.name==="TypeError"?"network_or_redirect":"provider_unclassified";}
  const passed=Object.values(results).every(Boolean);
- return reply(passed?200:503,{passed,checks:results,checkoutChanged:false,writesChanged:false});
+ return reply(passed?200:503,{passed,checks:results,payuError,checkoutChanged:false,writesChanged:false});
 }
 
  // Owner-only controlled test. No customer, entitlement or payment data is touched.
