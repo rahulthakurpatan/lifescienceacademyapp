@@ -5,6 +5,7 @@ import {makeRestFirestore} from "./firestore-rest.mjs";
 import {makeRateLimit} from "./rate-limit.mjs";
 import {makeProvider,PRICE_PAISE,validLink} from "./provider.mjs";
 import {makeStore} from "./store.mjs";
+import {preflight,transactionCheck} from "./owner-preflight.mjs";
 const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"};
 const json=(status,value)=>new Response(JSON.stringify(value),{status,headers});
 export default {async fetch(request,env){
@@ -12,6 +13,8 @@ export default {async fetch(request,env){
  const configured=["GOOGLE_SERVICE_ACCOUNT_JSON","PAYU_CLIENT_ID","PAYU_CLIENT_SECRET","PAYU_MERCHANT_ID","BACKEND_ORIGIN"].every(k=>typeof env[k]==="string"&&env[k].trim());
  const writes=!!configured&&env.PRODUCTION_REVIEWED==="true"&&env.WRITES_ENABLED==="true",sales=writes&&env.CHECKOUT_ENABLED==="true";
  if(u.origin!==env.BACKEND_ORIGIN)return json(404,{error:"not_found"});
+ if(p==="/owner/preflight")return preflight(request,env);
+ if(p==="/owner/transaction-check")return transactionCheck(request,env);
  if(p==="/health"&&request.method==="GET")return json(200,{service:"lsa-payu-links",mode:"live",amountPaise:PRICE_PAISE,checkoutEnabled:sales,writesEnabled:writes,configurationPresent:!!configured});
  if(p==="/payu/return"&&request.method==="GET")return new Response("Return to Life Science Academy and select Restore / Verify. Do not pay again if debited.",{headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'"}});
  if(!["/payu/orders","/payu/restore"].includes(p))return json(404,{error:"not_found"});

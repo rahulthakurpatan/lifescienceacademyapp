@@ -39,6 +39,7 @@ export function makeProvider({clientId,clientSecret,merchantId,transport=globalT
  }
  return {
   authorize:async()=>{await authorize();return true},
+  async readCheck(){const d=n=>new Date(n+19800000).toISOString().slice(0,10);const q=new URLSearchParams({dateFrom:d(Date.now()-7*86400000),dateTo:d(Date.now()),pageSize:"1",pageOffset:"0"});const j=await request("?"+q);return j?.status===0&&Array.isArray(j.result?.paymentLinksList)},
   async create(invoice,origin){const r=linkRecord(invoice,await request("","POST",planLink(invoice,origin)));if(!r.active)throw Error("provider_inactive");return r.url},
   async lookup(invoice){if(!validInvoice(invoice))throw Error("invalid_order");return linkRecord(invoice,await request("/"+invoice))},
   async verifiedPayment(order){
