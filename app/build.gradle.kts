@@ -16,13 +16,19 @@ android {
     applicationId = "com.aistudio.lifescienceacademy.kqvzbm"
     minSdk = 24
     targetSdk = 36
-    buildConfigField("boolean", "SPARK_MANUAL_UPI", (providers.gradleProperty("sparkManualUpi").orNull == "true").toString())
+    val payuLinks = providers.gradleProperty("payuLinks").orNull == "true"
+    val payuOrigin = providers.gradleProperty("payuOrigin").orNull.orEmpty()
+    require(payuOrigin.isEmpty() || Regex("^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+$").matches(payuOrigin)) { "Approved HTTPS origin required" }
+    require(!payuLinks || payuOrigin.isNotEmpty())
+    buildConfigField("boolean", "PAYU_LINKS", payuLinks.toString())
+    buildConfigField("String", "PAYU_LINKS_ORIGIN", "\"$payuOrigin\"")
+    buildConfigField("boolean", "SPARK_MANUAL_UPI", (payuLinks || providers.gradleProperty("sparkManualUpi").orNull == "true").toString())
     // Contact-only release: no runtime setting or Gradle property can enable payment.
-    buildConfigField("boolean", "SPARK_CONTACT_ONLY", (providers.gradleProperty("sparkManualUpi").orNull == "true").toString())
+    buildConfigField("boolean", "SPARK_CONTACT_ONLY", (!payuLinks && providers.gradleProperty("sparkManualUpi").orNull == "true").toString())
     buildConfigField("boolean", "SPARK_CHECKOUT_ENABLED", "false")
     buildConfigField("boolean", "PAYU_SANDBOX", "false")
-    versionCode = if (providers.gradleProperty("payuSandboxPilot").orNull == "true") 10 else if (providers.gradleProperty("sparkManualUpi").orNull == "true") 8 else 2
-    versionName = if (providers.gradleProperty("payuSandboxPilot").orNull == "true") "2.8-syllabus-test" else if (providers.gradleProperty("sparkManualUpi").orNull == "true") "2.6-contact" else "2.0-test"
+    versionCode = if (payuLinks) 12 else if (providers.gradleProperty("sparkManualUpi").orNull == "true") 8 else 2
+    versionName = if (payuLinks) "3.0-payu-links" else if (providers.gradleProperty("sparkManualUpi").orNull == "true") "2.6-contact" else "2.0-test"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -53,13 +59,6 @@ android {
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("release")
-    }
-    create("payuPilot") {
-      initWith(getByName("release"))
-      signingConfig = null
-      isDebuggable = false
-      matchingFallbacks += listOf("release")
-      buildConfigField("boolean", "PAYU_SANDBOX", "true")
     }
     create("sparkCandidate") {
       initWith(getByName("release"))
@@ -100,7 +99,6 @@ googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.W
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.
 dependencies {
-  add("payuPilotImplementation", "in.payu:payu-checkout-pro:3.4.0")
   implementation(platform(libs.androidx.compose.bom))
   implementation(platform(libs.firebase.bom))
   // implementation(libs.accompanist.permissions)

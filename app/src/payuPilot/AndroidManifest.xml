@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-    <!-- Keep the host app identity and theme when merging the PayU debug-only library. -->
-    <application
-        android:label="@string/product_name"
-        android:theme="@style/Theme.MyApplication"
-        tools:replace="android:label,android:theme" />
-</manifest>
