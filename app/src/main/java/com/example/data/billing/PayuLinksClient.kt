@@ -60,7 +60,6 @@ internal class PayuLinksClient(private val uid: String) {
     }
     data class Checkout(val url: String, val session: String)
     suspend fun checkout(): Checkout {
-        check(available()) { "Checkout is not yet available." }
         val j = call("/payu/redirect/start", post = true)
         check(j.getString("status") == "checkout_ready" && j.getInt("amountPaise") == 100)
         val url = j.getString("checkoutUrl")
