@@ -20,22 +20,22 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           github-token: ${{ github.token }}
-          run-id: 47526859683
-          name: payu-owner-pilot-unsigned
+          run-id: 47705024964
+          name: payu-links-live-unsigned
           path: unsigned
       - name: Verify exact approved build and install tools
         run: |
           set -euo pipefail
           # Multi-file artifact preserves the unsigned/ subdirectory.
-          mapfile -t candidates < <(find unsigned -type f -name 'lsa-payu-pilot-unsigned.apk')
+          mapfile -t candidates < <(find unsigned -type f -name 'lsa-payu-links-unsigned.apk')
           test "${#candidates[@]}" -eq 1
           apk="${candidates[0]}"
-          test "$apk" = 'unsigned/unsigned/lsa-payu-pilot-unsigned.apk' || test "$apk" = 'unsigned/lsa-payu-pilot-unsigned.apk'
-          printf '%s  %s\n' 'a52873b28b10a632af28b247e4b0fd0208a913ecd1111ea9b2c01d31efca63e5' "$apk" | sha256sum -c -
+          test "$apk" = 'unsigned/unsigned/lsa-payu-links-unsigned.apk' || test "$apk" = 'unsigned/lsa-payu-links-unsigned.apk'
+          printf '%s  %s\n' '737327deedccedc040bb21339528b19a6efb562c1033a9ff06fc306fcc70434d' "$apk" | sha256sum -c -
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'build-tools;36.0.0'
           tools="$ANDROID_HOME/build-tools/36.0.0"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
-          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='10'" "$RUNNER_TEMP/badging.txt"
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='12' versionName='3.0-payu-links'" "$RUNNER_TEMP/badging.txt"
           ! grep -F "application-debuggable" "$RUNNER_TEMP/badging.txt"
           if "$tools/apksigner" verify "$apk"; then exit 1; fi
           "$tools/zipalign" -P 16 -f 4 "$apk" "$RUNNER_TEMP/aligned.apk"
@@ -54,14 +54,19 @@ jobs:
           unset KEY_B64
           tools="$ANDROID_HOME/build-tools/36.0.0"
           mkdir -p signed
-          "$tools/apksigner" sign --ks "$key" --ks-key-alias upload --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out signed/LSA-2.8-Syllabus-Test-Signed.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias upload --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out signed/LSA-3.0-PayU-Redirect-Signed.apk "$RUNNER_TEMP/aligned.apk"
           unset STORE_PASS KEY_PASS
-          "$tools/apksigner" verify --verbose --print-certs signed/LSA-2.8-Syllabus-Test-Signed.apk | tee "$RUNNER_TEMP/signature.txt"
+          "$tools/apksigner" verify --verbose --print-certs signed/LSA-3.0-PayU-Redirect-Signed.apk | tee "$RUNNER_TEMP/signature.txt"
           grep -Fqi 'Signer #1 certificate SHA-256 digest: 5f3de6e48180dd0a45fc71bba02e0ca9dadd10467bfba12de6d66616d4063490' "$RUNNER_TEMP/signature.txt"
-          sha256sum signed/LSA-2.8-Syllabus-Test-Signed.apk
+          grep -Fq 'Verified using v2 scheme (APK Signature Scheme v2): true' "$RUNNER_TEMP/signature.txt"
+          grep -Fq 'Verified using v3 scheme (APK Signature Scheme v3): true' "$RUNNER_TEMP/signature.txt"
+          "$tools/aapt" dump badging signed/LSA-3.0-PayU-Redirect-Signed.apk > "$RUNNER_TEMP/signed-badging.txt"
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='12' versionName='3.0-payu-links'" "$RUNNER_TEMP/signed-badging.txt"
+          ! grep -F "application-debuggable" "$RUNNER_TEMP/signed-badging.txt"
+          sha256sum signed/LSA-3.0-PayU-Redirect-Signed.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: lsa-2.8-syllabus-owner-signed
-          path: signed/LSA-2.8-Syllabus-Test-Signed.apk
+          name: lsa-3.0-payu-redirect-owner-signed
+          path: signed/LSA-3.0-PayU-Redirect-Signed.apk
           if-no-files-found: error
           retention-days: 3
