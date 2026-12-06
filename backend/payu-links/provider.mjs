@@ -22,7 +22,21 @@ export function makeProvider({clientId,clientSecret,merchantId,transport=globalT
  if(![clientId,clientSecret,merchantId].every(v=>typeof v==="string"&&v.length>0&&v===v.trim()&&!/[\r\n]/.test(v))||!/^\d+$/.test(merchantId))throw Error("provider_configuration");
  let token,deadline=0;
  async function json(r,operation){
-  if(!r.ok){console.warn("lsa_payu_rejection",JSON.stringify({operation,status:r.status}));await r.body?.cancel();throw Error("provider_http_"+r.status)}
+  if(!r.ok){
+   const type=(r.headers.get("content-type")||"").toLowerCase();
+   const details={operation,status:r.status,format:type.includes("json")?"json":type.includes("html")?"html":"other",challenge:r.headers.get("cf-mitigated")==="challenge",reason:"unknown"};
+   // Read only a bounded prefix and return fixed classifications, never provider text, headers, or credentials.
+   try{
+    const reader=r.body?.getReader();let size=0,raw="";const decoder=new TextDecoder();
+    if(reader){try{while(size<8192){const c=await reader.read();if(c.done)break;const v=c.value.subarray(0,8192-size);size+=v.byteLength;raw+=decoder.decode(v,{stream:true})}raw+=decoder.decode()}finally{await reader.cancel().catch(()=>{})}}
+    if(details.format==="json"){try{const j=JSON.parse(raw);if(["invalid_client","invalid_scope","access_denied","unauthorized_client","invalid_request","unsupported_grant_type"].includes(j?.error))details.reason=j.error}catch{}}
+    else if(/cloudflare|cf-error-details|cf-challenge/i.test(raw))details.reason="edge_security_page";
+    else if(/akamai|reference\s*#[0-9a-f.]+|errors\.edgesuite\.net/i.test(raw))details.reason="edge_security_page";
+    else if(/access denied|request blocked|request rejected|forbidden/i.test(raw))details.reason="access_denied_page";
+   }catch{}
+   console.warn("lsa_payu_rejection",JSON.stringify(details));
+   const e=Error("provider_http_"+r.status);e.providerDetails=details;throw e;
+  }
   const raw=await r.text();if(raw.length>262144)throw Error("provider_response_size");
   let j;try{j=JSON.parse(raw)}catch{throw Error("provider_non_json")}
   return j;
