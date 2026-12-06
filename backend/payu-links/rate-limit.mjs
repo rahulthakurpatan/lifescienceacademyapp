@@ -1,5 +1,5 @@
 // Durable per-UID fixed-window limiter on existing Firestore. No client-selected UID.
-const rules={"/payu/orders":4,"/payu/verify":12,"/payu/restore":12,webhook:120};
+const rules={"/payu/orders":4,"/payu/verify":12,"/payu/restore":12,"/payu/redirect/start":4,"/payu/redirect/complete":8,webhook:120};
 export function makeRateLimit(db,{now=Date.now}={}){
  return async ({scope,uid})=>{
   const max=rules[scope];if(!Number.isSafeInteger(max))return false;

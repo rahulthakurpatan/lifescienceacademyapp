@@ -1,0 +1,33 @@
+// Owner-approved redirect-only launch mode. Not proof of payment.
+// Authenticated callers can forge a success report. Never record this as a verified PayU transaction.
+import {PRICE_PAISE,TERM_MS} from "./provider.mjs";
+export const PAYMENT_BUTTON="https://u.payu.in/PAYUMN/LInip6Kg4320";
+const validUid=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
+const validSession=x=>typeof x==="string"&&/^[a-f0-9]{32}$/.test(x);
+const read=s=>s.exists?s.data():null;
+export function makeRedirectStore(db,{now=Date.now,session=()=>crypto.randomUUID().replace(/-/g,"")}={}){
+ const ref=(c,uid)=>db.collection(c).doc(uid),pending=uid=>ref("payuRedirectSessions",uid),access=uid=>ref("payuRedirectEntitlements",uid);
+ const old=uid=>ref("payuLinkEntitlements",uid),legacy=uid=>ref("lsaMemberships",uid);
+ function active(m,uid,t){if(!m)return false;if(m.uid!==uid||!["active","expired","revoked"].includes(m.status)||!Number.isSafeInteger(m.expiryMs))throw Error("membership_review");if(m.status==="revoked")throw Error("membership_review");return m.status==="active"&&m.expiryMs>t}
+ function legacyActive(l,uid,t){if(!l)return false;const expiry=l.expiryAt?.toMillis?.();if(l.uid!==uid||!["active","expired","revoked"].includes(l.status)||!Number.isSafeInteger(expiry)||l.status==="revoked")throw Error("membership_review");return l.status==="active"&&expiry>t}
+ return {
+ async membership(uid){if(!validUid(uid))throw Error("unauthorized");const m=read(await access(uid).get());if(m&&(m.uid!==uid||m.source!=="payu-redirect"||m.paymentEvidence!=="unverified_redirect"||!Number.isSafeInteger(m.expiryMs)||!["active","expired","revoked"].includes(m.status)))throw Error("membership_review");return m},
+ async start(uid){if(!validUid(uid))throw Error("unauthorized");const t=now(),id=session();if(!validSession(id))throw Error("order_review");return db.runTransaction(async tx=>{
+  const [p,m,o,l]=await Promise.all([pending(uid),access(uid),old(uid),legacy(uid)].map(r=>tx.get(r)));
+  if(active(read(m),uid,t)||active(read(o),uid,t)||legacyActive(read(l),uid,t))throw Error("already_active");
+  const prior=read(p);if(prior?.uid===uid&&prior.status==="pending"&&validSession(prior.session)&&prior.expiresAtMs>t)return {session:prior.session};
+  tx.set(pending(uid),{uid,session:id,status:"pending",createdAtMs:t,expiresAtMs:t+30*60000,amountPaise:PRICE_PAISE});return {session:id};
+ })},
+ async finish(uid,id){if(!validUid(uid)||!validSession(id))throw Error("order_review");return db.runTransaction(async tx=>{
+  const [p,m,o,l]=await Promise.all([pending(uid),access(uid),old(uid),legacy(uid)].map(r=>tx.get(r)));
+  const t=now(),s=read(p),membership=read(m);
+  if(s?.uid!==uid||s.session!==id||s.amountPaise!==PRICE_PAISE)throw Error("order_review");
+  if(s.status==="completed"&&membership?.session===id&&active(membership,uid,t))return membership;
+  if(s.status!=="pending"||!Number.isSafeInteger(s.expiresAtMs)||s.expiresAtMs<=t)throw Error("order_review");
+  if(active(membership,uid,t)||active(read(o),uid,t)||legacyActive(read(l),uid,t))throw Error("already_active");
+  const grant={uid,session:id,status:"active",source:"payu-redirect",paymentEvidence:"unverified_redirect",expectedAmountPaise:PRICE_PAISE,activatedAtMs:t,expiryMs:t+TERM_MS};
+  tx.set(access(uid),grant);tx.update(pending(uid),{status:"completed",completedAtMs:t});return grant;
+ })}
+ };
+}
+export const lease=(m,t=Date.now())=>m?.status==="active"&&m.expiryMs>t?{status:"active",source:m.source,expiryMs:m.expiryMs,serverNow:t,leaseUntil:Math.min(m.expiryMs,t+30*86400000)}:{status:"inactive",serverNow:t};

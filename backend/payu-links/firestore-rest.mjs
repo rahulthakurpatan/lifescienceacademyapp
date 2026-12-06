@@ -3,7 +3,7 @@ import {DATABASE} from "./database.mjs";
 const BASE="https://firestore.googleapis.com/v1/"+DATABASE+"/documents";
 const PREFIX=DATABASE+"/documents/";
 const safe=v=>typeof v==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(v);
-const collections=new Set(["payuLinkOrders","payuLinkOpenOrders","payuLinkEntitlements","payuLinkPayments","payuLinkInvoiceOwners","lsaMemberships","payuLinkRateLimits"]);
+const collections=new Set(["payuLinkOrders","payuLinkOpenOrders","payuLinkEntitlements","payuLinkPayments","payuLinkInvoiceOwners","lsaMemberships","payuLinkRateLimits","payuRedirectSessions","payuRedirectEntitlements"]);
 const encode=v=>{
  if(typeof v==="string")return {stringValue:v};
  if(Number.isSafeInteger(v))return {integerValue:String(v)};

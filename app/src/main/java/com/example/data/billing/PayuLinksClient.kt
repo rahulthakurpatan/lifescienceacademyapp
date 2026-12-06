@@ -23,7 +23,7 @@ internal class PayuLinksClient(private val uid: String) {
     private val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
         .retryOnConnectionFailure(false).connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS).callTimeout(25, TimeUnit.SECONDS).build()
-    private suspend fun call(path: String, post: Boolean = false, authenticated: Boolean = true): JSONObject =
+    private suspend fun call(path: String, post: Boolean = false, authenticated: Boolean = true, payload: String = "{}"): JSONObject =
         withContext(Dispatchers.IO) {
             check(configured && !BuildConfig.DEBUG) { "Payment service unavailable." }
             val url = requireNotNull(origin).newBuilder().encodedPath(path).build()
@@ -34,7 +34,7 @@ internal class PayuLinksClient(private val uid: String) {
                 val token = user.getIdToken(false).await().token ?: error("Sign in required.")
                 b.header("Authorization", "Bearer $token")
             }
-            if (post) b.post("{}".toRequestBody("application/json".toMediaType()))
+            if (post) b.post(payload.toRequestBody("application/json".toMediaType()))
             client.newCall(b.build()).execute().use { response ->
                 val body = response.peekBody(65537).string()
                 check(body.length <= 65536)
@@ -55,24 +55,28 @@ internal class PayuLinksClient(private val uid: String) {
         }
     suspend fun available(): Boolean {
         val j = call("/health", authenticated = false)
-        return j.optString("service") == "lsa-payu-links" && j.optString("mode") == "live" &&
+        return j.optString("service") == "lsa-payu-links" && j.optString("mode") == "redirect" &&
             j.optInt("amountPaise", -1) == 100 && j.optBoolean("checkoutEnabled", false) && j.optBoolean("writesEnabled", false)
     }
-    suspend fun checkout(): String {
+    data class Checkout(val url: String, val session: String)
+    suspend fun checkout(): Checkout {
         check(available()) { "Checkout is not yet available." }
-        val j = call("/payu/orders", post = true)
+        val j = call("/payu/redirect/start", post = true)
         check(j.getString("status") == "checkout_ready" && j.getInt("amountPaise") == 100)
-        val url = j.getString("checkoutUrl").toHttpUrlOrNull() ?: error("Invalid payment link.")
-        val invoice = j.getString("invoice")
-        check(invoice.matches(Regex("^LSA[a-f0-9]{22}$")))
-        check(url.isHttps && (url.host == "u.payu.in" || url.host.matches(Regex("^pp[0-9]+\\.pmny\\.in$"))) && url.port == 443 &&
-            url.username.isEmpty() && url.password.isEmpty() && url.fragment == null && url.encodedPath != "/")
-        return url.toString()
+        val url = j.getString("checkoutUrl")
+        val session = j.getString("session")
+        check(url == "https://u.payu.in/PAYUMN/LInip6Kg4320" && session.matches(Regex("[a-f0-9]{32}")))
+        return Checkout(url, session)
+    }
+    suspend fun complete(session: String) {
+        check(session.matches(Regex("[a-f0-9]{32}")))
+        val j = call("/payu/redirect/complete", post = true, payload = JSONObject().put("session", session).toString())
+        check(j.getString("status") == "active" && j.getString("source") == "payu-redirect")
     }
     suspend fun restore(): VerifiedLease? {
         val j = call("/payu/restore")
         if (j.getString("status") == "inactive") return null
-        check(j.getString("status") == "active" && j.getString("source") == "payu-links")
+        check(j.getString("status") == "active" && j.getString("source") in setOf("payu-links", "payu-redirect"))
         val lease = VerifiedLease(j.getLong("expiryMs"), j.getLong("serverNow"), j.getLong("leaseUntil"))
         check(lease.serverNow > 0 && lease.expiry > lease.serverNow &&
             lease.leaseUntil > lease.serverNow && lease.leaseUntil <= lease.expiry &&
