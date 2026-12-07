@@ -1,7 +1,11 @@
 // Owner-approved redirect-only launch mode. Not proof of payment.
 // Authenticated callers can forge a success report. Never record this as a verified PayU transaction.
-import {PRICE_PAISE,TERM_MS} from "./provider.mjs";
-export const PAYMENT_BUTTON="https://u.payu.in/PAYUMN/LInip6Kg4320";
+import {TERM_MS} from "./provider.mjs";
+export const REDIRECT_PRICE_PAISE=29900;
+export function productionButton(env){
+ if(env.PAYU_BUTTON_PRICE_CONFIRMED!=="29900")return null;
+ try{const u=new URL(env.PAYU_PRODUCTION_BUTTON_URL);return u.origin==="https://u.payu.in"&&!u.username&&!u.password&&!u.hash&&!u.search&&/^\/PAYUMN\/[A-Za-z0-9_-]+$/.test(u.pathname)?u.href:null}catch{return null}
+}
 const validUid=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const validSession=x=>typeof x==="string"&&/^[a-f0-9]{32}$/.test(x);
 const read=s=>s.exists?s.data():null;
@@ -15,17 +19,17 @@ export function makeRedirectStore(db,{now=Date.now,session=()=>crypto.randomUUID
  async start(uid){if(!validUid(uid))throw Error("unauthorized");const t=now(),id=session();if(!validSession(id))throw Error("order_review");return db.runTransaction(async tx=>{
   const [p,m,o,l]=await Promise.all([pending(uid),access(uid),old(uid),legacy(uid)].map(r=>tx.get(r)));
   if(active(read(m),uid,t)||active(read(o),uid,t)||legacyActive(read(l),uid,t))throw Error("already_active");
-  const prior=read(p);if(prior?.uid===uid&&prior.status==="pending"&&validSession(prior.session)&&prior.expiresAtMs>t)return {session:prior.session};
-  tx.set(pending(uid),{uid,session:id,status:"pending",createdAtMs:t,expiresAtMs:t+30*60000,amountPaise:PRICE_PAISE});return {session:id};
+  const prior=read(p);if(prior?.uid===uid&&prior.status==="pending"&&prior.amountPaise===REDIRECT_PRICE_PAISE&&validSession(prior.session)&&prior.expiresAtMs>t)return {session:prior.session};
+  tx.set(pending(uid),{uid,session:id,status:"pending",createdAtMs:t,expiresAtMs:t+30*60000,amountPaise:REDIRECT_PRICE_PAISE});return {session:id};
  })},
  async finish(uid,id){if(!validUid(uid)||!validSession(id))throw Error("order_review");return db.runTransaction(async tx=>{
   const [p,m,o,l]=await Promise.all([pending(uid),access(uid),old(uid),legacy(uid)].map(r=>tx.get(r)));
   const t=now(),s=read(p),membership=read(m);
-  if(s?.uid!==uid||s.session!==id||s.amountPaise!==PRICE_PAISE)throw Error("order_review");
+  if(s?.uid!==uid||s.session!==id||s.amountPaise!==REDIRECT_PRICE_PAISE)throw Error("order_review");
   if(s.status==="completed"&&membership?.session===id&&active(membership,uid,t))return membership;
   if(s.status!=="pending"||!Number.isSafeInteger(s.expiresAtMs)||s.expiresAtMs<=t)throw Error("order_review");
   if(active(membership,uid,t)||active(read(o),uid,t)||legacyActive(read(l),uid,t))throw Error("already_active");
-  const grant={uid,session:id,status:"active",source:"payu-redirect",paymentEvidence:"unverified_redirect",expectedAmountPaise:PRICE_PAISE,activatedAtMs:t,expiryMs:t+TERM_MS};
+  const grant={uid,session:id,status:"active",source:"payu-redirect",paymentEvidence:"unverified_redirect",expectedAmountPaise:REDIRECT_PRICE_PAISE,activatedAtMs:t,expiryMs:t+TERM_MS};
   tx.set(access(uid),grant);tx.update(pending(uid),{status:"completed",completedAtMs:t});return grant;
  })}
  };
