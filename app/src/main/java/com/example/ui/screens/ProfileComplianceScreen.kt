@@ -227,7 +227,7 @@ fun ProfileComplianceScreen(
                         text = if (hasPro) {
                             "Verified access until ${java.text.DateFormat.getDateInstance().format(java.util.Date(uiState.billingState.expiryMs ?: 0L))}."
                         } else {
-                            if (com.example.BuildConfig.SPARK_CONTACT_ONLY) "Unit 1 is free. Contact us for planned annual Premium access. Online purchases unavailable." else "Unit 1 is free. Pay once for 12 months of premium access. No automatic renewal."
+                            if (com.example.BuildConfig.SPARK_CONTACT_ONLY) "Unit 1 is free. Contact us for annual Premium access." else "Unit 1 is free. Pay once for 12 months of premium access. No automatic renewal."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -250,7 +250,7 @@ fun ProfileComplianceScreen(
                             },
                             modifier = Modifier.testTag("profile_subscription_button")
                         ) {
-                            Text(if (hasPro && !com.example.BuildConfig.DEBUG && !com.example.BuildConfig.SPARK_MANUAL_UPI) "Manage in Play Store" else if(com.example.BuildConfig.SPARK_MANUAL_UPI) "All Benefits & Plan" else "Preview Plan")
+                            Text(if (hasPro && !com.example.BuildConfig.DEBUG && !com.example.BuildConfig.SPARK_MANUAL_UPI) "Manage in Play Store" else if(com.example.BuildConfig.SPARK_MANUAL_UPI) "All Benefits & Plan" else "Membership Details")
                         }
                         OutlinedButton(
                             onClick = onRestorePurchases,
@@ -278,7 +278,7 @@ fun ProfileComplianceScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        TargetExam.entries.forEach { exam ->
+                        listOf(TargetExam.CSIR_NET, TargetExam.OTHER_SET).forEach { exam ->
                             FilterChip(
                                 selected = uiState.preferences.targetExam == exam,
                                 onClick = { onSelectTargetExam(exam) },
@@ -335,13 +335,13 @@ fun ProfileComplianceScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Native Offline Content Bundle",
+                            text = "Complete Study Notes",
                             style = MaterialTheme.typography.titleMedium
                         )
                         OfflineReadyChip()
                     }
                     Text(
-                        text = "${uiState.allChapters.size} syllabus nodes · ${uiState.allChapters.count { it.chapter.assetPath.isNotBlank() }} published offline chapters. Pending chapters will arrive in app updates.",
+                        text = "Study offline with detailed explanations, diagrams, practice questions and revision aids across the 14-unit curriculum.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -385,7 +385,7 @@ fun ProfileComplianceScreen(
                     )
                     LegalActionRow(
                         icon = Icons.Filled.Gavel,
-                        label = "Terms of Service & Refund Policy",
+                        label = "Terms & Conditions",
                         testTag = "profile_terms_button",
                         onClick = { activeLegalDoc = LegalDocType.TERMS }
                     )

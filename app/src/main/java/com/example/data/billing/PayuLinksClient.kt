@@ -41,7 +41,7 @@ internal class PayuLinksClient(private val uid: String) {
                 if (!response.isSuccessful) {
                     val code = runCatching { JSONObject(body).optString("error") }.getOrDefault("")
                     error(when(code) {
-                        "provider_http_403" -> "PayU has not enabled this operation for the merchant."
+                        "provider_http_403" -> "Checkout is temporarily unavailable."
                         "already_active" -> "Access already active. Restore your membership."
                         "order_review", "restore_or_review_required", "settlement_review", "provider_amount_review" -> "Order requires verification. Restore or contact support; do not pay again if debited."
                         "unauthorized" -> "Sign in again with your verified Google account."
@@ -56,15 +56,16 @@ internal class PayuLinksClient(private val uid: String) {
     suspend fun available(): Boolean {
         val j = call("/health", authenticated = false)
         return j.optString("service") == "lsa-payu-links" && j.optString("mode") == "redirect" &&
-            j.optInt("amountPaise", -1) == 100 && j.optBoolean("checkoutEnabled", false) && j.optBoolean("writesEnabled", false)
+            j.optInt("amountPaise", -1) == 29900 && j.optBoolean("checkoutEnabled", false) && j.optBoolean("writesEnabled", false)
     }
     data class Checkout(val url: String, val session: String)
     suspend fun checkout(): Checkout {
         val j = call("/payu/redirect/start", post = true)
-        check(j.getString("status") == "checkout_ready" && j.getInt("amountPaise") == 100)
+        check(j.getString("status") == "checkout_ready" && j.getInt("amountPaise") == 29900)
         val url = j.getString("checkoutUrl")
         val session = j.getString("session")
-        check(url == "https://u.payu.in/PAYUMN/LInip6Kg4320" && session.matches(Regex("[a-f0-9]{32}")))
+        val link = url.toHttpUrlOrNull()
+        check(link != null && link.isHttps && link.host == "u.payu.in" && link.port == 443 && link.username.isEmpty() && link.password.isEmpty() && link.fragment == null && link.encodedPath.startsWith("/PAYUMN/") && session.matches(Regex("[a-f0-9]{32}")))
         return Checkout(url, session)
     }
     suspend fun complete(session: String) {

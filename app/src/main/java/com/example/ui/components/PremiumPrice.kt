@@ -17,7 +17,7 @@ internal val PremiumPriceBlack = Color(0xFF000000)
 @Composable
 internal fun PremiumPriceChip(modifier: Modifier = Modifier) {
     Surface(modifier=modifier, color=PremiumPriceBlack, contentColor=PremiumPriceGreen, shape=RoundedCornerShape(9.dp)) {
-        Text(if (com.example.BuildConfig.PAYU_LINKS) "₹1" else "₹299", modifier=Modifier.padding(horizontal=12.dp, vertical=6.dp),
+        Text("₹299", modifier=Modifier.padding(horizontal=12.dp, vertical=6.dp),
             color=PremiumPriceGreen, style=MaterialTheme.typography.titleLarge, fontWeight=FontWeight.Bold)
     }
 }

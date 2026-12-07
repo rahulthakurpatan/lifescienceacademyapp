@@ -14,11 +14,11 @@ enum class TargetExam(val displayName: String, val shortLabel: String) {
     K_SET("Karnataka SET (K-SET)", "K-SET"),
     TN_SET("Tamil Nadu SET (TN-SET)", "TN-SET"),
     AP_SET("Andhra Pradesh SET (AP-SET)", "AP-SET"),
-    OTHER_SET("Other State SET Exam", "State SET");
+    OTHER_SET("STATE SETS", "STATE SETS");
 
     companion object {
         fun fromWire(raw: String?): TargetExam =
-            entries.firstOrNull { it.name == raw } ?: CSIR_NET
+            if (raw == null || raw == CSIR_NET.name) CSIR_NET else if (entries.any { it.name == raw }) OTHER_SET else CSIR_NET
     }
 }
 

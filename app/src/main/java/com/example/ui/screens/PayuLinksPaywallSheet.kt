@@ -42,7 +42,7 @@ internal fun PayuLinksPaywallSheet(uid: String, active: Boolean, total: Int, pub
         catch(e: CancellationException) { throw e } catch(_: Exception) { false } else false
         message = when { uid.isBlank() -> "Sign in with Google to purchase or restore."
             ready -> "PayU hosted checkout. Use your registered Google account."
-            else -> "Payment service is not available yet. No payment will be collected." }
+            else -> "Checkout is temporarily unavailable. Please try again later or contact Support." }
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(20.dp),
@@ -50,17 +50,17 @@ internal fun PayuLinksPaywallSheet(uid: String, active: Boolean, total: Int, pub
             Text("Life Science Academy Premium", style = MaterialTheme.typography.headlineSmall)
             Surface(color = MaterialTheme.colorScheme.inverseSurface, shape = MaterialTheme.shapes.medium) {
                 Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Text("₹1", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.inverseOnSurface)
+                    Text("₹299", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.inverseOnSurface)
                     Text("365 days • One payment • No auto-renewal", color = MaterialTheme.colorScheme.inverseOnSurface)
                 }
             }
             listOf("Unit 1 free without login; Premium unlocks Units 2–14",
-                "$published published offline chapters of $total syllabus topics",
+                "$published detailed study chapters and ${total-published} syllabus summaries",
                 "CSIR NET and All State SETs", "Scientific diagrams, tables and explanations",
                 "Part B and Part C practice with explanations", "Misconceptions, active recall and revision",
                 "Progress tracking, bookmarks, themes and offline study", "Restore access with your original Google account",
                 "Online membership verification at least every 30 days").forEach { Text("✓ $it") }
-            Text("No voluntary refunds or cancellations after activation. Try free Unit 1 before buying. Statutory and mandatory payment-provider remedies remain available. See Privacy Policy and Terms in Profile.", style = MaterialTheme.typography.bodySmall)
+            Text("₹299 total • 365 days • No auto-renewal. By choosing Pay Now you agree to the Terms & Conditions and Privacy Policy. No voluntary refunds after successful delivery; statutory remedies remain available.", style = MaterialTheme.typography.bodySmall)
             Text(message, style = MaterialTheme.typography.bodyMedium)
             Button(enabled = !busy && checkout == null && pendingCompletion == null && !active && (uid.isBlank() || ready), modifier = Modifier.fillMaxWidth(), onClick = {
                 if (uid.isBlank()) onSignIn() else {
@@ -70,11 +70,11 @@ internal fun PayuLinksPaywallSheet(uid: String, active: Boolean, total: Int, pub
                             checkout = api.checkout()
                             message = "Complete payment in PayU checkout."
                         } catch(e: CancellationException) { throw e }
-                        catch(e: Exception) { message = e.message?.takeIf { it in setOf("PayU has not enabled this operation for the merchant.", "Access already active. Restore your membership.", "Order requires verification. Restore or contact support; do not pay again if debited.", "Sign in again with your verified Google account.", "Too many requests. Try again shortly.", "Payment service unavailable. If debited, do not pay again.") } ?: "Checkout unavailable. If debited, do not pay again; contact support." }
+                        catch(e: Exception) { message = e.message?.takeIf { it in setOf("Checkout is temporarily unavailable.", "Access already active. Restore your membership.", "Order requires verification. Restore or contact support; do not pay again if debited.", "Sign in again with your verified Google account.", "Too many requests. Try again shortly.", "Payment service unavailable. If debited, do not pay again.") } ?: "Checkout unavailable. If debited, do not pay again; contact support." }
                         finally { busy = false }
                     }
                 }
-            }) { Text(if (active) "Premium active" else if (uid.isBlank()) "Sign in to subscribe" else "Pay ₹1 with PayU") }
+            }) { Text(if (active) "Premium active" else if (uid.isBlank()) "Sign in to subscribe" else "Pay Now") }
             OutlinedButton(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                 if (uid.isBlank()) onSignIn() else { val pending = pendingCompletion; if (pending != null) activate(pending) else { onRestore(); message = "Checking access. See Profile for membership status." } }
             }) { Text("Restore / Verify purchase") }
