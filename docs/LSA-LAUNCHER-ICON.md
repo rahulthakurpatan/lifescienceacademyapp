@@ -1,0 +1,2 @@
+# Launcher branding — staged, no build
+Owner-supplied original 1000336370.jpg, resized to 192x192 WebP; git blob c5e0e2b3ef026c90185c36ff9e655cb57eeff3ba. Both manifest launcher icon attributes now point to the new resource; API 26+ uses a navy adaptive background and inset foreground to reduce cropping, older devices use bitmap fallback. Original icon resources retained for rollback. No generated substitute, package ID, payment, signing or version changes. No APK build; validate launcher masks and appearance on next release candidate.
