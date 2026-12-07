@@ -99,7 +99,7 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, totalTopic
           } else {
           Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             if(!BuildConfig.SPARK_CHECKOUT_ENABLED || BuildConfig.DEBUG) Text("RELEASE CANDIDATE — real UPI checkout disabled.",color=MaterialTheme.colorScheme.error)
-            else Text(if(cfg?.enabled!=true) "New payments are currently closed." else if(cfg?.publicCheckout==true) "Annual membership • Manual UPI verification" else "Controlled UPI pilot — invited accounts only.",style=MaterialTheme.typography.bodyMedium)
+            else Text(if(cfg?.enabled!=true) "New payments are currently closed." else if(cfg?.publicCheckout==true) "Annual membership • Manual UPI verification" else "Payment availability depends on your account.",style=MaterialTheme.typography.bodyMedium)
             if(repo==null) {
                 Button(onClick=onSignIn,modifier=Modifier.fillMaxWidth()){Text("Sign in with Google")}
             } else {
@@ -120,7 +120,7 @@ internal fun SparkPaymentSheet(uid: String, hasActiveAccess: Boolean, totalTopic
                     Button(enabled=!busy && !BuildConfig.DEBUG && BuildConfig.SPARK_CHECKOUT_ENABLED && pilotAllowed && c?.enabled==true && c.valid && !hasActiveAccess && accepted,
                         onClick={confirmPay=true},modifier=Modifier.fillMaxWidth(), colors=ButtonDefaults.buttonColors(containerColor=PremiumPriceBlack,contentColor=PremiumPriceGreen,disabledContainerColor=MaterialTheme.colorScheme.surfaceVariant,disabledContentColor=MaterialTheme.colorScheme.onSurfaceVariant)){Text(if(o?.status=="created") "Open UPI again — ₹299" else "Subscribe now — ₹299")}
                 }
-                if(!pilotAllowed) Text("This account is not invited for new pilot payments. You can still report an existing payment or restore access.")
+                if(!pilotAllowed) Text("New payments are unavailable for this account. You can still report an existing payment or restore access.")
                 if(confirmPay) AlertDialog(onDismissRequest={confirmPay=false},title={Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){Text("Pay once");PremiumPriceChip()}},text={Text("If you have already paid, cancel and submit your bank reference instead. Verify the merchant name in your UPI app.")},
                     confirmButton={TextButton(onClick={confirmPay=false;launchTask {
                         val created=r.create()
@@ -192,7 +192,7 @@ private fun SparkPremiumBenefits(totalTopics: Int, publishedTopics: Int) {
             Text("Complete syllabus & access", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
             SparkBenefitRow("CSIR NET Life Sciences & Biotechnology and All State SETs • 14 units, 97 subunits")
             SparkBenefitRow("Unit 1 is free without login; unlock Units 2–14 with Premium")
-            SparkBenefitRow(if(totalTopics>0) "$totalTopics syllabus topics • $publishedTopics published offline chapters • ${totalTopics-publishedTopics} pending. New chapters require an app update." else "Offline chapter counts will appear once the syllabus loads.")
+            SparkBenefitRow(if(totalTopics>0) "$totalTopics syllabus topics • $publishedTopics detailed study chapters • ${totalTopics-publishedTopics} syllabus summaries." else "Offline chapter counts will appear once the syllabus loads.")
             HorizontalDivider()
             Text("Exam-focused learning", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
             SparkBenefitRow("Beginner-to-advanced scientific teaching and conceptual examples")
@@ -260,7 +260,7 @@ private fun ContactAccessSheet(uid: String, hasActiveAccess: Boolean, totalTopic
                 }
                 Button(onClick = {
                     val uri = Uri.parse("https://wa.me/917999145352").buildUpon()
-                        .appendQueryParameter("text", "Hello Life Science Academy, I am interested in the planned ₹299 annual Premium Membership. Please share information about full access when available.").build()
+                        .appendQueryParameter("text", "Hello Life Science Academy, I am interested in the ₹299 annual Premium Membership. Please share information about full access when available.").build()
                     error = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }.isFailure
                 }, modifier = Modifier.fillMaxWidth().testTag("contact_full_access"), colors = ButtonDefaults.buttonColors(containerColor = PremiumPriceBlack, contentColor = PremiumPriceGreen)) {
                     Text("Contact for Full Access")

@@ -165,7 +165,7 @@ fun AuthScreen(
                     )
                     AuthFeatureRow(
                         icon = Icons.Filled.OfflinePin,
-                        title = "100% Native Offline Study Bundle",
+                        title = "Offline Study Notes",
                         subtitle = "Monograph-grade notes & instant full-text search that work without internet."
                     )
                     AuthFeatureRow(

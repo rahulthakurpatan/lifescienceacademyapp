@@ -216,8 +216,8 @@ class BundledNotesHydrator(
                 <h1>$chapterTitle</h1>
                 <p class="lead">$summary</p>
                 <h2>Core Syllabus Scope ($unitTitle)</h2>
-                <p>This node belongs to <strong>Subunit $subunitCode — $subunitTitle</strong> under the CSIR-UGC NET and All State SET Life Sciences curriculum. The chapter description is available offline. Full content is pending publication.</p>
-                <div class="callout"><strong>Chapter not yet published.</strong> This is an approved syllabus node, not a completed textbook chapter. The full chapter will be included in a future Academy app update.</div>
+                <p>This node belongs to <strong>Subunit $subunitCode — $subunitTitle</strong> under the CSIR-UGC NET and All State SET Life Sciences curriculum. The chapter description is available offline. This syllabus summary introduces the topic and its place in the curriculum.</p>
+                <div class="callout"><strong>Syllabus summary.</strong> Use this topic outline with the related detailed study chapters.</div>
               </article>
             </body>
             </html>

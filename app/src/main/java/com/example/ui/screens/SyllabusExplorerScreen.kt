@@ -271,7 +271,7 @@ private fun ChapterNodeRow(
                 )
             }
             Text(
-                text = if (item.chapter.assetPath.isBlank()) "Pending publication · ${item.chapter.summary}" else item.chapter.summary,
+                text = if (item.chapter.assetPath.isBlank()) "Syllabus summary · ${item.chapter.summary}" else item.chapter.summary,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,

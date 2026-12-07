@@ -356,7 +356,7 @@ fun HomeDashboardScreen(
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
                             Text(
-                                text = if(com.example.BuildConfig.SPARK_CONTACT_ONLY) "Unit 1 is free. Contact us for planned Premium access." else if(com.example.BuildConfig.SPARK_MANUAL_UPI) "Unit 1 is free. Unlock published Premium chapters for 12 months." else "Unit 1 is free forever. Upgrade via Google Play for full CSIR NET & SET coverage.",
+                                text = if(com.example.BuildConfig.SPARK_CONTACT_ONLY) "Unit 1 is free. Contact us for Premium access." else if(com.example.BuildConfig.SPARK_MANUAL_UPI) "Unit 1 is free. Unlock Premium study notes for 12 months." else "Unit 1 is free forever. Upgrade via Google Play for full CSIR NET & SET coverage.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
                             )
