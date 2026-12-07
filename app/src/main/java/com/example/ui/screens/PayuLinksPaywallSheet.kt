@@ -6,6 +6,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import com.example.data.billing.PayuLinksClient
 import kotlinx.coroutines.CancellationException
@@ -19,6 +20,7 @@ internal fun PayuLinksPaywallSheet(uid: String, active: Boolean, total: Int, pub
     val scope = rememberCoroutineScope()
     var ready by remember(uid) { mutableStateOf(false) }
     var busy by remember(uid) { mutableStateOf(false) }
+    var preparingCheckout by remember(uid) { mutableStateOf(false) }
     var message by remember(uid) { mutableStateOf("Checking payment service…") }
     var checkout by remember(uid) { mutableStateOf<PayuLinksClient.Checkout?>(null) }
     var pendingCompletion by remember(uid) { mutableStateOf<String?>(null) }
@@ -63,18 +65,43 @@ internal fun PayuLinksPaywallSheet(uid: String, active: Boolean, total: Int, pub
             Text("₹299 total • 365 days • No auto-renewal. By choosing Pay Now you agree to the Terms & Conditions and Privacy Policy. No voluntary refunds after successful delivery; statutory remedies remain available.", style = MaterialTheme.typography.bodySmall)
             Text(message, style = MaterialTheme.typography.bodyMedium)
             Button(enabled = !busy && checkout == null && pendingCompletion == null && !active && (uid.isBlank() || ready), modifier = Modifier.fillMaxWidth(), onClick = {
-                if (uid.isBlank()) onSignIn() else {
+                if (uid.isBlank()) onSignIn() else if (!busy && !preparingCheckout) {
                     busy = true
+                    preparingCheckout = true
+                    message = "Connecting to PayU… Preparing your checkout."
                     scope.launch {
                         try {
                             checkout = api.checkout()
                             message = "Complete payment in PayU checkout."
                         } catch(e: CancellationException) { throw e }
                         catch(e: Exception) { message = e.message?.takeIf { it in setOf("Checkout is temporarily unavailable.", "Access already active. Restore your membership.", "Order requires verification. Restore or contact support; do not pay again if debited.", "Sign in again with your verified Google account.", "Too many requests. Try again shortly.", "Payment service unavailable. If debited, do not pay again.") } ?: "Checkout unavailable. If debited, do not pay again; contact support." }
-                        finally { busy = false }
+                        finally {
+                            preparingCheckout = false
+                            busy = false
+                        }
                     }
                 }
-            }) { Text(if (active) "Premium active" else if (uid.isBlank()) "Sign in to subscribe" else "Pay Now") }
+            }) {
+                if (preparingCheckout) {
+                    Row(verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                        )
+                        Text("Connecting to PayU…", color = MaterialTheme.colorScheme.onSurface)
+                    }
+                } else {
+                    Text(if (active) "Premium active" else if (uid.isBlank()) "Sign in to subscribe" else "Pay Now")
+                }
+            }
+            if (preparingCheckout) {
+                Text("Please keep this screen open. You have not been charged yet.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             OutlinedButton(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                 if (uid.isBlank()) onSignIn() else { val pending = pendingCompletion; if (pending != null) activate(pending) else { onRestore(); message = "Checking access. See Profile for membership status." } }
             }) { Text("Restore / Verify purchase") }
