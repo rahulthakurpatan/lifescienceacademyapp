@@ -71,7 +71,7 @@ jobs:
           test "${#apks[@]}" -eq 1
           cp "${apks[0]}" unsigned/lsa-payu-links-unsigned.apk
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging unsigned/lsa-payu-links-unsigned.apk | tee "$RUNNER_TEMP/badging.txt"
-          grep -F "versionCode='12' versionName='3.0-payu-links'" "$RUNNER_TEMP/badging.txt"
+          grep -F "versionCode='13' versionName='3.1-payu-webview'" "$RUNNER_TEMP/badging.txt"
           grep -F "name='com.aistudio.lifescienceacademy.kqvzbm'" "$RUNNER_TEMP/badging.txt"
           ! grep -F "application-debuggable" "$RUNNER_TEMP/badging.txt"
           if "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify unsigned/lsa-payu-links-unsigned.apk; then exit 1; fi

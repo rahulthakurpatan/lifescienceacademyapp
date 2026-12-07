@@ -27,8 +27,8 @@ android {
     buildConfigField("boolean", "SPARK_CONTACT_ONLY", (!payuLinks && providers.gradleProperty("sparkManualUpi").orNull == "true").toString())
     buildConfigField("boolean", "SPARK_CHECKOUT_ENABLED", "false")
     buildConfigField("boolean", "PAYU_SANDBOX", "false")
-    versionCode = if (payuLinks) 12 else if (providers.gradleProperty("sparkManualUpi").orNull == "true") 8 else 2
-    versionName = if (payuLinks) "3.0-payu-links" else if (providers.gradleProperty("sparkManualUpi").orNull == "true") "2.6-contact" else "2.0-test"
+    versionCode = if (payuLinks) 13 else if (providers.gradleProperty("sparkManualUpi").orNull == "true") 8 else 2
+    versionName = if (payuLinks) "3.1-payu-webview" else if (providers.gradleProperty("sparkManualUpi").orNull == "true") "2.6-contact" else "2.0-test"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

@@ -4,6 +4,10 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.net.http.SslError
+import android.os.Message
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.webkit.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -38,62 +42,142 @@ internal fun PayuButtonWebView(url: String, onResult: (PayuReturn) -> Unit) {
     var loading by remember { mutableStateOf(true) }
     var problem by remember { mutableStateOf<String?>(null) }
     fun finish(outcome: PayuReturn) { if (!ended) { ended = true; result(outcome) } }
-    val view = remember(url) {
-        WebView(context).apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.allowFileAccess = false
-            settings.allowContentAccess = false
-            settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            settings.setSupportMultipleWindows(false)
-            settings.javaScriptCanOpenWindowsAutomatically = false
-            webChromeClient = WebChromeClient()
-            webViewClient = object : WebViewClient() {
-                private var failedReturn = false
-                override fun onPageStarted(v: WebView, u: String, icon: Bitmap?) {
-                    loading = true
-                    failedReturn = false
-                }
-                override fun onPageFinished(v: WebView, u: String) {
-                    loading = false
-                    if (ended || v.url != u || failedReturn) return
-                    val outcome = returnStatus(u)
-                    if (outcome != null) { finish(outcome); return }
-                    val host = Uri.parse(u).host.orEmpty()
-                    if (host == "payu.in" || host.endsWith(".payu.in") || host.matches(Regex("pp[0-9]+[.]pmny[.]in"))) {
-                        v.evaluateJavascript("sessionStorage.setItem('payuHandleIntent','true');sessionStorage.setItem('payuCBVersion','1.0.0');", null)
-                    }
-                }
-                override fun onReceivedSslError(v: WebView, h: SslErrorHandler, e: SslError) {
-                    h.cancel(); failedReturn = true; loading = false
-                    problem = "Secure connection failed. Do not pay again if debited."
-                }
-                override fun onReceivedError(v: WebView, r: WebResourceRequest, e: WebResourceError) {
-                    if (r.isForMainFrame) { failedReturn = true; loading = false; problem = "Connection interrupted. Do not pay again if debited." }
-                }
-                override fun onReceivedHttpError(v: WebView, r: WebResourceRequest, e: WebResourceResponse) {
-                    if (r.isForMainFrame) { failedReturn = true; loading = false; problem = "Checkout returned an error. Do not pay again if debited." }
-                }
-                override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
-                    val uri = r.url
-                    if (uri.scheme == "https") return false
-                    if (!r.isForMainFrame) return true
-                    val data = when (uri.scheme) {
-                        "upi" -> uri
-                        "intent" -> runCatching { Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME).data }.getOrNull()
-                        else -> null
-                    }
-                    if (data?.scheme == "upi" && data.host == "pay") {
-                        try { context.startActivity(Intent(Intent.ACTION_VIEW, data).addCategory(Intent.CATEGORY_BROWSABLE)) }
-                        catch (_: Exception) { problem = "No compatible UPI app found. Choose another payment method." }
-                    }
-                    return true
-                }
+    val container = remember(url) {
+        FrameLayout(context).apply {
+            val stack = mutableListOf<WebView>()
+            fun isPayu(uri: Uri): Boolean {
+                val host = uri.host.orEmpty()
+                return uri.scheme == "https" && uri.userInfo == null && uri.port in listOf(-1, 443) &&
+                    (host == "payu.in" || host.endsWith(".payu.in") || host == "pmny.in" || host.endsWith(".pmny.in"))
             }
-            loadUrl(url)
+            fun showTop() {
+                stack.forEachIndexed { index, view ->
+                    view.visibility = if (index == stack.lastIndex) View.VISIBLE else View.GONE
+                }
+                stack.lastOrNull()?.requestFocus()
+            }
+            fun closeChild(window: WebView) {
+                if (stack.size <= 1 || stack.lastOrNull() !== window) return
+                stack.removeAt(stack.lastIndex)
+                removeView(window)
+                window.stopLoading()
+                window.webChromeClient = null
+                window.webViewClient = WebViewClient()
+                window.destroy()
+                loading = false
+                showTop()
+            }
+            fun createCheckoutWindow(): WebView {
+                val w = WebView(context)
+                w.settings.apply {
+                    javaScriptEnabled = true
+                    domStorageEnabled = true
+                    useWideViewPort = true
+                    loadWithOverviewMode = true
+                    allowFileAccess = false
+                    allowContentAccess = false
+                    mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                    setSupportMultipleWindows(true)
+                    javaScriptCanOpenWindowsAutomatically = true
+                }
+                // Checkout can move across PayU origins. Scope third-party cookies to these checkout views.
+                CookieManager.getInstance().setAcceptCookie(true)
+                CookieManager.getInstance().setAcceptThirdPartyCookies(w, true)
+                w.webChromeClient = object : WebChromeClient() {
+                    override fun onCreateWindow(parent: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
+                        if (ended || stack.lastOrNull() !== parent || stack.size >= 4) return false
+                        // Automatic windows are supported for PayU checkout only; require a user gesture elsewhere.
+                        if (!isUserGesture && !isPayu(Uri.parse(parent.url.orEmpty()))) return false
+                        val transport = resultMsg.obj as? WebView.WebViewTransport ?: return false
+                        val child = createCheckoutWindow()
+                        stack.add(child)
+                        addView(child, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                        loading = true
+                        problem = null
+                        showTop()
+                        transport.webView = child
+                        resultMsg.sendToTarget()
+                        return true
+                    }
+                    override fun onCloseWindow(window: WebView) { closeChild(window) }
+                }
+                w.webViewClient = object : WebViewClient() {
+                    private var failedReturn = false
+                    override fun onPageStarted(v: WebView, u: String, icon: Bitmap?) {
+                        if (stack.lastOrNull() === v) { loading = true; problem = null }
+                        failedReturn = false
+                    }
+                    override fun onPageFinished(v: WebView, u: String) {
+                        if (stack.lastOrNull() !== v) return
+                        loading = false
+                        if (ended || v.url != u || failedReturn) return
+                        returnStatus(u)?.let { finish(it); return }
+                        if (isPayu(Uri.parse(u))) {
+                            v.evaluateJavascript("sessionStorage.setItem('payuHandleIntent','true');sessionStorage.setItem('payuCBVersion','1.0.0');", null)
+                        }
+                    }
+                    override fun onReceivedSslError(v: WebView, h: SslErrorHandler, e: SslError) {
+                        h.cancel(); failedReturn = true
+                        if (stack.lastOrNull() === v) {
+                            loading = false
+                            problem = "Secure connection failed. Do not pay again if debited."
+                        }
+                    }
+                    override fun onReceivedError(v: WebView, r: WebResourceRequest, e: WebResourceError) {
+                        if (r.isForMainFrame) {
+                            failedReturn = true
+                            if (stack.lastOrNull() === v) { loading = false; problem = "Checkout connection interrupted (" + e.errorCode + "). Do not pay again if debited." }
+                        }
+                    }
+                    override fun onReceivedHttpError(v: WebView, r: WebResourceRequest, e: WebResourceResponse) {
+                        if (r.isForMainFrame) {
+                            failedReturn = true
+                            if (stack.lastOrNull() === v) { loading = false; problem = "Checkout returned HTTP " + e.statusCode + ". Do not pay again if debited." }
+                        }
+                    }
+                    override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
+                        val uri = r.url
+                        if (uri.scheme == "https" || uri.toString() == "about:blank") return false
+                        if (!r.isForMainFrame || stack.lastOrNull() !== v) return true
+                        val parsed = if (uri.scheme == "intent") runCatching { Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME) }.getOrNull() else null
+                        val data = if (uri.scheme == "upi") uri else parsed?.data
+                        if (data?.scheme == "upi" && data.host == "pay") {
+                            // Never execute arbitrary components or extras from a web page.
+                            val safe = Intent(Intent.ACTION_VIEW, data).addCategory(Intent.CATEGORY_BROWSABLE)
+                            val packages = setOf("com.google.android.apps.nbu.paisa.user", "com.phonepe.app", "net.one97.paytm", "in.org.npci.upiapp")
+                            parsed?.`package`?.takeIf { it in packages }?.let { safe.setPackage(it) }
+                            try { context.startActivity(safe); return true } catch (_: Exception) { }
+                        }
+                        val fallback = parsed?.getStringExtra("browser_fallback_url")?.let { Uri.parse(it) }
+                        if (fallback != null && isPayu(fallback)) {
+                            v.loadUrl(fallback.toString())
+                        } else {
+                            loading = false
+                            problem = "Checkout could not open the requested payment app. Choose another payment method."
+                        }
+                        return true
+                    }
+                }
+                return w
+            }
+            val main = createCheckoutWindow()
+            stack.add(main)
+            addView(main, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            main.loadUrl(url)
         }
     }
-    DisposableEffect(view) { onDispose { view.stopLoading(); view.webViewClient = WebViewClient(); view.destroy() } }
+    DisposableEffect(container) {
+        onDispose {
+            val children = (0 until container.childCount).mapNotNull { container.getChildAt(it) as? WebView }
+            container.removeAllViews()
+            children.forEach {
+                it.stopLoading()
+                it.webChromeClient = null
+                it.webViewClient = WebViewClient()
+                it.destroy()
+            }
+        }
+    }
     Dialog(onDismissRequest = { askClose = true }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
             Column {
@@ -103,7 +187,7 @@ internal fun PayuButtonWebView(url: String, onResult: (PayuReturn) -> Unit) {
                 }
                 if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
                 problem?.let { Text(it, Modifier.padding(12.dp), color = MaterialTheme.colorScheme.error) }
-                AndroidView(factory = { view }, modifier = Modifier.weight(1f).fillMaxWidth())
+                AndroidView(factory = { container }, modifier = Modifier.weight(1f).fillMaxWidth())
             }
         }
     }
