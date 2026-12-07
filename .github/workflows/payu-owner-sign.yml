@@ -20,7 +20,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           github-token: ${{ github.token }}
-          run-id: 47756519173
+          run-id: 47764584725
           name: payu-links-live-unsigned
           path: unsigned
       - name: Verify exact approved build and install tools
@@ -31,11 +31,11 @@ jobs:
           test "${#candidates[@]}" -eq 1
           apk="${candidates[0]}"
           test "$apk" = 'unsigned/unsigned/lsa-payu-links-unsigned.apk' || test "$apk" = 'unsigned/lsa-payu-links-unsigned.apk'
-          printf '%s  %s\n' '024d5252bd0327357eedba41c667470c2bb2eeb26aa0282f775f07e6e1956fa3' "$apk" | sha256sum -c -
+          printf '%s  %s\n' 'd5e3bd898ad8082851020bc505bb81dc85d7fce9ccc9e92700d78dbb6106740f' "$apk" | sha256sum -c -
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'build-tools;36.0.0'
           tools="$ANDROID_HOME/build-tools/36.0.0"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
-          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='13' versionName='3.1-payu-webview'" "$RUNNER_TEMP/badging.txt"
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='14' versionName='3.2-payu-return'" "$RUNNER_TEMP/badging.txt"
           ! grep -F "application-debuggable" "$RUNNER_TEMP/badging.txt"
           if "$tools/apksigner" verify "$apk"; then exit 1; fi
           "$tools/zipalign" -P 16 -f 4 "$apk" "$RUNNER_TEMP/aligned.apk"
@@ -54,19 +54,19 @@ jobs:
           unset KEY_B64
           tools="$ANDROID_HOME/build-tools/36.0.0"
           mkdir -p signed
-          "$tools/apksigner" sign --ks "$key" --ks-key-alias upload --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out signed/LSA-3.1-PayU-WebView-Signed.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias upload --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out signed/LSA-3.2-PayU-Return-Signed.apk "$RUNNER_TEMP/aligned.apk"
           unset STORE_PASS KEY_PASS
-          "$tools/apksigner" verify --verbose --print-certs signed/LSA-3.1-PayU-WebView-Signed.apk | tee "$RUNNER_TEMP/signature.txt"
+          "$tools/apksigner" verify --verbose --print-certs signed/LSA-3.2-PayU-Return-Signed.apk | tee "$RUNNER_TEMP/signature.txt"
           grep -Fqi 'Signer #1 certificate SHA-256 digest: 5f3de6e48180dd0a45fc71bba02e0ca9dadd10467bfba12de6d66616d4063490' "$RUNNER_TEMP/signature.txt"
           grep -Fq 'Verified using v2 scheme (APK Signature Scheme v2): true' "$RUNNER_TEMP/signature.txt"
           grep -Fq 'Verified using v3 scheme (APK Signature Scheme v3): true' "$RUNNER_TEMP/signature.txt"
-          "$tools/aapt" dump badging signed/LSA-3.1-PayU-WebView-Signed.apk > "$RUNNER_TEMP/signed-badging.txt"
-          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='13' versionName='3.1-payu-webview'" "$RUNNER_TEMP/signed-badging.txt"
+          "$tools/aapt" dump badging signed/LSA-3.2-PayU-Return-Signed.apk > "$RUNNER_TEMP/signed-badging.txt"
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='14' versionName='3.2-payu-return'" "$RUNNER_TEMP/signed-badging.txt"
           ! grep -F "application-debuggable" "$RUNNER_TEMP/signed-badging.txt"
-          sha256sum signed/LSA-3.1-PayU-WebView-Signed.apk
+          sha256sum signed/LSA-3.2-PayU-Return-Signed.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: lsa-3.1-payu-webview-owner-signed
-          path: signed/LSA-3.1-PayU-WebView-Signed.apk
+          name: lsa-3.2-payu-return-owner-signed
+          path: signed/LSA-3.2-PayU-Return-Signed.apk
           if-no-files-found: error
           retention-days: 3
