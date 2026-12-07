@@ -51,7 +51,7 @@ internal object StudyReminders {
         (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) &&
             NotificationManagerCompat.from(c).areNotificationsEnabled()
 
-    private fun alarm(c: Context) = c.getSystemService(AlarmManager::class.java)
+    private fun alarm(c: Context) = checkNotNull(c.getSystemService(AlarmManager::class.java))
     private fun intent(c: Context) = PendingIntent.getBroadcast(c, ID,
         Intent(c, ReminderReceiver::class.java).setAction(ACTION),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -127,7 +127,7 @@ internal object StudyReminders {
         val p = prefs(c)
         val baseline = maxOf(p.getLong("lastVisit", 0L), p.getLong("lastSent", 0L), p.getLong("verified", 0L))
         if (now - baseline < INTERVAL || quietAdjusted(now) != now) { schedule(c); return }
-        val manager = c.getSystemService(NotificationManager::class.java)
+        val manager = c.getSystemService(NotificationManager::class.java) ?: return
         if (Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(NotificationChannel(CHANNEL, "Study and membership reminders", NotificationManager.IMPORTANCE_LOW).apply {
                 description = "Occasional Life Science Academy reminders, at most once every two days"

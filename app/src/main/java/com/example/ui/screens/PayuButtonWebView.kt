@@ -105,7 +105,7 @@ internal fun PayuButtonWebView(url: String, onResult: (PayuReturn) -> Unit) {
                     private var failedReturn = false
                     // Negative outcomes never grant access. Close immediately even for a POST return.
                     private fun closeNegativeReturn(v: WebView, url: String): Boolean {
-                        val outcome = returnStatus(url)
+                        val outcome = returnStatus(url) ?: return false
                         if (ended || v !in stack || (outcome != PayuReturn.FAILURE && outcome != PayuReturn.CANCEL)) return false
                         v.post { if (!ended) finish(outcome) }
                         return true
