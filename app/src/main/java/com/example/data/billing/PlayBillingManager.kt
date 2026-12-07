@@ -3,6 +3,7 @@ package com.example.data.billing
 import android.app.Activity
 import android.content.Context
 import android.util.Log
+import com.example.reminders.StudyReminders
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
@@ -62,6 +63,7 @@ class PlayBillingManager(
     private val uid: String
 ) : PurchasesUpdatedListener {
 
+    private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val entitlement = AnnualEntitlement(context.applicationContext, uid)
@@ -263,6 +265,8 @@ class PlayBillingManager(
                 } else if (spark != null) spark.lease() else entitlement.verify(token)
                 if (lease == null) entitlement.clear() else entitlement.cache(lease)
                 val expiry = entitlement.activeExpiry()
+                // Notification classification is a hint only, based on successful server response.
+                runCatching { StudyReminders.recordMembership(appContext, uid, lease?.expiry) }
                 _state.update { it.copy(verifierReachable = true,
                     activePlayProductId = if (expiry != null) PRODUCT_ID_ANNUAL else null,
                     expiryMs = expiry,

@@ -1,12 +1,6 @@
 name: PayU Payment Links live unsigned build
+# Owner requested batching source changes without automatic APK builds.
 on:
-  push:
-    branches: [development/payu-signed-pilot]
-    paths:
-      - '.github/workflows/payu-owner-pilot.yml'
-      - 'app/**'
-      - 'tools/bundle_academy.py'
-      - 'backend/payu-links/**'
   workflow_dispatch:
 permissions:
   contents: read

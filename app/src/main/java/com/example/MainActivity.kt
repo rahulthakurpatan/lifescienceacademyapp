@@ -1,6 +1,11 @@
 package com.example
 
 import android.os.Bundle
+import android.os.Build
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.example.reminders.StudyReminders
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -111,6 +116,14 @@ private val TOP_DESTINATIONS = listOf(
 )
 
 class MainActivity : ComponentActivity() {
+    override fun onStart() {
+        super.onStart()
+        StudyReminders.appStarted(applicationContext)
+    }
+    override fun onStop() {
+        StudyReminders.appStopped(applicationContext)
+        super.onStop()
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -131,7 +144,11 @@ fun AppNavigation() {
     val auth = Firebase.auth
     val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
     var showLogin by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(currentUser?.uid) { if (currentUser != null) showLogin = false }
+    val reminderContext = LocalContext.current.applicationContext
+    LaunchedEffect(currentUser?.uid) {
+        StudyReminders.accountChanged(reminderContext)
+        if (currentUser != null) showLogin = false
+    }
     if (showLogin && currentUser == null) {
         BackHandler { showLogin = false }
         AuthScreen(onAuthSuccess = { showLogin = false }, onBack = { showLogin = false })
@@ -159,6 +176,18 @@ private fun AuthenticatedAcademyShell(currentUserId: String, onSignIn: () -> Uni
     )
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        StudyReminders.setEnabled(context.applicationContext, granted)
+    }
+    // Ask once, only after a signed-in account's membership has been checked.
+    LaunchedEffect(currentUserId, uiState.billingState.verifierReachable) {
+        if (Build.VERSION.SDK_INT >= 33 && currentUserId.isNotBlank() &&
+            uiState.billingState.verifierReachable && StudyReminders.enabled(context) &&
+            !StudyReminders.permissionPrompted(context) && !StudyReminders.permitted(context)) {
+            StudyReminders.markPrompted(context)
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val searchFilter by viewModel.searchFilter.collectAsStateWithLifecycle()
     val searchResults by viewModel.searchResults.collectAsStateWithLifecycle()

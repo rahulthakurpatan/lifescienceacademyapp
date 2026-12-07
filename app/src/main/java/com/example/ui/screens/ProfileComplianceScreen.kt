@@ -2,6 +2,13 @@ package com.example.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import android.Manifest
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.Switch
+import com.example.reminders.StudyReminders
 import com.example.ui.components.PremiumPriceChip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -191,6 +198,9 @@ fun ProfileComplianceScreen(
                 Text("Learning progress is stored on this device, independent of login.", style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = { confirmClearLocal = true }) { Text("Clear device learning progress") }
             }
+        }
+        if (uiState.signedIn) item {
+            ReminderPreference()
         }
         // 2. Subscription Management (Google Play Billing)
         item {
@@ -541,6 +551,44 @@ private fun LegalActionRow(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
+        }
+    }
+}
+
+
+@Composable
+private fun ReminderPreference() {
+    val context = LocalContext.current
+    var enabled by remember { mutableStateOf(StudyReminders.enabled(context) && StudyReminders.permitted(context)) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        StudyReminders.setEnabled(context, granted)
+        enabled = granted && StudyReminders.permitted(context)
+    }
+    ScholarPaperCard(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("Study & membership reminders", style = MaterialTheme.typography.titleMedium)
+                    Text("Quiet reminders at most once every two days, only when you have not opened the app.",
+                        style = MaterialTheme.typography.bodySmall)
+                }
+                Switch(checked = enabled, onCheckedChange = { value ->
+                    if (!value) {
+                        StudyReminders.setEnabled(context, false)
+                        enabled = false
+                    } else if (Build.VERSION.SDK_INT >= 33 && !StudyReminders.permitted(context)) {
+                        StudyReminders.markPrompted(context)
+                        permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        StudyReminders.setEnabled(context, true)
+                        enabled = StudyReminders.permitted(context)
+                    }
+                })
+            }
+            if (!StudyReminders.permitted(context)) TextButton(onClick = {
+                runCatching { context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) }
+            }) { Text("Android notification settings") }
         }
     }
 }

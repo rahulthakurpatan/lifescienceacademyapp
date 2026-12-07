@@ -103,7 +103,15 @@ internal fun PayuButtonWebView(url: String, onResult: (PayuReturn) -> Unit) {
                 }
                 w.webViewClient = object : WebViewClient() {
                     private var failedReturn = false
+                    // Negative outcomes never grant access. Close immediately even for a POST return.
+                    private fun closeNegativeReturn(v: WebView, url: String): Boolean {
+                        val outcome = returnStatus(url)
+                        if (ended || v !in stack || (outcome != PayuReturn.FAILURE && outcome != PayuReturn.CANCEL)) return false
+                        v.post { if (!ended) finish(outcome) }
+                        return true
+                    }
                     override fun onPageStarted(v: WebView, u: String, icon: Bitmap?) {
+                        if (closeNegativeReturn(v, u)) return
                         if (stack.lastOrNull() === v) { loading = true; problem = null }
                         failedReturn = false
                     }
@@ -144,6 +152,7 @@ internal fun PayuButtonWebView(url: String, onResult: (PayuReturn) -> Unit) {
                     }
                     override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                         val uri = r.url
+                        if (r.isForMainFrame && closeNegativeReturn(v, uri.toString())) return true
                         if (uri.scheme == "https" || uri.toString() == "about:blank") return false
                         if (!r.isForMainFrame || stack.lastOrNull() !== v) return true
                         val parsed = if (uri.scheme == "intent") runCatching { Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME) }.getOrNull() else null
