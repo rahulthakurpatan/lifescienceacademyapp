@@ -38,8 +38,8 @@ export default {async fetch(request,env){
    const reader=request.body?.getReader();if(!reader)return json(400,{error:"invalid_request"});let raw="",size=0;const decoder=new TextDecoder();for(;;){const c=await reader.read();if(c.done)break;size+=c.value.byteLength;if(size>128){await reader.cancel();return json(400,{error:"invalid_request"})}raw+=decoder.decode(c.value,{stream:true})}raw+=decoder.decode();let data;try{data=JSON.parse(raw)}catch{return json(400,{error:"invalid_request"})}if(!data||typeof data!=="object"||Array.isArray(data))return json(400,{error:"invalid_request"});
    if(p==="/payu/redirect/start"){if(Object.keys(data).length)return json(400,{error:"invalid_request"});const s=await store.start(uid);return json(200,{status:"checkout_ready",amountPaise:PRICE_PAISE,checkoutUrl:PAYMENT_BUTTON,session:s.session})}
    if(Object.keys(data).length!==1||typeof data.session!=="string")return json(400,{error:"invalid_request"});
-   return json(200,lease(await store.finish(uid,data.session)));
-  }catch(e){const msg=String(e?.message||"");const code=/^(order_review|membership_review|already_active|unauthorized|store_unavailable|transaction_aborted)$/.test(msg)?msg:"service_unavailable";return json(code==="unauthorized"?401:code==="already_active"||code.endsWith("_review")?409:503,{error:code})}
+   const grant=await store.finish(uid,data.session);console.log("lsa_redirect_activation",JSON.stringify({stage:"complete",result:"active"}));return json(200,lease(grant));
+  }catch(e){const msg=String(e?.message||"");const code=/^(order_review|membership_review|already_active|unauthorized|store_unavailable|transaction_aborted)$/.test(msg)?msg:"service_unavailable";console.warn("lsa_redirect_activation",JSON.stringify({stage:p==="/payu/redirect/complete"?"complete":p==="/payu/redirect/start"?"start":"restore",result:code}));return json(code==="unauthorized"?401:code==="already_active"||code.endsWith("_review")?409:503,{error:code})}
  }
  if(env.PAYU_REDIRECT_MODE==="true")return json(404,{error:"not_found"});
  if(!["/payu/orders","/payu/restore"].includes(p))return json(404,{error:"not_found"});

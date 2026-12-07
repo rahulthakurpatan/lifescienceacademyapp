@@ -70,6 +70,7 @@ class PlayBillingManager(
     private val _state = MutableStateFlow(BillingUiState())
     private var verificationInFlight = false
     private var pendingToken: String? = null
+    private var pendingHostedRefresh = false
     init {
         scope.launch {
             while (true) {
@@ -250,7 +251,8 @@ class PlayBillingManager(
     private fun verifyPurchase(token: String?) {
         if (com.example.BuildConfig.DEBUG && spark == null) return
         if (verificationInFlight) {
-            if (token != null) pendingToken = token
+            if (hosted != null || spark != null) pendingHostedRefresh = true
+            else if (token != null) pendingToken = token
             return
         }
         verificationInFlight = true
@@ -274,7 +276,10 @@ class PlayBillingManager(
                 verificationInFlight = false
                 val queued = pendingToken
                 pendingToken = null
-                if (queued != null && queued != token) verifyPurchase(queued)
+                val refresh = pendingHostedRefresh
+                pendingHostedRefresh = false
+                if (refresh) verifyPurchase(null)
+                else if (queued != null && queued != token) verifyPurchase(queued)
             }
         }
     }

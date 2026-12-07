@@ -107,11 +107,18 @@ internal fun PayuButtonWebView(url: String, onResult: (PayuReturn) -> Unit) {
                         if (stack.lastOrNull() === v) { loading = true; problem = null }
                         failedReturn = false
                     }
+                    // A PayU POST can return in a parent window while a child is still visible.
+                    // Check committed main-frame callbacks on all owned checkout windows.
+                    override fun onPageCommitVisible(v: WebView, u: String) {
+                        if (!ended && !failedReturn && v in stack && v.url == u) {
+                            returnStatus(u)?.let { outcome -> v.post { if (!ended) finish(outcome) } }
+                        }
+                    }
                     override fun onPageFinished(v: WebView, u: String) {
+                        if (ended || v !in stack || v.url != u || failedReturn) return
+                        returnStatus(u)?.let { outcome -> v.post { if (!ended) finish(outcome) }; return }
                         if (stack.lastOrNull() !== v) return
                         loading = false
-                        if (ended || v.url != u || failedReturn) return
-                        returnStatus(u)?.let { finish(it); return }
                         if (isPayu(Uri.parse(u))) {
                             v.evaluateJavascript("sessionStorage.setItem('payuHandleIntent','true');sessionStorage.setItem('payuCBVersion','1.0.0');", null)
                         }
