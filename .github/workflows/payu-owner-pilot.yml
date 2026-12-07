@@ -1,6 +1,9 @@
 name: PayU Payment Links live unsigned build
-# Owner requested batching source changes without automatic APK builds.
+# Only an explicit release request or manual dispatch starts an APK build.
 on:
+  push:
+    branches: [development/payu-signed-pilot]
+    paths: ['release/PAYU_BUILD_REQUEST']
   workflow_dispatch:
 permissions:
   contents: read
