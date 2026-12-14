@@ -109,7 +109,7 @@ jobs:
           cp "${apks[0]}" unsigned/LSA-4.3-unsigned.apk
           tools="$ANDROID_HOME/build-tools/36.0.0"
           "$tools/aapt" dump badging unsigned/LSA-4.3-unsigned.apk | tee "$RUNNER_TEMP/badging.txt"
-          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='17' versionName='4.3'" "$RUNNER_TEMP/badging.txt"
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='18' versionName='4.3'" "$RUNNER_TEMP/badging.txt"
           ! grep -F "application-debuggable" "$RUNNER_TEMP/badging.txt"
           if "$tools/apksigner" verify unsigned/LSA-4.3-unsigned.apk; then
             echo "Candidate must be unsigned before protected signing job"
@@ -152,7 +152,7 @@ jobs:
           (cd "$(dirname "$apk")" && sha256sum -c LSA-4.3-unsigned.apk.sha256)
           tools="$ANDROID_HOME/build-tools/36.0.0"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
-          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='17' versionName='4.3'" "$RUNNER_TEMP/badging.txt"
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='18' versionName='4.3'" "$RUNNER_TEMP/badging.txt"
           ! grep -F "application-debuggable" "$RUNNER_TEMP/badging.txt"
           if "$tools/apksigner" verify "$apk"; then exit 1; fi
           mkdir -p "$RUNNER_TEMP/signing"
@@ -180,7 +180,7 @@ jobs:
           grep -Fq 'Verified using v2 scheme (APK Signature Scheme v2): true' "$RUNNER_TEMP/signature.txt"
           grep -Fq 'Verified using v3 scheme (APK Signature Scheme v3): true' "$RUNNER_TEMP/signature.txt"
           "$tools/aapt" dump badging signed/Life-Science-Academy-4.3.apk > "$RUNNER_TEMP/signed-badging.txt"
-          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='17' versionName='4.3'" "$RUNNER_TEMP/signed-badging.txt"
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='18' versionName='4.3'" "$RUNNER_TEMP/signed-badging.txt"
           ! grep -F "application-debuggable" "$RUNNER_TEMP/signed-badging.txt"
           cp unsigned/academy-bundle-audit.json signed/
           sha256sum signed/Life-Science-Academy-4.3.apk

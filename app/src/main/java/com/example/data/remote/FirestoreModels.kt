@@ -23,7 +23,7 @@ enum class TargetExam(val displayName: String, val shortLabel: String) {
 }
 
 enum class SubscriptionTier(val label: String) {
-    FREE("Free (Unit 1)"),
+    FREE("Free Sample Notes"),
     PRO("Pro Scholar");
 
     companion object {

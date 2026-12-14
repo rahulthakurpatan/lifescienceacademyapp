@@ -18,6 +18,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
+import android.content.res.Configuration
 import com.example.ui.theme.GlassTokens
 data class GlassNavigationItem(val route:String,val label:String,val icon:ImageVector,val testTag:String)
 @Composable fun GlassSurface(modifier:Modifier=Modifier,shape:Shape=GlassTokens.outerShape,content:@Composable BoxScope.()->Unit){
@@ -50,4 +52,29 @@ data class GlassNavigationItem(val route:String,val label:String,val icon:ImageV
    };actions()
   }}
  }
+}
+@Preview(name = "Glass — light academic", showBackground = true)
+@Composable
+private fun GlassLightPreview() {
+    MaterialTheme(colorScheme = lightColorScheme()) {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            ProgressiveGlassTopBar(title = "DNA Replication", subtitle = "Sample notes", onBack = {})
+            GlassSurface(Modifier.fillMaxWidth()) {
+                Text("Life Science Academy", modifier = Modifier.padding(20.dp), color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+    }
+}
+
+@Preview(name = "Glass — dark optional", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+private fun GlassDarkPreview() {
+    MaterialTheme(colorScheme = darkColorScheme()) {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            ProgressiveGlassTopBar(title = "DNA Replication", subtitle = "Sample notes", onBack = {})
+            GlassSurface(Modifier.fillMaxWidth()) {
+                Text("Life Science Academy", modifier = Modifier.padding(20.dp), color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+    }
 }
