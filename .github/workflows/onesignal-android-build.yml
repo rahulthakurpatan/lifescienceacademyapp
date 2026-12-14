@@ -1,4 +1,4 @@
-name: OneSignal Android compile check
+name: OneSignal Android debug test APK
 
 on:
   workflow_dispatch:
@@ -53,9 +53,8 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      # This disposable key exists only to let Gradle compile the debug variant.
-      # It is never uploaded or used for a test/release APK. Permanent owner signing
-      # remains exclusively in the separately protected spark-release signing workflow.
+      # This disposable key signs only this debug test APK. It is not the permanent
+      # owner key and must never be used for release distribution.
       - name: Create disposable CI-only debug keystore
         run: |
           set -euo pipefail
@@ -68,5 +67,13 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10000
           test -s debug.keystore
 
-      - name: Compile debug APK (not exported)
+      - name: Build debug test APK
         run: gradle :app:assembleDebug --no-daemon --no-configuration-cache --stacktrace
+
+      - name: Upload debug test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: life-science-academy-onesignal-debug-test
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
