@@ -6,9 +6,6 @@ import com.onesignal.OneSignal
 import com.onesignal.user.subscriptions.IPushSubscriptionObserver
 import com.onesignal.user.subscriptions.PushSubscriptionChangedState
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
 object OneSignalSetupVerification {
     private val installed = AtomicBoolean(false)
@@ -26,11 +23,6 @@ object OneSignalSetupVerification {
 
         // Handle a subscription ID that was assigned before the observer attached.
         report(OneSignal.User.pushSubscription.id)
-
-        // Permission prompt is intentionally limited to debug builds.
-        CoroutineScope(Dispatchers.Main).launch {
-            OneSignal.Notifications.requestPermission(false)
-        }
     }
 
     private fun report(subscriptionId: String) {
