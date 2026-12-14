@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/onesignal-android-build.yml'
       - 'app/build.gradle.kts'
+      - 'app/google-services.json'
       - 'app/src/main/AndroidManifest.xml'
       - 'app/src/main/java/com/example/MainActivity.kt'
       - 'app/src/main/java/com/example/LifeScienceAcademyApplication.kt'
