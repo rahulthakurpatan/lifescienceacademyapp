@@ -227,7 +227,7 @@ fun ProfileComplianceScreen(
                         text = if (hasPro) {
                             "Verified access until ${java.text.DateFormat.getDateInstance().format(java.util.Date(uiState.billingState.expiryMs ?: 0L))}."
                         } else {
-                            if (com.example.BuildConfig.SPARK_CONTACT_ONLY) "Unit 1 is free. Contact us for annual Premium access." else "Unit 1 is free. Pay once for 12 months of premium access. No automatic renewal."
+                            if (com.example.BuildConfig.SPARK_CONTACT_ONLY) "Explore the free DNA Replication sample. Contact us for complete 14-unit access." else "Explore the free DNA Replication sample. Pay once for 12 months of complete syllabus access. No automatic renewal."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

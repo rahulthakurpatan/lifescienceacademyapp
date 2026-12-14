@@ -50,13 +50,13 @@ internal fun PayuLinksPaywallSheet(uid: String, active: Boolean, total: Int, pub
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Life Science Academy Premium", style = MaterialTheme.typography.headlineSmall)
-            Surface(color = MaterialTheme.colorScheme.inverseSurface, shape = MaterialTheme.shapes.medium) {
+            Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium) {
                 Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Text("₹299", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.inverseOnSurface)
-                    Text("365 days • One payment • No auto-renewal", color = MaterialTheme.colorScheme.inverseOnSurface)
+                    Text("₹299", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    Text("365 days • One payment • No auto-renewal", color = MaterialTheme.colorScheme.onSecondaryContainer)
                 }
             }
-            listOf("Unit 1 free without login; Premium unlocks Units 2–14",
+            listOf("Free DNA Replication sample without login; Premium unlocks all 14 units",
                 "$published detailed study chapters and ${total-published} syllabus summaries",
                 "CSIR NET and All State SETs", "Scientific diagrams, tables and explanations",
                 "Part B and Part C practice with explanations", "Misconceptions, active recall and revision",
