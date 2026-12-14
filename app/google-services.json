@@ -1,0 +1,140 @@
+{
+  "project_info": {
+    "project_number": "108072995535",
+    "project_id": "gen-lang-client-0931013854",
+    "storage_bucket": "gen-lang-client-0931013854.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:108072995535:android:ce79855443665e713285ba",
+        "android_client_info": {
+          "package_name": "com.aistudio.csirnetlifescience.krmvpx"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "108072995535-3t6ptgv2kfr46kkc2kkn4vbd5rsumebe.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.csirnetlifescience.krmvpx",
+            "certificate_hash": "b95866dc6c8f0691a0153eeeadd8f440d532daea"
+          }
+        },
+        {
+          "client_id": "108072995535-ng0lpnvfrf7emdljs7gob4ld36h7n9hk.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBDKUI1qAIhay-NxiTmH_aY1gU3nT3xOM0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "108072995535-ng0lpnvfrf7emdljs7gob4ld36h7n9hk.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:108072995535:android:d676aee1c544c5633285ba",
+        "android_client_info": {
+          "package_name": "com.aistudio.lifescienceacademy.kqvzbm"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "108072995535-09qb4r05ims1kd78jluvd7mvva33hhl7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.lifescienceacademy.kqvzbm",
+            "certificate_hash": "fe2e43b810eae94d3a36efb52fd20071c4609620"
+          }
+        },
+        {
+          "client_id": "108072995535-17uppmve3hfndca3vkod6vg23v2had0e.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.lifescienceacademy.kqvzbm",
+            "certificate_hash": "1aa28dd063ce100f7eab4b52fcac561bb8170da9"
+          }
+        },
+        {
+          "client_id": "108072995535-3adurna2gabe1odfg3t74hr92fksoh35.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.lifescienceacademy.kqvzbm",
+            "certificate_hash": "5fe82373a45cf3c32dfc523d28ae598a7ecb6485"
+          }
+        },
+        {
+          "client_id": "108072995535-3q1qn3idbffaq8ba8l8n0pn47flf747k.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.lifescienceacademy.kqvzbm",
+            "certificate_hash": "4571749d8c443d39489db22e03c58965f38fcd8c"
+          }
+        },
+        {
+          "client_id": "108072995535-765spd1n4698l4c7g5tpdrerblikqc8h.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.lifescienceacademy.kqvzbm",
+            "certificate_hash": "ea130c89f2df6420aaa82f83adbffa7aef848abc"
+          }
+        },
+        {
+          "client_id": "108072995535-gvcbf4c8uvc2osmuh1lprb0nipkr76mh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.lifescienceacademy.kqvzbm",
+            "certificate_hash": "ef42a0039bb093afb90f28ce3649d6f78203ae0c"
+          }
+        },
+        {
+          "client_id": "108072995535-lc288tlk6ftnahbegl2210dsiijnff8t.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.lifescienceacademy.kqvzbm",
+            "certificate_hash": "0f3fa0f4a7e02f8808e3f2d6f62ef5ade5ebd57f"
+          }
+        },
+        {
+          "client_id": "108072995535-vpa9aehjnfofhqcfsiag50hs0dd3fm86.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.lifescienceacademy.kqvzbm",
+            "certificate_hash": "4a8586a84c3859e99a3a74ab325b9d7db9833434"
+          }
+        },
+        {
+          "client_id": "108072995535-ng0lpnvfrf7emdljs7gob4ld36h7n9hk.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBDKUI1qAIhay-NxiTmH_aY1gU3nT3xOM0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "108072995535-ng0lpnvfrf7emdljs7gob4ld36h7n9hk.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
