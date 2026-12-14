@@ -126,6 +126,8 @@ class MainActivity : ComponentActivity() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Debug-only OneSignal permission and subscription verification.
+        OneSignalSetupVerification.installIfDebug()
         enableEdgeToEdge()
         setContent {
             val prefsRepo = remember { UserPreferencesRepository(applicationContext) }
