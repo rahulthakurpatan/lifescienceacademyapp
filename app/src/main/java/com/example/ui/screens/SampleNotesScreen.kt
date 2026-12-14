@@ -28,7 +28,7 @@ import kotlinx.coroutines.withContext
   when{
    html.value==null->Column(Modifier.weight(1f).fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){CircularProgressIndicator(color=GlassTokens.accentTeal);Text("Preparing sample notes…",Modifier.padding(top=12.dp))}
    html.value!!.isBlank()->Column(Modifier.weight(1f).fillMaxWidth().padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){Text("Sample notes could not be opened. Please reinstall the latest verified app build.")}
-   else->AndroidView(Modifier.weight(1f).fillMaxWidth(),factory={ctx->WebView(ctx).apply{
+   else->AndroidView(modifier=Modifier.weight(1f).fillMaxWidth(),factory={ctx->WebView(ctx).apply{
     setBackgroundColor(AndroidColor.rgb(248,250,247))
     settings.apply{javaScriptEnabled=false;domStorageEnabled=false;allowFileAccess=true;allowContentAccess=false;allowFileAccessFromFileURLs=false;allowUniversalAccessFromFileURLs=false;builtInZoomControls=true;displayZoomControls=false;supportZoom=true;loadWithOverviewMode=true;useWideViewPort=true;defaultTextEncodingName="UTF-8"}
     overScrollMode=WebView.OVER_SCROLL_NEVER;webViewClient=WebViewClient();loadDataWithBaseURL("file:///android_asset/sample-notes/",html.value!!,"text/html","UTF-8",null)
