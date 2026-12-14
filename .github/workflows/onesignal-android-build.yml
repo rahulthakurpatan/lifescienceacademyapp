@@ -1,0 +1,53 @@
+name: OneSignal Android compile check
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - development/payu-signed-pilot
+    paths:
+      - '.github/workflows/onesignal-android-build.yml'
+      - 'app/build.gradle.kts'
+      - 'app/src/main/AndroidManifest.xml'
+      - 'app/src/main/java/com/example/MainActivity.kt'
+      - 'app/src/main/java/com/example/LifeScienceAcademyApplication.kt'
+      - 'app/src/main/java/com/example/OneSignalManager.kt'
+      - 'app/src/main/java/com/example/OneSignalSetupVerification.kt'
+      - 'gradle/libs.versions.toml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: onesignal-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile-debug:
+    name: Compile debug variant (no publishing)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install required Android SDK packages
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager 'platforms;android-36.1' 'build-tools;36.0.0'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Compile debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon --no-configuration-cache --stacktrace
