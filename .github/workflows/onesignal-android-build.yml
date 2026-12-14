@@ -53,5 +53,20 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Compile debug APK
+      # This disposable key exists only to let Gradle compile the debug variant.
+      # It is never uploaded or used for a test/release APK. Permanent owner signing
+      # remains exclusively in the separately protected spark-release signing workflow.
+      - name: Create disposable CI-only debug keystore
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -v \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000
+          test -s debug.keystore
+
+      - name: Compile debug APK (not exported)
         run: gradle :app:assembleDebug --no-daemon --no-configuration-cache --stacktrace
