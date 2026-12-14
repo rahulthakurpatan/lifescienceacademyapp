@@ -78,10 +78,13 @@ import com.example.ui.screens.ChapterReaderScreen
 import com.example.ui.screens.HomeDashboardScreen
 import com.example.ui.screens.ProfileComplianceScreen
 import com.example.ui.screens.SearchScreen
+import com.example.ui.screens.SampleNotesScreen
 import com.example.ui.screens.SubscriptionPaywallSheet
 import com.example.ui.screens.SparkPaymentSheet
 import com.example.ui.screens.PayuLinksPaywallSheet
 import com.example.ui.screens.SyllabusExplorerScreen
+import com.example.ui.components.FloatingGlassNavBar
+import com.example.ui.components.GlassNavigationItem
 import com.example.ui.theme.LifeScienceAcademyTheme
 import com.example.ui.theme.ThemeMode
 import com.example.viewmodel.AcademyViewModel
@@ -93,6 +96,7 @@ private const val ROUTE_SYLLABUS = "syllabus"
 private const val ROUTE_SEARCH = "search"
 private const val ROUTE_PROFILE = "profile"
 private const val ROUTE_READER = "reader/{chapterId}"
+private const val ROUTE_SAMPLE_NOTES = "sample-notes"
 
 private data class TopDestination(
     val route: String,
@@ -114,6 +118,8 @@ private val TOP_DESTINATIONS = listOf(
     TopDestination(ROUTE_SEARCH, "Search", Icons.Filled.Search, Icons.Outlined.Search, "nav_search"),
     TopDestination(ROUTE_PROFILE, "Profile", Icons.Filled.Person, Icons.Outlined.Person, "nav_profile")
 )
+
+private val GLASS_NAV_ITEMS = TOP_DESTINATIONS.map { d -> GlassNavigationItem(d.route,d.label,d.selectedIcon,d.testTag) }
 
 class MainActivity : ComponentActivity() {
     override fun onStart() {
@@ -215,7 +221,7 @@ private fun AuthenticatedAcademyShell(currentUserId: String, onSignIn: () -> Uni
         }
     }
 
-    val showNavigationChrome = !currentRoute.startsWith("reader/")
+    val showNavigationChrome = !currentRoute.startsWith("reader/") && currentRoute != ROUTE_SAMPLE_NOTES
 
     fun navigateTopTab(route: String) {
         navController.navigate(route) {
@@ -243,28 +249,7 @@ private fun AuthenticatedAcademyShell(currentUserId: String, onSignIn: () -> Uni
             containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             bottomBar = {
-                if (showNavigationChrome && !useNavigationRail) {
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 2.dp
-                    ) {
-                        TOP_DESTINATIONS.forEach { dest ->
-                            val selected = currentRoute == dest.route
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { navigateTopTab(dest.route) },
-                                icon = {
-                                    Icon(
-                                        imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                        contentDescription = dest.label
-                                    )
-                                },
-                                label = { Text(dest.label, style = MaterialTheme.typography.labelSmall) },
-                                modifier = Modifier.testTag(dest.testTag)
-                            )
-                        }
-                    }
-                }
+                if (showNavigationChrome && !useNavigationRail) FloatingGlassNavBar(selectedRoute=currentRoute,destinations=GLASS_NAV_ITEMS,onNavigate={navigateTopTab(it)})
             }
         ) { innerPadding ->
             Row(
@@ -323,10 +308,13 @@ private fun AuthenticatedAcademyShell(currentUserId: String, onSignIn: () -> Uni
                                     onOpenSearch = { navigateTopTab(ROUTE_SEARCH) },
                                     onSelectTheme = { viewModel.setThemeMode(it) },
                                     onSignIn = onSignIn,
-                                    onOpenProPaywall = { showPaywallSheet = true }
+                                    onOpenProPaywall = { showPaywallSheet = true },
+                                    onOpenSampleNotes = { navController.navigate(ROUTE_SAMPLE_NOTES) }
                                 )
                             }
                         }
+
+                        composable(ROUTE_SAMPLE_NOTES) { SampleNotesScreen(onBack={navController.popBackStack()},onOpenPremium={showPaywallSheet=true}) }
 
                         composable(ROUTE_SYLLABUS) {
                             SyllabusExplorerScreen(

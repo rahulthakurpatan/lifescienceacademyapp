@@ -1,6 +1,14 @@
+## Latest owner decision — 2026-12-14 (supersedes prior Unit 1 guest access)
+
+- Public guest access is limited to a dedicated DNA Replication sample-notes page with detailed teaching, original SVG diagrams, comparison tables and exam-style MCQs. It works without sign-in and remains outside the canonical curriculum manifest.
+- All 14 syllabus units and every catalogue chapter are Premium-only. A signed-in account without active verified entitlement remains locked. Direct reader routes repeat the same check. The legacy Unit 1 manifest/Room free flag is metadata only and must not grant access.
+- Keep Home/Syllabus/Search/Profile routes and study-first information architecture. Refresh the visual layer with light-first academic paper surfaces, teal accents, restrained glass-inspired floating navigation and top controls. Dense notes, figures and MCQs remain solid high-contrast surfaces. Preserve Botanical, Heritage, Royal, Maroon and optional Dark themes.
+- Sample content lives under app/src/main/assets/sample-notes/, outside assets/notes/manifest.json and the 709-chapter bundler.
+- Limitation: premium HTML remains bundled as readable APK assets. The in-app gate restricts normal app access but does not prevent APK asset extraction; stronger protection requires separate entitlement-keyed encryption/delivery.
+
 # Life Science Academy — Project Master
 
-**Owner-approved project direction and handover record. Last checkpoint: 2026-12-03 (IST).**
+**Owner-approved project direction and handover record. Last checkpoint: 2026-12-14 (IST).**
 This file is the permanent project memory for future development sessions. It records decisions separately from implementation and verified outcomes. Always inspect the latest repository and build status before acting: a historical success does not prove the current release is working on a device. Never store credentials, private signing keys, service-account JSON, tokens, personal student data or private support details here.
 
 ## 1. Project identity and mission
@@ -17,8 +25,8 @@ This file is the permanent project memory for future development sessions. It re
 
 | Decision | Requirement |
 |---|---|
-| Free access | Unit 1 |
-| Paid access | Units 2–14 |
+| Free access | Dedicated DNA Replication sample notes page; no login required |
+| Paid access | All 14 syllabus units and all catalogue chapters; login plus active verified entitlement required |
 | Product | One upfront payment for 12 months, annual prepaid Google Play subscription |
 | Product ID | `lsa_premium_annual` |
 | Base plan ID | `annual-prepaid` |

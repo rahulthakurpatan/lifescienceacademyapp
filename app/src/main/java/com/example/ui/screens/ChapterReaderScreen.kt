@@ -62,6 +62,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.example.data.remote.ChapterStatus
 import com.example.data.sync.ReaderHtmlStyler
 import com.example.ui.components.OfflineReadyChip
+import com.example.ui.components.ProgressiveGlassTopBar
 import com.example.ui.theme.ThemeMode
 import com.example.viewmodel.ChapterWithProgress
 
@@ -129,69 +130,10 @@ fun ChapterReaderScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
-                ),
-                navigationIcon = {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.testTag("reader_back_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
-                        )
-                    }
-                },
-                title = {
-                    Column {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = chapterItem.chapter.chapterId.replace('_', '.'),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.tertiary
-                            )
-                            OfflineReadyChip()
-                        }
-                        Text(
-                            text = chapterItem.chapter.title,
-                            style = MaterialTheme.typography.titleSmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(
-                        onClick = onCycleThemeMode,
-                        modifier = Modifier.testTag("reader_theme_toggle")
-                    ) {
-                        Icon(
-                            imageVector = if (isDarkEffective) Icons.Filled.LightMode else Icons.Filled.DarkMode,
-                            contentDescription = "Toggle reader theme"
-                        )
-                    }
-                    IconButton(
-                        onClick = onToggleBookmark,
-                        modifier = Modifier.testTag("reader_bookmark_toggle")
-                    ) {
-                        Icon(
-                            imageVector = if (chapterItem.bookmarked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
-                            contentDescription = if (chapterItem.bookmarked) "Remove bookmark" else "Bookmark chapter",
-                            tint = if (chapterItem.bookmarked) {
-                                MaterialTheme.colorScheme.tertiary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                        )
-                    }
-                }
-            )
+            ProgressiveGlassTopBar(title=chapterItem.chapter.title,subtitle="${chapterItem.chapter.chapterId.replace('_','.')} · Offline study notes",onBack=onBack,actions={
+                IconButton(onClick=onCycleThemeMode,modifier=Modifier.testTag("reader_theme_toggle")){Icon(imageVector=if(isDarkEffective) Icons.Filled.LightMode else Icons.Filled.DarkMode,contentDescription="Toggle reader theme")}
+                IconButton(onClick=onToggleBookmark,modifier=Modifier.testTag("reader_bookmark_toggle")){Icon(imageVector=if(chapterItem.bookmarked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,contentDescription=if(chapterItem.bookmarked) "Remove bookmark" else "Bookmark chapter",tint=if(chapterItem.bookmarked) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant)}
+            })
         },
         bottomBar = {
             Surface(

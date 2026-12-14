@@ -91,7 +91,7 @@ fun SyllabusExplorerScreen(
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "Explore all 14 units without login. Unit 1 is free; premium chapters require verified access.",
+                    text = "Explore the complete 14-unit curriculum. All chapters require an active verified subscription; try the free DNA Replication sample.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -149,8 +149,8 @@ private fun UnitAccordionCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        UnitCodeBadge(code = unit.code, isFree = unit.isFree)
-                        ProLockPill(isFree = unit.isFree, isLocked = unitWithProgress.isLocked)
+                        UnitCodeBadge(code = unit.code, isFree = false)
+                        ProLockPill(isFree = false, isLocked = unitWithProgress.isLocked)
                         Text(
                             text = unit.weightage,
                             style = MaterialTheme.typography.labelSmall,

@@ -24,9 +24,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.FilterChip
 import com.example.ui.theme.ThemeMode
+import com.example.ui.theme.GlassTokens
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -62,6 +64,7 @@ fun HomeDashboardScreen(
     onOpenProPaywall: () -> Unit,
     onSelectTheme: (ThemeMode) -> Unit = {},
     onSignIn: () -> Unit = {},
+    onOpenSampleNotes: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val profile = uiState.profile
@@ -88,6 +91,22 @@ fun HomeDashboardScreen(
                     Text("विद्या • विज्ञान • सफलता", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.bodyMedium)
                     Text("Learn • Understand • Master", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelMedium)
                     if (!uiState.signedIn) TextButton(onClick = onSignIn) { Text("Guest mode · Sign in for Premium", color = MaterialTheme.colorScheme.onPrimary) }
+                }
+            }
+        }
+        item {
+            Surface(onClick = onOpenSampleNotes, shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.secondaryContainer,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth().testTag("dashboard_sample_notes")) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface) {
+                        Icon(Icons.Filled.Science, contentDescription = "DNA replication sample", tint = GlassTokens.accentTeal, modifier = Modifier.padding(12.dp).size(28.dp))
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("FREE SAMPLE NOTES", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                        Text("DNA Replication", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Text("Detailed explanations · Scientific diagrams · Exam MCQs", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Open sample notes", tint = GlassTokens.accentTeal)
                 }
             }
         }
@@ -351,12 +370,12 @@ fun HomeDashboardScreen(
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Unlock Units 2–14 Offline",
+                                text = "Unlock All 14 Units Offline",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
                             Text(
-                                text = if(com.example.BuildConfig.SPARK_CONTACT_ONLY) "Unit 1 is free. Contact us for Premium access." else if(com.example.BuildConfig.SPARK_MANUAL_UPI) "Unit 1 is free. Unlock Premium study notes for 12 months." else "Unit 1 is free forever. Upgrade via Google Play for full CSIR NET & SET coverage.",
+                                text = if(com.example.BuildConfig.SPARK_CONTACT_ONLY) "Read the free DNA Replication sample, then contact us for full-course access." else if(com.example.BuildConfig.SPARK_MANUAL_UPI) "Explore the free DNA Replication sample. Premium unlocks all 14 units for 12 months." else "Explore the free DNA Replication sample. Subscribe for complete CSIR NET & SET coverage.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
                             )
@@ -449,7 +468,7 @@ fun HomeDashboardScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        UnitCodeBadge(code = item.chapter.subunitCode, isFree = item.unitIsFree)
+                        UnitCodeBadge(code = item.chapter.subunitCode, isFree = false)
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = item.chapter.title,
@@ -512,8 +531,8 @@ private fun UnitMasteryTile(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                UnitCodeBadge(code = unitProgress.unit.code, isFree = unitProgress.unit.isFree)
-                ProLockPill(isFree = unitProgress.unit.isFree, isLocked = unitProgress.isLocked)
+                UnitCodeBadge(code = unitProgress.unit.code, isFree = false)
+                ProLockPill(isFree = false, isLocked = unitProgress.isLocked)
             }
             Text(
                 text = unitProgress.unit.shortTitle,

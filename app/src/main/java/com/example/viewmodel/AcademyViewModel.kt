@@ -57,7 +57,6 @@ import kotlinx.coroutines.tasks.await
 
 enum class SearchFilter(val label: String) {
     ALL("All"),
-    FREE_UNIT_1("Unit 1 Free"),
     MASTERED("Mastered"),
     IN_PROGRESS("In Progress"),
     BOOKMARKED("Bookmarked")
@@ -182,17 +181,16 @@ class AcademyViewModel(
         val progressMap = learning.first.associateBy { it.chapterId }
         val hasPro = currentUserId.isNotBlank() && billing.activePlayProductId != null
 
-        val unitFreeLookup = catalog.units.associate { it.unitId to it.isFree }
         val chaptersWithProgress = catalog.chapters.map { ch ->
             val p = if (ch.assetPath.isNotBlank()) progressMap[ch.chapterId] else null
-            val unitFree = unitFreeLookup[ch.unitId] ?: (ch.unitId == 1)
+            val unitFree = false // Public sample notes are separate from canonical catalogue chapters.
             ChapterWithProgress(
                 chapter = ch,
                 unitIsFree = unitFree,
                 status = p?.parsedStatus ?: ChapterStatus.NOT_STARTED,
                 scrollPercent = (p?.scrollPercent ?: 0).coerceIn(0, 100),
                 bookmarked = p?.bookmarked == true,
-                isLocked = !unitFree && !hasPro
+                isLocked = !hasPro
             )
         }
 
@@ -213,7 +211,7 @@ class AcademyViewModel(
                 totalChapters = flatUnitChapters.size,
                 masteredChapters = flatUnitChapters.count { it.status == ChapterStatus.MASTERED },
                 inProgressChapters = flatUnitChapters.count { it.status == ChapterStatus.IN_PROGRESS },
-                isLocked = !unit.isFree && !hasPro
+                isLocked = !hasPro
             )
         }
 
@@ -278,7 +276,6 @@ class AcademyViewModel(
         allChapters.filter { item ->
             val matchesFilter = when (filter) {
                 SearchFilter.ALL -> true
-                SearchFilter.FREE_UNIT_1 -> item.unitIsFree
                 SearchFilter.MASTERED -> item.status == ChapterStatus.MASTERED
                 SearchFilter.IN_PROGRESS -> item.status == ChapterStatus.IN_PROGRESS
                 SearchFilter.BOOKMARKED -> item.bookmarked
