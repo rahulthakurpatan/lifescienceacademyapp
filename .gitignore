@@ -1,4 +1,7 @@
 *.iml
+
+# OneSignal onboarding run state (never commit)
+.onesignal/
 .gradle
 .kotlin
 /local.properties
