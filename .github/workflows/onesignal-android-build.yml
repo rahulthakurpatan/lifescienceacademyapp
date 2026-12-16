@@ -102,7 +102,7 @@ jobs:
         run: |
           set -euo pipefail
           grep -F '1bda3a1c-da77-4cd6-88fc-3c813dd37995' app/src/main/java/com/example/LifeScienceAcademyApplication.kt
-          grep -F 'OneSignalManager.login(currentUser.uid)' app/src/main/java/com/example/MainActivity.kt
+          grep -F 'currentUser?.uid?.let { OneSignalManager.login(it) } ?: OneSignalManager.logout()' app/src/main/java/com/example/MainActivity.kt
           grep -F 'OneSignalManager.logout()' app/src/main/java/com/example/MainActivity.kt
           grep -F 'OneSignal.Notifications.requestPermission(false)' app/src/main/java/com/example/ui/screens/ProfileComplianceScreen.kt
           grep -F 'android.permission.POST_NOTIFICATIONS' app/src/main/AndroidManifest.xml
