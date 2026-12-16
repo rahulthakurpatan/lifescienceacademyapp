@@ -82,6 +82,7 @@ import com.example.ui.theme.ThemeMode
 import com.example.viewmodel.AcademyViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import kotlinx.coroutines.launch
 
 private const val ROUTE_HOME = "home"
 private const val ROUTE_SYLLABUS = "syllabus"
