@@ -80,6 +80,7 @@ jobs:
           git -C "$RUNNER_TEMP/academy-source" checkout --detach FETCH_HEAD
           test "$(git -C "$RUNNER_TEMP/academy-source" rev-parse HEAD)" = "515c0be24d5d93864aa45fec11b8e8eb1e13e7ff"
 
+      # Trigger a fresh release build after correcting the 96-subunit catalogue audit.
       - name: Bundle and audit all 710 developed offline chapters
         run: |
           set -euo pipefail
