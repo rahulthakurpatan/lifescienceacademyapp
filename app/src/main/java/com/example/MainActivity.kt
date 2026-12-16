@@ -174,11 +174,7 @@ fun AppNavigation() {
     val reminderContext = LocalContext.current.applicationContext
     LaunchedEffect(currentUser?.uid) {
         // Keep OneSignal's external identity aligned with the authenticated Firebase account.
-        if (currentUser != null) {
-            OneSignalManager.login(currentUser.uid)
-        } else {
-            OneSignalManager.logout()
-        }
+        currentUser?.uid?.let { OneSignalManager.login(it) } ?: OneSignalManager.logout()
         StudyReminders.accountChanged(reminderContext)
         if (currentUser != null) showLogin = false
     }
