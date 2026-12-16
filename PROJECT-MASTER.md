@@ -3,7 +3,7 @@
 - Public guest access is limited to a dedicated DNA Replication sample-notes page with detailed teaching, original SVG diagrams, comparison tables and exam-style MCQs. It works without sign-in and remains outside the canonical curriculum manifest.
 - All 14 syllabus units and every catalogue chapter are Premium-only. A signed-in account without active verified entitlement remains locked. Direct reader routes repeat the same check. The legacy Unit 1 manifest/Room free flag is metadata only and must not grant access.
 - Keep Home/Syllabus/Search/Profile routes and study-first information architecture. Refresh the visual layer with light-first academic paper surfaces, teal accents, restrained glass-inspired floating navigation and top controls. Dense notes, figures and MCQs remain solid high-contrast surfaces. Preserve Botanical, Heritage, Royal, Maroon and optional Dark themes.
-- Sample content lives under app/src/main/assets/sample-notes/, outside assets/notes/manifest.json and the 709-chapter bundler.
+- Sample content lives under app/src/main/assets/sample-notes/, outside assets/notes/manifest.json and the 710-chapter bundler.
 - Limitation: premium HTML remains bundled as readable APK assets. The in-app gate restricts normal app access but does not prevent APK asset extraction; stronger protection requires separate entitlement-keyed encryption/delivery.
 
 # Life Science Academy — Project Master
@@ -40,8 +40,8 @@ Illustrative pricing only: INR 299 / 1.18 × 0.85 ≈ INR 215.38 before addition
 
 ## 3. Curriculum and offline content
 
-Source of truth: Academy website `index.html`, curriculum node maps and approved published chapter HTML, not AI Studio sample syllabus. Current pinned snapshot: `b24c3c72ef7455f4487995468bfabe7f8442f4ef`.
-Verified manifest: 14 units, 97 subunits, 723 unique nodes, 654 published HTML chapters, 69 pending. Source chapter bytes: 134,258,262. Pending nodes are explicitly labelled; never fabricate teaching content or mark them as published.
+Source of truth: Academy website `index.html`, curriculum node maps and approved published chapter HTML, not AI Studio sample syllabus. Current pinned snapshot: `515c0be24d5d93864aa45fec11b8e8eb1e13e7ff`.
+Verified active manifest: 14 units, 96 subunits, 710 unique developed/published chapters, 0 pending nodes. Undeveloped nodes are excluded from the app catalog and active curriculum navigation; never fabricate teaching content or mark unfinished work as published.
 
 | Unit | Title |
 |---|---|
@@ -61,7 +61,7 @@ Verified manifest: 14 units, 97 subunits, 723 unique nodes, 654 published HTML c
 | 14 | Methods in Biology |
 
 - `app/src/main/assets/notes/manifest.json`: mapped catalog. Canonical node ID e.g. 1.A.01; storage chapterId e.g. 1_A_01 for existing Firestore ID compatibility. Preserve identity/order across updates.
-- `tools/bundle_academy.py`: copies exact linked published HTML from pinned Academy checkout at CI build time; verifies counts, file existence, HTML and SHA-256; writes bundle audit.
+- `tools/bundle_academy.py`: copies exact linked published HTML from pinned Academy checkout at CI build time; requires 710 published nodes and rejects any pending or asset-less catalog entry; verifies counts, file existence, HTML and SHA-256; writes bundle audit.
 - `BundledNotesHydrator` and Room schema v2 replace old catalog; chapter HTML loaded from packaged assets on demand rather than copying all into Room. Current search covers catalog metadata, not all chapter body text.
 - No runtime website or syllabus sync required for offline reading. Retain this invariant. New content is delivered by a new APK/AAB update; update the manifest, source pin, validation counts and database catalog migration/version strategy together. Current build still depends on GitHub at build time.
 - Preserve SVG, scientific tables, equations, questions and revision material. Test actual WebView rendering and interactive content; JavaScript is disabled by design in the offline reader, so website-specific JS behaviour is not automatically supported.
