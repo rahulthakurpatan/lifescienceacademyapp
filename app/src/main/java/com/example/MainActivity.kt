@@ -55,6 +55,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -78,6 +79,7 @@ import com.example.auth.signOutSafely
 import com.example.data.local.UserPreferencesRepository
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.ChapterReaderScreen
+import com.example.ui.screens.IntroVideoScreen
 import com.example.ui.screens.HomeDashboardScreen
 import com.example.ui.screens.ProfileComplianceScreen
 import com.example.ui.screens.SearchScreen
@@ -93,6 +95,7 @@ import com.example.ui.theme.ThemeMode
 import com.example.viewmodel.AcademyViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import kotlinx.coroutines.launch
 
 private const val ROUTE_HOME = "home"
 private const val ROUTE_SYLLABUS = "syllabus"
@@ -143,8 +146,21 @@ class MainActivity : ComponentActivity() {
             val readerPrefs by prefsRepo.preferencesFlow.collectAsStateWithLifecycle(
                 initialValue = com.example.data.local.ReaderPreferences()
             )
+            val introSeen by produceState<Boolean?>(initialValue = null, prefsRepo) {
+                prefsRepo.hasSeenIntroFlow.collect { value = it }
+            }
+            val introScope = rememberCoroutineScope()
             LifeScienceAcademyTheme(themeMode = readerPrefs.themeMode) {
-                AppNavigation()
+                when (introSeen) {
+                    null -> Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) { CircularProgressIndicator() }
+                    false -> IntroVideoScreen(
+                        onFinished = { introScope.launch { prefsRepo.markIntroSeen() } }
+                    )
+                    true -> AppNavigation()
+                }
             }
         }
     }

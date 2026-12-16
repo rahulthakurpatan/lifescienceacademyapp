@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -33,6 +34,15 @@ class UserPreferencesRepository(context: Context) {
         val DAILY_GOAL = intPreferencesKey("local_daily_goal")
         val READER_FONT_SCALE = intPreferencesKey("reader_font_scale")
         val RECENT_SEARCHES = stringPreferencesKey("recent_searches")
+        val HAS_SEEN_INTRO = booleanPreferencesKey("has_seen_intro_video")
+    }
+
+    val hasSeenIntroFlow: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[Keys.HAS_SEEN_INTRO] ?: false
+    }
+
+    suspend fun markIntroSeen() {
+        dataStore.edit { it[Keys.HAS_SEEN_INTRO] = true }
     }
 
     val preferencesFlow: Flow<ReaderPreferences> = dataStore.data.map { prefs ->
