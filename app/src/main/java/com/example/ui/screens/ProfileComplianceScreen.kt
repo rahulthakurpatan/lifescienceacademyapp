@@ -177,7 +177,7 @@ fun ProfileComplianceScreen(
                             }
                         ) {
                             Text(
-                                text = if (hasPro) "PRO SCHOLAR · ALL 14 UNITS" else "FREE PLAN · UNIT 1 UNLOCKED",
+                                text = if (hasPro) "PRO SCHOLAR · ALL 14 UNITS" else "FREE SAMPLE · DNA REPLICATION",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (hasPro) {
                                     MaterialTheme.colorScheme.onPrimaryContainer
