@@ -141,6 +141,7 @@ jobs:
     name: Sign with existing permanent owner certificate
     needs: build
     if: github.ref == 'refs/heads/release/v4.5-production' || github.ref == 'refs/heads/development/payu-signed-pilot'
+    # Keep signing on the environment-approved development branch; environment protection remains enabled.
     environment: spark-release
     runs-on: ubuntu-latest
     timeout-minutes: 15
