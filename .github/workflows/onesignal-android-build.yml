@@ -1,10 +1,11 @@
-name: Life Science Academy 4.4 full-course permanent-signed APK
+name: Life Science Academy 4.5 full-course permanent-signed APK
 
 on:
   workflow_dispatch:
   push:
     branches:
       - development/payu-signed-pilot
+      - release/v4.5-production
     paths:
       - '.github/workflows/onesignal-android-build.yml'
       - 'app/build.gradle.kts'
@@ -18,12 +19,12 @@ permissions:
   actions: read
 
 concurrency:
-  group: lsa-4-3-owner-build
+  group: lsa-4-5-production
   cancel-in-progress: false
 
 jobs:
   build:
-    name: Bundle full Academy course and build unsigned candidate
+    name: Bundle full Academy course and build 4.5 candidate
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -100,29 +101,29 @@ jobs:
       - name: Run entitlement regression tests
         run: node --test functions/*.test.js backend/payu-links/*.test.mjs
 
-      - name: Build non-debuggable PayU 4.4 candidate
+      - name: Build non-debuggable PayU 4.5 candidate
         run: |
           set -euo pipefail
           gradle :app:assembleSparkCandidate -PpayuLinks=true -PpayuOrigin=https://lsa-payu-links.rahulyouthakuryou.workers.dev --no-daemon --no-configuration-cache --stacktrace
           mkdir -p unsigned
           mapfile -t apks < <(find app/build/outputs/apk/sparkCandidate -type f -name '*.apk')
           test "${#apks[@]}" -eq 1
-          cp "${apks[0]}" unsigned/LSA-4.4-unsigned.apk
+          cp "${apks[0]}" unsigned/LSA-4.5-unsigned.apk
           tools="$ANDROID_HOME/build-tools/36.0.0"
-          "$tools/aapt" dump badging unsigned/LSA-4.4-unsigned.apk | tee "$RUNNER_TEMP/badging.txt"
-          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='19' versionName='4.4'" "$RUNNER_TEMP/badging.txt"
+          "$tools/aapt" dump badging unsigned/LSA-4.5-unsigned.apk | tee "$RUNNER_TEMP/badging.txt"
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='20' versionName='4.5'" "$RUNNER_TEMP/badging.txt"
           ! grep -F "application-debuggable" "$RUNNER_TEMP/badging.txt"
-          if "$tools/apksigner" verify unsigned/LSA-4.4-unsigned.apk; then
+          if "$tools/apksigner" verify unsigned/LSA-4.5-unsigned.apk; then
             echo "Candidate must be unsigned before protected signing job"
             exit 1
           fi
           cp academy-bundle-audit.json unsigned/
-          (cd unsigned && sha256sum LSA-4.4-unsigned.apk > LSA-4.4-unsigned.apk.sha256)
-          cat unsigned/LSA-4.4-unsigned.apk.sha256
+          (cd unsigned && sha256sum LSA-4.5-unsigned.apk > LSA-4.5-unsigned.apk.sha256)
+          cat unsigned/LSA-4.5-unsigned.apk.sha256
 
       - uses: actions/upload-artifact@v4
         with:
-          name: lsa-4.4-full-course-unsigned
+          name: lsa-4.5-full-course-unsigned
           path: unsigned/
           if-no-files-found: error
           retention-days: 3
@@ -130,14 +131,14 @@ jobs:
   sign:
     name: Sign with existing permanent owner certificate
     needs: build
-    if: github.ref == 'refs/heads/development/payu-signed-pilot'
+    if: github.ref == 'refs/heads/release/v4.5-production' || github.ref == 'refs/heads/development/payu-signed-pilot'
     environment: spark-release
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: lsa-4.4-full-course-unsigned
+          name: lsa-4.5-full-course-unsigned
           path: unsigned
 
       - name: Install Android signing tools
@@ -148,12 +149,12 @@ jobs:
       - name: Verify candidate digest and identity
         run: |
           set -euo pipefail
-          apk="$(find unsigned -type f -name 'LSA-4.4-unsigned.apk' -print -quit)"
+          apk="$(find unsigned -type f -name 'LSA-4.5-unsigned.apk' -print -quit)"
           test -n "$apk"
-          (cd "$(dirname "$apk")" && sha256sum -c LSA-4.4-unsigned.apk.sha256)
+          (cd "$(dirname "$apk")" && sha256sum -c LSA-4.5-unsigned.apk.sha256)
           tools="$ANDROID_HOME/build-tools/36.0.0"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
-          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='19' versionName='4.4'" "$RUNNER_TEMP/badging.txt"
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='20' versionName='4.5'" "$RUNNER_TEMP/badging.txt"
           ! grep -F "application-debuggable" "$RUNNER_TEMP/badging.txt"
           if "$tools/apksigner" verify "$apk"; then exit 1; fi
           mkdir -p "$RUNNER_TEMP/signing"
@@ -174,21 +175,21 @@ jobs:
           unset KEY_B64
           tools="$ANDROID_HOME/build-tools/36.0.0"
           mkdir -p signed
-          "$tools/apksigner" sign --ks "$key" --ks-key-alias upload --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out signed/Life-Science-Academy-4.4.apk "$RUNNER_TEMP/signing/aligned.apk"
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias upload --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out signed/Life-Science-Academy-4.5.apk "$RUNNER_TEMP/signing/aligned.apk"
           unset STORE_PASS KEY_PASS
-          "$tools/apksigner" verify --verbose --print-certs signed/Life-Science-Academy-4.4.apk | tee "$RUNNER_TEMP/signature.txt"
+          "$tools/apksigner" verify --verbose --print-certs signed/Life-Science-Academy-4.5.apk | tee "$RUNNER_TEMP/signature.txt"
           grep -Fqi 'Signer #1 certificate SHA-256 digest: 5f3de6e48180dd0a45fc71bba02e0ca9dadd10467bfba12de6d66616d4063490' "$RUNNER_TEMP/signature.txt"
           grep -Fq 'Verified using v2 scheme (APK Signature Scheme v2): true' "$RUNNER_TEMP/signature.txt"
           grep -Fq 'Verified using v3 scheme (APK Signature Scheme v3): true' "$RUNNER_TEMP/signature.txt"
-          "$tools/aapt" dump badging signed/Life-Science-Academy-4.4.apk > "$RUNNER_TEMP/signed-badging.txt"
-          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='19' versionName='4.4'" "$RUNNER_TEMP/signed-badging.txt"
+          "$tools/aapt" dump badging signed/Life-Science-Academy-4.5.apk > "$RUNNER_TEMP/signed-badging.txt"
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='20' versionName='4.5'" "$RUNNER_TEMP/signed-badging.txt"
           ! grep -F "application-debuggable" "$RUNNER_TEMP/signed-badging.txt"
           cp unsigned/academy-bundle-audit.json signed/
-          sha256sum signed/Life-Science-Academy-4.4.apk
+          sha256sum signed/Life-Science-Academy-4.5.apk
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: lsa-4.4-full-course-permanent-signed
+          name: lsa-4.5-full-course-permanent-signed
           path: signed/
           if-no-files-found: error
           retention-days: 7
