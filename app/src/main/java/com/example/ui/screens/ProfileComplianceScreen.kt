@@ -55,6 +55,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -600,6 +602,7 @@ private fun ReminderPreference() {
 
 @Composable
 private fun PushNotificationPreference() {
+    val notificationScope = rememberCoroutineScope()
     ScholarPaperCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -610,7 +613,7 @@ private fun PushNotificationPreference() {
                 "Receive important course updates and study announcements. You can change this anytime in Android notification settings.",
                 style = MaterialTheme.typography.bodySmall
             )
-            TextButton(onClick = { OneSignal.Notifications.requestPermission(false) }) {
+            TextButton(onClick = { notificationScope.launch { OneSignal.Notifications.requestPermission(false) } }) {
                 Text("Enable push notifications")
             }
         }
