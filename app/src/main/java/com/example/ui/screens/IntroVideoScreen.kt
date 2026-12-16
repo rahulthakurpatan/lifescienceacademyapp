@@ -11,9 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,12 +29,11 @@ import com.example.R
 fun IntroVideoScreen(onFinished: () -> Unit) {
     val context = LocalContext.current
     val finished = rememberSaveable { mutableStateOf(false) }
-    val currentOnFinished by rememberUpdatedState(onFinished)
     val finishOnce = remember {
         {
             if (!finished.value) {
                 finished.value = true
-                currentOnFinished()
+                onFinished()
             }
         }
     }
