@@ -1,6 +1,6 @@
 {
-  "bundleVersion": 3,
-  "sourceCommit": "cc9e0c974ee781d069c0fc9548dff417e80e652c",
+  "bundleVersion": 4,
+  "sourceCommit": "515c0be24d5d93864aa45fec11b8e8eb1e13e7ff",
   "defaultGithubPagesUrl": "",
   "units": [
     {
@@ -7388,94 +7388,10 @@
               "title": "Adsorption and Chromatographic Purification",
               "summary": "Adsorption isotherms, ion exchange, affinity, size exclusion, hydrophobic interaction and reverse-phase chromatography, capacity, breakthrough and resolution.",
               "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
+              "assetPath": "notes/academy/adsorption-and-chromatographic-purification.html",
+              "sourcePath": "adsorption-and-chromatographic-purification.html",
               "remoteRelativePath": "",
-              "publicationStatus": "pending"
-            },
-            {
-              "chapterId": "12_F_05",
-              "nodeId": "12.F.05",
-              "title": "Product Concentration, Crystallisation and Drying",
-              "summary": "Evaporation, concentration, crystallisation, moisture removal, drying kinetics, spray, freeze and fluidised-bed drying, stability and formulation.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
-              "remoteRelativePath": "",
-              "publicationStatus": "pending"
-            },
-            {
-              "chapterId": "12_F_06",
-              "nodeId": "12.F.06",
-              "title": "Integrated Downstream Process Design and Recovery Analysis",
-              "summary": "Select and sequence separation operations using flow sheets, mass balance, percentage recovery, purification fold, specific activity, cumulative yield, purity, quality and economics.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
-              "remoteRelativePath": "",
-              "publicationStatus": "pending"
-            }
-          ]
-        },
-        {
-          "subunitId": "12.G",
-          "code": "12.G",
-          "title": "Bioprocess Plant Design",
-          "chapters": [
-            {
-              "chapterId": "12_G_01",
-              "nodeId": "12.G.01",
-              "title": "Fundamentals of Bioprocess Plant Design and Process Flow Sheets",
-              "summary": "Design basis, production capacity, process selection, block and process flow diagrams, piping and instrumentation concepts and integrated balances.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
-              "remoteRelativePath": "",
-              "publicationStatus": "pending"
-            },
-            {
-              "chapterId": "12_G_02",
-              "nodeId": "12.G.02",
-              "title": "Bioprocess Equipment Selection and Engineering Specifications",
-              "summary": "Bioreactors, tanks, pumps, compressors, heat exchangers, filters, centrifuges, membranes, columns, dryers, materials, sizing and utilities.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
-              "remoteRelativePath": "",
-              "publicationStatus": "pending"
-            },
-            {
-              "chapterId": "12_G_03",
-              "nodeId": "12.G.03",
-              "title": "Bioreactor Scale-Up and Scale-Down Principles",
-              "summary": "Laboratory, pilot and industrial scales, geometric similarity, dimensionless numbers, power per volume, tip speed, mixing and oxygen transfer criteria, gradients and scale-down models.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
-              "remoteRelativePath": "",
-              "publicationStatus": "pending"
-            },
-            {
-              "chapterId": "12_G_04",
-              "nodeId": "12.G.04",
-              "title": "Scale-Up of Downstream Processing and Integrated Operations",
-              "summary": "Industrial centrifugation and filtration, membrane area, column scale-up, residence time, drying, recovery, bottlenecks and upstream–downstream coordination.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
-              "remoteRelativePath": "",
-              "publicationStatus": "pending"
-            },
-            {
-              "chapterId": "12_G_05",
-              "nodeId": "12.G.05",
-              "title": "Plant Layout, Process Control, Safety and Economic Evaluation",
-              "summary": "Facility layout, utilities, sensors, process instrumentation, feedback and PID concepts, GMP, quality assurance, biosafety, waste management, investment, costs and feasibility.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
-              "remoteRelativePath": "",
-              "publicationStatus": "pending"
+              "publicationStatus": "published"
             }
           ]
         },
@@ -7484,39 +7400,6 @@
           "code": "12.H",
           "title": "Metabolic Engineering and Synthetic Biology",
           "chapters": [
-            {
-              "chapterId": "12_H_01",
-              "nodeId": "12.H.01",
-              "title": "Foundations of Metabolic Engineering and Pathway Regulation",
-              "summary": "Metabolic networks, pathway regulation, feedback inhibition, precursor availability, bottlenecks, pathway competition, resource allocation and engineering objectives.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
-              "remoteRelativePath": "",
-              "publicationStatus": "pending"
-            },
-            {
-              "chapterId": "12_H_02",
-              "nodeId": "12.H.02",
-              "title": "Metabolic Flux Analysis and Pathway Optimisation",
-              "summary": "Stoichiometric networks, isotope-based flux analysis, flux balance analysis, metabolic control analysis, constraints, theoretical yields and production trade-offs.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
-              "remoteRelativePath": "",
-              "publicationStatus": "pending"
-            },
-            {
-              "chapterId": "12_H_03",
-              "nodeId": "12.H.03",
-              "title": "Metabolic Pathway Engineering and Industrial Cell Factories",
-              "summary": "Pathway modification principles, metabolic redirection, expression regulation, cofactor balance, heterologous pathways, systems-level approaches and benign products such as organic acids, amino acids and bioplastics.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
-              "remoteRelativePath": "",
-              "publicationStatus": "pending"
-            },
             {
               "chapterId": "12_H_04",
               "nodeId": "12.H.04",
@@ -7527,17 +7410,6 @@
               "sourcePath": "synthetic-biology-biological-parts-and-genetic-circuit-design.html",
               "remoteRelativePath": "",
               "publicationStatus": "published"
-            },
-            {
-              "chapterId": "12_H_05",
-              "nodeId": "12.H.05",
-              "title": "Integrated Synthetic Biology Applications and Responsible Biomanufacturing",
-              "summary": "Synthetic metabolic pathways, cell-free systems, biological materials, sustainable manufacturing, validation, metabolic burden, genetic stability, containment, bioethics and biosafety.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
-              "remoteRelativePath": "",
-              "publicationStatus": "pending"
             }
           ]
         }
@@ -7893,17 +7765,6 @@
           "title": "Marine Biotechnology",
           "chapters": [
             {
-              "chapterId": "13_E_01",
-              "nodeId": "13.E.01",
-              "title": "Oceanography and Marine Environmental Foundations",
-              "summary": "Physical, chemical and biological oceanography, salinity, temperature, pressure, currents, tides, stratification, upwelling, dissolved oxygen and marine ecological zones.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
-              "remoteRelativePath": "",
-              "publicationStatus": "pending"
-            },
-            {
               "chapterId": "13_E_02",
               "nodeId": "13.E.02",
               "title": "Marine Organisms, Biology and Behaviour",
@@ -7913,17 +7774,6 @@
               "sourcePath": "marine-organisms-biology-and-behaviour.html",
               "remoteRelativePath": "",
               "publicationStatus": "published"
-            },
-            {
-              "chapterId": "13_E_03",
-              "nodeId": "13.E.03",
-              "title": "Marine Resource Assessment and Population Protection",
-              "summary": "Marine bioresources, biodiversity uses, fish-stock concepts, abundance and population assessment, sampling, sustainable harvest, habitat protection and marine conservation.",
-              "estimatedMinutes": 0,
-              "assetPath": "",
-              "sourcePath": "",
-              "remoteRelativePath": "",
-              "publicationStatus": "pending"
             },
             {
               "chapterId": "13_E_04",
