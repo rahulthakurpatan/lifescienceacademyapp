@@ -19,7 +19,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: lsa-4-5-production
+  group: lsa-4-5-play-release
   cancel-in-progress: false
 
 jobs:
