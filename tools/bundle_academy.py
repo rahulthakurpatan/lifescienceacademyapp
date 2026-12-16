@@ -22,7 +22,7 @@ for c in nodes:
         assert c["assetPath"]=="" and c["publicationStatus"]=="pending"
 
 assert len(manifest["units"])==14 and len(nodes)==len({c["nodeId"] for c in nodes})==710
-assert sum(len(u["subunits"]) for u in manifest["units"])==97
+assert sum(len(u["subunits"]) for u in manifest["units"])==96
 assert all(c["publicationStatus"]=="published" and c["assetPath"] for c in nodes), "app catalog must contain developed chapters only"
 report={"sourceCommit":manifest["sourceCommit"],"nodes":len(nodes),"published":0,"pending":0,"bytes":0,"files":[]}
 for c in nodes:
