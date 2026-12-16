@@ -45,6 +45,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -71,6 +72,7 @@ import com.example.data.local.UserPreferencesRepository
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.ChapterReaderScreen
 import com.example.ui.screens.HomeDashboardScreen
+import com.example.ui.screens.IntroVideoScreen
 import com.example.ui.screens.ProfileComplianceScreen
 import com.example.ui.screens.SearchScreen
 import com.example.ui.screens.SubscriptionPaywallSheet
@@ -117,8 +119,21 @@ class MainActivity : ComponentActivity() {
             val readerPrefs by prefsRepo.preferencesFlow.collectAsStateWithLifecycle(
                 initialValue = com.example.data.local.ReaderPreferences()
             )
+            val hasSeenIntro by produceState<Boolean?>(initialValue = null, prefsRepo) {
+                prefsRepo.hasSeenIntroFlow.collect { value = it }
+            }
+            val scope = rememberCoroutineScope()
+
             LifeScienceAcademyTheme(themeMode = readerPrefs.themeMode) {
-                AppNavigation()
+                when (hasSeenIntro) {
+                    null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                    false -> IntroVideoScreen(
+                        onFinished = { scope.launch { prefsRepo.markIntroSeen() } }
+                    )
+                    true -> AppNavigation()
+                }
             }
         }
     }
