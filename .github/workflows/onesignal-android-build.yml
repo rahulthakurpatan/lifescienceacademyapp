@@ -76,11 +76,11 @@ jobs:
           set -euo pipefail
           git init "$RUNNER_TEMP/academy-source"
           git -C "$RUNNER_TEMP/academy-source" remote add origin https://github.com/rahulthakurpatan/lifescienceacademy.git
-          git -C "$RUNNER_TEMP/academy-source" fetch --depth 1 origin cc9e0c974ee781d069c0fc9548dff417e80e652c
+          git -C "$RUNNER_TEMP/academy-source" fetch --depth 1 origin 515c0be24d5d93864aa45fec11b8e8eb1e13e7ff
           git -C "$RUNNER_TEMP/academy-source" checkout --detach FETCH_HEAD
-          test "$(git -C "$RUNNER_TEMP/academy-source" rev-parse HEAD)" = "cc9e0c974ee781d069c0fc9548dff417e80e652c"
+          test "$(git -C "$RUNNER_TEMP/academy-source" rev-parse HEAD)" = "515c0be24d5d93864aa45fec11b8e8eb1e13e7ff"
 
-      - name: Bundle and audit all published offline chapters
+      - name: Bundle and audit all 710 developed offline chapters
         run: |
           set -euo pipefail
           python3 tools/bundle_academy.py "$RUNNER_TEMP/academy-source"
@@ -89,9 +89,9 @@ jobs:
           m=json.loads(pathlib.Path("app/src/main/assets/notes/manifest.json").read_text())
           a=json.loads(pathlib.Path("academy-bundle-audit.json").read_text())
           assert len(m["units"]) == 14
-          assert a["nodes"] == 723 and a["published"] == 709 and a["pending"] == 14
-          assert len(a["files"]) == 709
-          assert len({x["nodeId"] for x in a["files"]}) == 709
+          assert a["nodes"] == 710 and a["published"] == 710 and a["pending"] == 0
+          assert len(a["files"]) == 710
+          assert len({x["nodeId"] for x in a["files"]}) == 710
           assert all(pathlib.Path("app/src/main/assets", x["path"]).is_file() for x in a["files"])
           print("COURSE AUDIT PASS:", {k:a[k] for k in ("nodes","published","pending","bytes")})
           PY
