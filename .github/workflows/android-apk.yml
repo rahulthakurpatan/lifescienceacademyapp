@@ -5,6 +5,7 @@ on:
     branches-ignore:
       - release/spark-production
       - development/payu-signed-pilot
+      - release/v4.5-production
     paths:
       - '.github/workflows/android-apk.yml'
       - 'app/**'
