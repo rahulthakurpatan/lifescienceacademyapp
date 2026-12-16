@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Switch
 import com.example.reminders.StudyReminders
+import com.onesignal.OneSignal
 import com.example.ui.components.PremiumPriceChip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -201,6 +202,9 @@ fun ProfileComplianceScreen(
         }
         if (uiState.signedIn) item {
             ReminderPreference()
+        }
+        item {
+            PushNotificationPreference()
         }
         // 2. Subscription Management (Google Play Billing)
         item {
@@ -589,6 +593,26 @@ private fun ReminderPreference() {
                 runCatching { context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                     .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) }
             }) { Text("Android notification settings") }
+        }
+    }
+}
+
+
+@Composable
+private fun PushNotificationPreference() {
+    ScholarPaperCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("Life Science Academy notifications", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Receive important course updates and study announcements. You can change this anytime in Android notification settings.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            TextButton(onClick = { OneSignal.Notifications.requestPermission(false) }) {
+                Text("Enable push notifications")
+            }
         }
     }
 }
