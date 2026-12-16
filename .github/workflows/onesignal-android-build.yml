@@ -19,7 +19,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: lsa-4-5-play-release
+  group: lsa-4-5-payu-release
   cancel-in-progress: false
 
 jobs:
@@ -110,10 +110,10 @@ jobs:
       - name: Run billing and backend regression tests
         run: node --test functions/*.test.js backend/payu-links/*.test.mjs
 
-      - name: Build non-debuggable Google Play 4.5 candidate
+      - name: Build non-debuggable PayU redirect 4.5 candidate
         run: |
           set -euo pipefail
-          gradle :app:assembleSparkCandidate -PreleaseVersionCode=20 -PreleaseVersionName=4.5 --no-daemon --no-configuration-cache --stacktrace
+          gradle :app:assembleSparkCandidate -PpayuLinks=true -PpayuOrigin=https://lsa-payu-links.rahulyouthakuryou.workers.dev -PreleaseVersionCode=20 -PreleaseVersionName=4.5 --no-daemon --no-configuration-cache --stacktrace
           mkdir -p unsigned
           mapfile -t apks < <(find app/build/outputs/apk/sparkCandidate -type f -name '*.apk')
           test "${#apks[@]}" -eq 1
