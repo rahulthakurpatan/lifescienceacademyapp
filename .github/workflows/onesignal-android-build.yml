@@ -98,13 +98,22 @@ jobs:
           print("COURSE AUDIT PASS:", {k:a[k] for k in ("nodes","published","pending","bytes")})
           PY
 
-      - name: Run entitlement regression tests
-        run: node --test functions/*.test.js backend/payu-links/*.test.mjs
-
-      - name: Build non-debuggable PayU 4.5 candidate
+      - name: Audit OneSignal release wiring
         run: |
           set -euo pipefail
-          gradle :app:assembleSparkCandidate -PpayuLinks=true -PpayuOrigin=https://lsa-payu-links.rahulyouthakuryou.workers.dev --no-daemon --no-configuration-cache --stacktrace
+          grep -F '1bda3a1c-da77-4cd6-88fc-3c813dd37995' app/src/main/java/com/example/LifeScienceAcademyApplication.kt
+          grep -F 'OneSignalManager.login(currentUser.uid)' app/src/main/java/com/example/MainActivity.kt
+          grep -F 'OneSignalManager.logout()' app/src/main/java/com/example/MainActivity.kt
+          grep -F 'OneSignal.Notifications.requestPermission(false)' app/src/main/java/com/example/ui/screens/ProfileComplianceScreen.kt
+          grep -F 'android.permission.POST_NOTIFICATIONS' app/src/main/AndroidManifest.xml
+
+      - name: Run billing and backend regression tests
+        run: node --test functions/*.test.js backend/payu-links/*.test.mjs
+
+      - name: Build non-debuggable Google Play 4.5 candidate
+        run: |
+          set -euo pipefail
+          gradle :app:assembleSparkCandidate -PreleaseVersionCode=20 -PreleaseVersionName=4.5 --no-daemon --no-configuration-cache --stacktrace
           mkdir -p unsigned
           mapfile -t apks < <(find app/build/outputs/apk/sparkCandidate -type f -name '*.apk')
           test "${#apks[@]}" -eq 1
