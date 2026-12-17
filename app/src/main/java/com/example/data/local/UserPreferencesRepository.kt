@@ -35,6 +35,7 @@ class UserPreferencesRepository(context: Context) {
         val READER_FONT_SCALE = intPreferencesKey("reader_font_scale")
         val RECENT_SEARCHES = stringPreferencesKey("recent_searches")
         val HAS_SEEN_INTRO = booleanPreferencesKey("has_seen_intro_video")
+        val HAS_SEEN_TESTIMONIALS = booleanPreferencesKey("has_seen_testimonials")
     }
 
     val hasSeenIntroFlow: Flow<Boolean> = dataStore.data.map { prefs ->
@@ -43,6 +44,22 @@ class UserPreferencesRepository(context: Context) {
 
     suspend fun markIntroSeen() {
         dataStore.edit { it[Keys.HAS_SEEN_INTRO] = true }
+    }
+
+    // Existing installs default to "seen"; only the first intro completion queues this new screen.
+    val hasSeenTestimonialsFlow: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[Keys.HAS_SEEN_TESTIMONIALS] ?: true
+    }
+
+    suspend fun completeIntroAndQueueTestimonials() {
+        dataStore.edit { prefs ->
+            prefs[Keys.HAS_SEEN_INTRO] = true
+            prefs[Keys.HAS_SEEN_TESTIMONIALS] = false
+        }
+    }
+
+    suspend fun markTestimonialsSeen() {
+        dataStore.edit { it[Keys.HAS_SEEN_TESTIMONIALS] = true }
     }
 
     val preferencesFlow: Flow<ReaderPreferences> = dataStore.data.map { prefs ->
