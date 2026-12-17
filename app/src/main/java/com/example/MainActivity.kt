@@ -80,6 +80,7 @@ import com.example.data.local.UserPreferencesRepository
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.ChapterReaderScreen
 import com.example.ui.screens.IntroVideoScreen
+import com.example.ui.screens.TestimonialsScreen
 import com.example.ui.screens.HomeDashboardScreen
 import com.example.ui.screens.ProfileComplianceScreen
 import com.example.ui.screens.SearchScreen
@@ -149,17 +150,27 @@ class MainActivity : ComponentActivity() {
             val introSeen by produceState<Boolean?>(initialValue = null, prefsRepo) {
                 prefsRepo.hasSeenIntroFlow.collect { value = it }
             }
+            val testimonialsSeen by produceState<Boolean?>(initialValue = null, prefsRepo) {
+                prefsRepo.hasSeenTestimonialsFlow.collect { value = it }
+            }
             val introScope = rememberCoroutineScope()
             LifeScienceAcademyTheme(themeMode = readerPrefs.themeMode) {
-                when (introSeen) {
-                    null -> Box(
+                when {
+                    introSeen == null || (introSeen == true && testimonialsSeen == null) -> Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) { CircularProgressIndicator() }
-                    false -> IntroVideoScreen(
-                        onFinished = { introScope.launch { prefsRepo.markIntroSeen() } }
+                    introSeen == false -> IntroVideoScreen(
+                        onFinished = {
+                            introScope.launch { prefsRepo.completeIntroAndQueueTestimonials() }
+                        }
                     )
-                    true -> AppNavigation()
+                    testimonialsSeen == false -> TestimonialsScreen(
+                        onContinue = {
+                            introScope.launch { prefsRepo.markTestimonialsSeen() }
+                        }
+                    )
+                    else -> AppNavigation()
                 }
             }
         }
