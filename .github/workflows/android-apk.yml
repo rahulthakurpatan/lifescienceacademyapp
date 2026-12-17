@@ -75,7 +75,7 @@ jobs:
         run: |
           git init "$RUNNER_TEMP/academy-source"
           git -C "$RUNNER_TEMP/academy-source" remote add origin https://github.com/rahulthakurpatan/lifescienceacademy.git
-          git -C "$RUNNER_TEMP/academy-source" fetch --depth 1 origin b24c3c72ef7455f4487995468bfabe7f8442f4ef
+          git -C "$RUNNER_TEMP/academy-source" fetch --depth 1 origin 515c0be24d5d93864aa45fec11b8e8eb1e13e7ff
           git -C "$RUNNER_TEMP/academy-source" checkout --detach FETCH_HEAD
           python3 tools/bundle_academy.py "$RUNNER_TEMP/academy-source"
       - name: Test annual entitlement logic
