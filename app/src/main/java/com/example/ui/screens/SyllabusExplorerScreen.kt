@@ -46,6 +46,8 @@ import com.example.ui.components.OfflineReadyChip
 import com.example.ui.components.ProLockPill
 import com.example.ui.components.ScholarPaperCard
 import com.example.ui.components.UnitCodeBadge
+import com.example.ui.components.UnitThumbnail
+import com.example.ui.components.unitShortDescription
 import com.example.viewmodel.ChapterWithProgress
 import com.example.viewmodel.UnitWithProgress
 
@@ -132,6 +134,10 @@ private fun UnitAccordionCard(
             .testTag("syllabus_unit_${unit.unitId}")
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
+            UnitThumbnail(
+                unitId = unit.unitId,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp).clickable(onClick = onToggleExpand)
+            )
             // Unit Header Row
             Row(
                 modifier = Modifier
@@ -163,6 +169,13 @@ private fun UnitAccordionCard(
                         text = unit.title,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = unitShortDescription(unit.unitId),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

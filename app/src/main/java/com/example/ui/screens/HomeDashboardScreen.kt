@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
 import com.example.ui.components.PremiumPriceChip
+import com.example.ui.components.UnitThumbnail
+import com.example.ui.components.unitShortDescription
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -526,6 +528,7 @@ private fun UnitMasteryTile(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            UnitThumbnail(unitId = unitProgress.unit.unitId, modifier = Modifier.fillMaxWidth())
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -538,6 +541,14 @@ private fun UnitMasteryTile(
                 text = unitProgress.unit.shortTitle,
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                minLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = unitShortDescription(unitProgress.unit.unitId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 minLines = 2,
                 overflow = TextOverflow.Ellipsis

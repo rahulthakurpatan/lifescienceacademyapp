@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 
 private data class StudentProfile(
-    val name: String,
+    val name: String?,
     val exam: String
 )
 
@@ -48,18 +48,27 @@ private val testimonialPages = listOf(
     listOf(
         StudentProfile("Aman Chadar", "CSIR NET Aspirant"),
         StudentProfile("Madhuri Gupta", "MP SET Aspirant"),
+        StudentProfile(null, "Awaiting verified student feedback")
+    ),
+    listOf(
         StudentProfile("Swaji Joshi", "UP SET Aspirant"),
-        StudentProfile("Kapil Verma", "CSIR NET Aspirant")
+        StudentProfile("Kapil Verma", "CSIR NET Aspirant"),
+        StudentProfile(null, "Awaiting verified student feedback")
     ),
     listOf(
         StudentProfile("Sneha Pandey", "CSIR NET Aspirant"),
         StudentProfile("Reena Thakur", "Kerala SET Aspirant"),
-        StudentProfile("Sourabh Singh Thakur", "MP SET Aspirant")
+        StudentProfile(null, "Awaiting verified student feedback")
     ),
     listOf(
+        StudentProfile("Sourabh Singh Thakur", "MP SET Aspirant"),
         StudentProfile("Siddhi Thakur", "CSIR NET Aspirant"),
+        StudentProfile(null, "Awaiting verified student feedback")
+    ),
+    listOf(
         StudentProfile("Aparna Mishra", "CG SET Aspirant"),
-        StudentProfile("Deepak Chandel", "AP SET Aspirant")
+        StudentProfile("Deepak Chandel", "AP SET Aspirant"),
+        StudentProfile(null, "Awaiting verified student feedback")
     )
 )
 
@@ -213,7 +222,7 @@ private fun StudentFeedbackCard(student: StudentProfile) {
                 modifier = Modifier.padding(top = 7.dp, bottom = 7.dp)
             )
             Text(
-                text = student.name,
+                text = student.name ?: "Student review pending",
                 style = MaterialTheme.typography.titleSmall,
                 color = academyGreen,
                 fontWeight = FontWeight.SemiBold,
