@@ -20,7 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -39,50 +39,84 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
 
-private data class StudentProfile(
-    val name: String?,
-    val exam: String
+private data class StudentTestimonial(
+    val name: String,
+    val exam: String,
+    val feedback: String
 )
 
 private val testimonialPages = listOf(
     listOf(
-        StudentProfile("Aman Chadar", "CSIR NET Aspirant"),
-        StudentProfile("Madhuri Gupta", "MP SET Aspirant"),
-        StudentProfile(null, "Awaiting verified student feedback")
+        StudentTestimonial(
+            "Aman Chadar",
+            "CSIR NET Aspirant",
+            "Life Science Academy provides clear, well-organized notes that make even complex concepts easier to understand. The simple explanations make revision smooth and effective. These notes have been a valuable support throughout my CSIR NET preparation."
+        ),
+        StudentTestimonial(
+            "Madhuri Gupta",
+            "MP SET Aspirant",
+            "The notes are concise, high-quality, and strongly focused on exam preparation. Important concepts and diagrams are presented clearly, making learning and revision much easier. They have been extremely useful for my MP SET preparation."
+        )
     ),
     listOf(
-        StudentProfile("Swaji Joshi", "UP SET Aspirant"),
-        StudentProfile("Kapil Verma", "CSIR NET Aspirant"),
-        StudentProfile(null, "Awaiting verified student feedback")
+        StudentTestimonial(
+            "Swaji Joshi",
+            "UP SET Aspirant",
+            "I found Life Science Academy notes systematic, well-structured, and easy to understand. Topics are covered in simple language, making self-study more effective. These notes have been a great help in my UP SET preparation."
+        ),
+        StudentTestimonial(
+            "Kapil Verma",
+            "CSIR NET Aspirant",
+            "The notes offer an excellent balance of detailed explanations and easy revision. Important topics are covered systematically, with concepts explained clearly. I found them highly useful for my CSIR NET preparation."
+        )
     ),
     listOf(
-        StudentProfile("Sneha Pandey", "CSIR NET Aspirant"),
-        StudentProfile("Reena Thakur", "Kerala SET Aspirant"),
-        StudentProfile(null, "Awaiting verified student feedback")
+        StudentTestimonial(
+            "Sneha Pandey",
+            "CSIR NET Aspirant",
+            "The notes are thoughtfully organized, with simple explanations and clear diagrams. Their structured presentation makes independent learning easier and more effective. They have been a valuable resource for my CSIR NET preparation."
+        ),
+        StudentTestimonial(
+            "Reena Thakur",
+            "Kerala SET Aspirant",
+            "Life Science Academy notes are clear, systematic, and exam-oriented. Concepts are explained in simple language, making revision easier and more efficient. These notes have been very useful for my Kerala SET preparation."
+        )
     ),
     listOf(
-        StudentProfile("Sourabh Singh Thakur", "MP SET Aspirant"),
-        StudentProfile("Siddhi Thakur", "CSIR NET Aspirant"),
-        StudentProfile(null, "Awaiting verified student feedback")
+        StudentTestimonial(
+            "Sourabh Singh Thakur",
+            "MP SET Aspirant",
+            "The notes are concise, focused, and to the point. Important concepts are highlighted effectively, making quick revision easier. I would highly recommend these notes to students preparing for MP SET."
+        ),
+        StudentTestimonial(
+            "Siddhi Thakur",
+            "CSIR NET Aspirant",
+            "The notes are systematically arranged and easy to follow. Clear diagrams and highlighted key points make understanding concepts much simpler. They have been extremely helpful in my CSIR NET preparation."
+        )
     ),
     listOf(
-        StudentProfile("Aparna Mishra", "CG SET Aspirant"),
-        StudentProfile("Deepak Chandel", "AP SET Aspirant"),
-        StudentProfile(null, "Awaiting verified student feedback")
+        StudentTestimonial(
+            "Aparna Mishra",
+            "CG SET Aspirant",
+            "Life Science Academy notes are concise, clearly explained, and focused on examination requirements. The systematic coverage of topics makes preparation and revision easier. They have been a great support for my CG SET preparation."
+        ),
+        StudentTestimonial(
+            "Deepak",
+            "AP SET Aspirant",
+            "The notes are well-prepared, with simple explanations of important concepts. Their clear presentation makes them especially useful for revision and self-study. They have been a valuable support in my AP SET preparation."
+        )
     )
 )
 
 private val pageBackground = Color(0xFFF6F8F5)
 private val academyGreen = Color(0xFF285C43)
 private val mutedText = Color(0xFF66756B)
-private val starPending = Color(0xFFD5A84B)
+private val starGold = Color(0xFFE0A52B)
 
 /**
  * First-launch native testimonials introduction.
- *
- * Student feedback and ratings have not yet been supplied/confirmed. The screen
- * intentionally uses outlined stars and a neutral pending-feedback message so
- * no fabricated quote or five-star rating is attributed to a named student.
+ * Displays only the ten student reviews supplied by the owner.
+ * The existing Academy brand mark is repeated on every swipe page.
  */
 @Composable
 fun TestimonialsScreen(onContinue: () -> Unit) {
@@ -137,7 +171,7 @@ fun TestimonialsScreen(onContinue: () -> Unit) {
 
                     testimonialPages[page].forEach { student ->
                         StudentFeedbackCard(student = student)
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
                     }
                 }
             }
@@ -189,7 +223,7 @@ fun TestimonialsScreen(onContinue: () -> Unit) {
 }
 
 @Composable
-private fun StudentFeedbackCard(student: StudentProfile) {
+private fun StudentFeedbackCard(student: StudentTestimonial) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -199,30 +233,30 @@ private fun StudentFeedbackCard(student: StudentProfile) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Row(horizontalArrangement = Arrangement.Center) {
                 repeat(5) {
                     Icon(
-                        imageVector = Icons.Outlined.StarBorder,
+                        imageVector = Icons.Filled.Star,
                         contentDescription = null,
-                        tint = starPending,
+                        tint = starGold,
                         modifier = Modifier.size(19.dp)
                     )
                     if (it < 4) Spacer(modifier = Modifier.width(3.dp))
                 }
             }
             Text(
-                text = "Student feedback will appear here after it is confirmed.",
-                style = MaterialTheme.typography.bodySmall,
-                color = mutedText,
+                text = student.feedback,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color(0xFF34443A),
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 7.dp, bottom = 7.dp)
+                modifier = Modifier.padding(top = 10.dp, bottom = 12.dp)
             )
             Text(
-                text = student.name ?: "Student review pending",
+                text = student.name,
                 style = MaterialTheme.typography.titleSmall,
                 color = academyGreen,
                 fontWeight = FontWeight.SemiBold,
