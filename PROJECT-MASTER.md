@@ -209,3 +209,15 @@ Owner reports APK upload unsuccessful (error not supplied) and requests AAB. Ext
 - Test workflow now stamps debug candidate APK as `4.5.1-test`, versionCode 20. Backend, Firebase, authentication, entitlement, curriculum bundle, OneSignal, notification scheduling, payment code and signing configuration were not changed.
 - Latest source commit at this checkpoint: `6805a036aebbb390928bdcf62a4778496ebc9f9d`. GitHub Actions test build run 73: https://github.com/rahulthakurpatan/lifescienceacademyapp/actions/runs/50302582226 . At documentation time, Firebase setup, Android SDK install, test signing-key generation, 710-node curriculum bundling and all 9 annual entitlement tests had passed; Gradle APK compilation was still running. APK signature/artifact/device tests remain unverified until run completion.
 - No production merge, Play release, live payment test, Firebase deployment or device test is claimed.
+
+
+## 14. V4.5.1 testimonial and default-theme corrections — 2026-12-18
+
+Owner requested only three presentation corrections on `feature/v4.5.1-native-testimonials`; keep `release/v4.5-production` untouched.
+
+- First-install/default theme: `ReaderPreferences.themeMode` and `ThemeMode.fromStored()` now fall back to `HIGH_CONTRAST_DARK`. Existing persisted user theme choices remain respected; theme switching is unchanged.
+- Testimonials: preserve the existing Academy logo asset on every swipe page and the 5-page horizontal pager. Replace pending placeholders with the ten owner-supplied 5-star student reviews, professionally edited without adding unsupported outcomes. Two real testimonials per page. Names/categories as supplied, including “Deepak” (no invented surname).
+- Files: `app/src/main/java/com/example/data/local/UserPreferencesRepository.kt`, `app/src/main/java/com/example/ui/theme/Theme.kt`, `app/src/main/java/com/example/ui/screens/TestimonialsScreen.kt`.
+- Source commits: `b7e4f3d` (preferences default), `cf85d00` (stored-theme fallback), `96aa3cd` (ten testimonials).
+- Automated test APK workflow run: [50329625058](https://github.com/rahulthakurpatan/lifescienceacademyapp/actions/runs/50329625058), initially queued and subsequently in progress. Record final build result and artifact after completion.
+- This is the Android test-APK workflow (debug signing, version 4.5.1-test/code 20), not the permanent owner-signed production artifact. Do not present it as production-signed. The permanent-sign workflow currently references a separate fixed production-candidate run/artifact and must not be pointed at this debug APK.
