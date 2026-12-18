@@ -32,6 +32,7 @@ private object UnitArtworkImageLoader {
 /**
  * Offline unit artwork. Coil's ImageDecoder decoder plays animated WebP on
  * Android 9+; static WebP assets and older Android versions remain supported.
+ * Resource names map one-to-one to the 14 canonical syllabus unit IDs.
  */
 @Composable
 fun UnitThumbnail(unitId: Int, modifier: Modifier = Modifier) {
