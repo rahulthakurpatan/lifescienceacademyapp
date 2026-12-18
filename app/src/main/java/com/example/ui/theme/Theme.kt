@@ -20,7 +20,7 @@ enum class ThemeMode(val label: String) {
 
     companion object {
         fun fromStored(value: String?): ThemeMode =
-            entries.firstOrNull { it.name == value } ?: WARM_PAPER
+            entries.firstOrNull { it.name == value } ?: HIGH_CONTRAST_DARK
     }
 }
 
