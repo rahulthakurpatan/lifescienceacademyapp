@@ -18,7 +18,7 @@ private val Context.academyDataStore: DataStore<Preferences> by preferencesDataS
 )
 
 data class ReaderPreferences(
-    val themeMode: ThemeMode = ThemeMode.WARM_PAPER,
+    val themeMode: ThemeMode = ThemeMode.HIGH_CONTRAST_DARK,
     val readerFontScale: Int = 100,
     val recentSearches: List<String> = emptyList(),
     val targetExam: TargetExam = TargetExam.CSIR_NET,
