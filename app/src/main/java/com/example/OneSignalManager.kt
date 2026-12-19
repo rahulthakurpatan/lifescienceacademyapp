@@ -1,25 +1,14 @@
-// onesignal:managed v1
 package com.example
 
-import android.content.Context
-import com.onesignal.OneSignal
-import com.onesignal.debug.LogLevel
-
+/**
+ * OneSignal is temporarily disabled. Keep these no-op methods so existing
+ * authentication flows remain unchanged while no push subscription is created.
+ */
 object OneSignalManager {
-    private var initialized = false
-
-    fun initialize(context: Context, appId: String) {
-        if (initialized) return
-        if (BuildConfig.DEBUG) {
-            OneSignal.Debug.logLevel = LogLevel.VERBOSE
-        }
-        OneSignal.initWithContext(context.applicationContext, appId)
-        initialized = true
-    }
-
-    fun login(externalId: String) = OneSignal.login(externalId)
-    fun logout() = OneSignal.logout()
-    fun setEmail(email: String) = OneSignal.User.addEmail(email)
-    fun setSmsNumber(number: String) = OneSignal.User.addSms(number)
-    fun setTag(key: String, value: String) = OneSignal.User.addTag(key, value)
+    fun initialize(context: android.content.Context, appId: String) = Unit
+    fun login(externalId: String) = Unit
+    fun logout() = Unit
+    fun setEmail(email: String) = Unit
+    fun setSmsNumber(number: String) = Unit
+    fun setTag(key: String, value: String) = Unit
 }
