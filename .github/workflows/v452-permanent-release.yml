@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - feature/dynamic-target-price
+      - release/v4.5.2
     paths:
       - '.github/workflows/v452-permanent-release.yml'
       - 'app/**'
@@ -31,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: feature/dynamic-target-price
+          ref: release/v4.5.2
 
       - uses: actions/setup-java@v4
         with:
