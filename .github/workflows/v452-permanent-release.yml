@@ -1,0 +1,127 @@
+name: LSA 4.5.2 permanent owner-signed release APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/dynamic-target-price
+    paths:
+      - '.github/workflows/v452-permanent-release.yml'
+      - 'app/**'
+      - 'functions/**'
+      - 'firestore.rules'
+      - 'firebase.json'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lsa-v452-permanent-release
+  cancel-in-progress: false
+
+jobs:
+  build-sign:
+    name: Build and verify 4.5.2 with permanent owner certificate
+    environment: spark-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/dynamic-target-price
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Configure Firebase
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          set -euo pipefail
+          if [ ! -f app/google-services.json ]; then
+            test -n "$GOOGLE_SERVICES_JSON"
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          fi
+          python3 - <<'PY'
+          import json
+          with open("app/google-services.json") as f:
+              d = json.load(f)
+          assert any(c.get("client_info", {}).get("android_client_info", {}).get("package_name") == "com.aistudio.lifescienceacademy.kqvzbm" for c in d.get("client", [])), "Firebase Android package name mismatch"
+          PY
+
+      - name: Install Android SDK
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install 'platforms;android-36.1' 'build-tools;36.0.0'
+
+      - name: Prepare permanent owner keystore
+        env:
+          KEY_B64: ${{ secrets.SPARK_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.SPARK_STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.SPARK_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$KEY_B64" && test -n "$STORE_PASS" && test -n "$KEY_PASS"
+          key="$RUNNER_TEMP/lsa-owner-upload.jks"
+          printf '%s' "$KEY_B64" | base64 --decode > "$key"
+          unset KEY_B64
+          echo "KEYSTORE_PATH=$key" >> "$GITHUB_ENV"
+          echo "STORE_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+          keytool -list -keystore "$key" -storepass "$STORE_PASS" -alias upload
+
+      - name: Bundle exact Academy source snapshot
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/academy-source"
+          git -C "$RUNNER_TEMP/academy-source" remote add origin https://github.com/rahulthakurpatan/lifescienceacademy.git
+          git -C "$RUNNER_TEMP/academy-source" fetch --depth 1 origin b24c3c72ef7455f4487995468bfabe7f8442f4ef
+          git -C "$RUNNER_TEMP/academy-source" checkout --detach FETCH_HEAD
+          python3 tools/bundle_academy.py "$RUNNER_TEMP/academy-source"
+
+      - name: Test annual entitlement logic
+        run: node --test functions/*.test.js
+
+      - name: Build signed release APK
+        run: gradle :app:assembleRelease --no-daemon --no-configuration-cache
+
+      - name: Verify release identity and permanent signature
+        run: |
+          set -euo pipefail
+          apk="app/build/outputs/apk/release/app-release.apk"
+          test -s "$apk"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='22' versionName='4.5.2'" "$RUNNER_TEMP/badging.txt"
+          ! grep -F "application-debuggable" "$RUNNER_TEMP/badging.txt"
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee "$RUNNER_TEMP/signature.txt"
+          grep -Fqi 'Signer #1 certificate SHA-256 digest: 5f3de6e48180dd0a45fc71bba02e0ca9dadd10467bfba12de6d66616d4063490' "$RUNNER_TEMP/signature.txt"
+          grep -Fq 'Verified using v2 scheme (APK Signature Scheme v2): true' "$RUNNER_TEMP/signature.txt"
+          grep -Fq 'Verified using v3 scheme (APK Signature Scheme v3): true' "$RUNNER_TEMP/signature.txt"
+          mkdir -p dist
+          cp "$apk" dist/Life-Science-Academy-4.5.2.apk
+          sha256sum dist/Life-Science-Academy-4.5.2.apk | tee dist/SHA256SUMS.txt
+          rm -f "$KEYSTORE_PATH"
+          echo "4.5.2 permanent owner certificate, package, version and signature checks passed."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LSA-4.5.2-permanent-owner-signed
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
