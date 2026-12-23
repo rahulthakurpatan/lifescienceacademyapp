@@ -22,7 +22,7 @@ jobs:
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           github-token: ${{ github.token }}
-          run-id: 50331484771
+          run-id: 51394994020
           name: LSA-4.5.1-PayU-production-candidate-unsigned
           path: unsigned
 
@@ -39,7 +39,7 @@ jobs:
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install 'build-tools;36.0.0'
           tools="$SDK_ROOT/build-tools/36.0.0"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
-          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='21' versionName='4.5.1'" "$RUNNER_TEMP/badging.txt"
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='22' versionName='4.5.1'" "$RUNNER_TEMP/badging.txt"
           ! grep -F "application-debuggable" "$RUNNER_TEMP/badging.txt"
           if "$tools/apksigner" verify "$apk"; then
             echo "::error::Expected unsigned candidate, but APK is already signed"
@@ -72,7 +72,7 @@ jobs:
           grep -Fq 'Verified using v2 scheme (APK Signature Scheme v2): true' "$RUNNER_TEMP/signature.txt"
           grep -Fq 'Verified using v3 scheme (APK Signature Scheme v3): true' "$RUNNER_TEMP/signature.txt"
           "$tools/aapt" dump badging signed/Life-Science-Academy-4.5.1.apk > "$RUNNER_TEMP/signed-badging.txt"
-          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='21' versionName='4.5.1'" "$RUNNER_TEMP/signed-badging.txt"
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='22' versionName='4.5.1'" "$RUNNER_TEMP/signed-badging.txt"
           ! grep -F "application-debuggable" "$RUNNER_TEMP/signed-badging.txt"
           cp unsigned/SHA256SUMS.txt signed/unsigned-build-SHA256SUMS.txt
           sha256sum signed/Life-Science-Academy-4.5.1.apk | tee signed/SHA256SUMS.txt
