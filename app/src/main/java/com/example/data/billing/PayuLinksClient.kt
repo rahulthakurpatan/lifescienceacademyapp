@@ -20,6 +20,8 @@ internal class PayuLinksClient(private val uid: String) {
             it.username.isEmpty() && it.password.isEmpty() && it.port == 443
     }
     val configured: Boolean get() = BuildConfig.PAYU_LINKS && origin != null
+    var expectedPricePaise: Int? = null
+        private set
     private val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
         .retryOnConnectionFailure(false).connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS).callTimeout(25, TimeUnit.SECONDS).build()
@@ -55,13 +57,16 @@ internal class PayuLinksClient(private val uid: String) {
         }
     suspend fun available(): Boolean {
         val j = call("/health", authenticated = false)
-        return j.optString("service") == "lsa-payu-links" && j.optString("mode") == "redirect" &&
-            j.optInt("amountPaise", -1) == 29900 && j.optBoolean("checkoutEnabled", false) && j.optBoolean("writesEnabled", false)
+        val amount = j.optInt("amountPaise", -1)
+        val valid = j.optString("service") == "lsa-payu-links" && j.optString("mode") == "redirect" &&
+            amount in 100..100_000_000 && j.optBoolean("checkoutEnabled", false) && j.optBoolean("writesEnabled", false)
+        expectedPricePaise = if (valid) amount else null
+        return valid
     }
     data class Checkout(val url: String, val session: String)
     suspend fun checkout(): Checkout {
         val j = call("/payu/redirect/start", post = true)
-        check(j.getString("status") == "checkout_ready" && j.getInt("amountPaise") == 29900)
+        check(j.getString("status") == "checkout_ready" && j.getInt("amountPaise") == expectedPricePaise)
         val url = j.getString("checkoutUrl")
         val session = j.getString("session")
         val link = url.toHttpUrlOrNull()
