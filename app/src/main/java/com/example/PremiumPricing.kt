@@ -5,11 +5,11 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 /**
  * Display-only premium price. PayU remains the payment authority.
@@ -26,23 +26,29 @@ internal object PremiumPricing {
     private val mutablePrice = MutableStateFlow(DEFAULT_PRICE_RUPEES.toInt())
     val priceRupees: StateFlow<Int> = mutablePrice.asStateFlow()
 
+    private fun applyCachedPrice(remote: FirebaseRemoteConfig) {
+        val value = remote.getLong(REMOTE_KEY)
+        if (value in MIN_PRICE_RUPEES..MAX_PRICE_RUPEES) {
+            mutablePrice.value = value.toInt()
+        }
+    }
+
     fun initialize() {
         val remote = FirebaseRemoteConfig.getInstance()
         scope.launch {
             try {
+                remote.setDefaultsAsync(mapOf(REMOTE_KEY to DEFAULT_PRICE_RUPEES)).await()
+                // Apply the last activated value immediately, even when the device is offline.
+                applyCachedPrice(remote)
                 remote.setConfigSettingsAsync(
                     FirebaseRemoteConfigSettings.Builder()
                         .setMinimumFetchIntervalInSeconds(3600)
                         .build()
                 ).await()
-                remote.setDefaultsAsync(mapOf(REMOTE_KEY to DEFAULT_PRICE_RUPEES)).await()
                 remote.fetchAndActivate().await()
-                val fetched = remote.getLong(REMOTE_KEY)
-                if (fetched in MIN_PRICE_RUPEES..MAX_PRICE_RUPEES) {
-                    mutablePrice.value = fetched.toInt()
-                }
+                applyCachedPrice(remote)
             } catch (_: Exception) {
-                // Keep the safe ₹299 default or last valid in-memory value offline.
+                // Keep the last valid cached value or the safe ₹299 default.
             }
         }
     }
