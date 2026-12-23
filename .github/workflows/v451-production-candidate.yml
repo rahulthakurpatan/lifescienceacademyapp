@@ -21,7 +21,7 @@ permissions:
 
 concurrency:
   group: lsa-v451-production-candidate
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
