@@ -3,7 +3,7 @@ name: V4.5.1 PayU production candidate (unsigned)
 
 on:
   push:
-    branches: [release/v4.5.1-production]
+    branches: [release/v4.5.1-production, feature/v4.5.1-dynamic-price]
     paths:
       - '.github/workflows/v451-production-candidate.yml'
       - 'app/**'
