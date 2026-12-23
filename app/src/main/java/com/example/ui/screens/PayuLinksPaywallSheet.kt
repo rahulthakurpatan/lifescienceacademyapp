@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import com.example.PremiumPricing
 import com.example.data.billing.PayuLinksClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -17,6 +18,7 @@ import kotlinx.coroutines.launch
 internal fun PayuLinksPaywallSheet(uid: String, active: Boolean, total: Int, published: Int,
     onDismiss: () -> Unit, onSignIn: () -> Unit, onRestore: () -> Unit) {
     val api = remember(uid) { PayuLinksClient(uid) }
+    val displayedPrice by PremiumPricing.priceRupees.collectAsState()
     val scope = rememberCoroutineScope()
     var ready by remember(uid) { mutableStateOf(false) }
     var busy by remember(uid) { mutableStateOf(false) }
@@ -39,12 +41,17 @@ internal fun PayuLinksPaywallSheet(uid: String, active: Boolean, total: Int, pub
             finally { busy = false }
         }
     }
-    LaunchedEffect(uid) {
-        ready = if (uid.isNotBlank() && api.configured) try { api.available() }
+    LaunchedEffect(uid, displayedPrice) {
+        val serviceReady = if (uid.isNotBlank() && api.configured) try { api.available() }
         catch(e: CancellationException) { throw e } catch(_: Exception) { false } else false
-        message = when { uid.isBlank() -> "Sign in with Google to purchase or restore."
+        val priceMatches = api.expectedPricePaise == displayedPrice * 100
+        ready = serviceReady && priceMatches
+        message = when {
+            uid.isBlank() -> "Sign in with Google to purchase or restore."
             ready -> "PayU hosted checkout. Use your registered Google account."
-            else -> "Checkout is temporarily unavailable. Please try again later or contact Support." }
+            serviceReady && !priceMatches -> "Displayed price and PayU checkout configuration do not match. Please try later."
+            else -> "Checkout is temporarily unavailable. Please try again later or contact Support."
+        }
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(20.dp),
@@ -52,7 +59,7 @@ internal fun PayuLinksPaywallSheet(uid: String, active: Boolean, total: Int, pub
             Text("Life Science Academy Premium", style = MaterialTheme.typography.headlineSmall)
             Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium) {
                 Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Text("₹299", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    Text("₹$displayedPrice", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
                     Text("365 days • One payment • No auto-renewal", color = MaterialTheme.colorScheme.onSecondaryContainer)
                 }
             }
@@ -62,7 +69,7 @@ internal fun PayuLinksPaywallSheet(uid: String, active: Boolean, total: Int, pub
                 "Part B and Part C practice with explanations", "Misconceptions, active recall and revision",
                 "Progress tracking, bookmarks, themes and offline study", "Restore access with your original Google account",
                 "Online membership verification at least every 30 days").forEach { Text("✓ $it") }
-            Text("₹299 total • 365 days • No auto-renewal. By choosing Pay Now you agree to the Terms & Conditions and Privacy Policy. No voluntary refunds after successful delivery; statutory remedies remain available.", style = MaterialTheme.typography.bodySmall)
+            Text("₹$displayedPrice total • 365 days • No auto-renewal. By choosing Pay Now you agree to the Terms & Conditions and Privacy Policy. No voluntary refunds after successful delivery; statutory remedies remain available.", style = MaterialTheme.typography.bodySmall)
             Text(message, style = MaterialTheme.typography.bodyMedium)
             Button(enabled = !busy && checkout == null && pendingCompletion == null && !active && (uid.isBlank() || ready), modifier = Modifier.fillMaxWidth(), onClick = {
                 if (uid.isBlank()) onSignIn() else if (!busy && !preparingCheckout) {
