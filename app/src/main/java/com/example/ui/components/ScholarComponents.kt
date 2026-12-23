@@ -33,7 +33,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.example.PremiumPricing
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -301,6 +303,7 @@ fun LegalDocumentDialog(
     docType: LegalDocType,
     onDismiss: () -> Unit
 ) {
+    val displayPrice by PremiumPricing.priceRupees.collectAsState()
     val contact = "Life Science Academy, operated by Rahul Singh Thakur, 257-B, Ward No. 07, Patan, Jabalpur, Madhya Pradesh 483113, India. Email: rahulthakurpatan@gmail.com. Phone: +91 7999145352."
     val grievance = "For consumer complaints and privacy requests, contact Rahul Singh Thakur, Support Manager and grievance contact, using the details below. Include your registered email and the nature of the issue; for payment complaints provide the PayU transaction reference, date and amount, never your PIN or OTP. We aim to acknowledge complaints within 48 hours, provide a copy or reference of the recorded complaint, and resolve them within one month. You may approach the National Consumer Helpline (1915; consumerhelpline.gov.in), competent consumer commissions or other authorities as applicable. These procedures do not restrict statutory remedies."
     val noRefund = "No Refund & Cancellation Policy: the detailed DNA Replication sample notes are available without sign-in. Review the sample and purchase terms before paying. You may cancel checkout before authorising payment. After successful payment and delivery of Premium access, change-of-mind cancellations and voluntary refunds for non-use are not offered. No automatic renewal or recurring debit. This policy does not restrict applicable legal rights, including eligible remedies for duplicate or erroneous charges, unauthorised payments, non-delivery, defective or materially misdescribed services, or mandatory provider obligations. Report a debit without access promptly; do not pay again. Accepted refunds are handled through the applicable payment method and statutory/provider timelines. Account deletion does not itself initiate a refund."
@@ -313,7 +316,7 @@ fun LegalDocumentDialog(
             Life Science Academy is an independent educational service for CSIR NET and State SET preparation. A dedicated DNA Replication sample is accessible without registration; sign in with Google to purchase and restore Premium. Account creation and paid membership are intended for persons aged 18 or above. Keep your account secure; do not share credentials or payment secrets. By purchasing, you agree to these terms and the Privacy Policy. If you do not agree, do not purchase.
 
             2. Price, duration and content
-            Premium costs INR 299 as one upfront payment for 365 days from activation, without auto-renewal. Confirm the total payable price, including any applicable taxes, before authorising payment; do not proceed if the total differs from INR 299. Premium unlocks the available learning material across all 14 units. The current offline curriculum includes 710 developed chapters across 14 units and 96 subunits. Undeveloped topics are not listed in the active syllabus. Content and corrections may be provided through app updates. Internet is required for account sign-in, checkout, restoration and entitlement checks at least every 30 days, after device reboot where required, and at expiry. Access expires after the paid term. No examination result, score, qualification or employment is guaranteed.
+            Premium costs INR $displayPrice as one upfront payment for 365 days from activation, without auto-renewal. Confirm the total payable price, including any applicable taxes, before authorising payment; do not proceed if the total differs from INR $displayPrice. Premium unlocks the available learning material across all 14 units. The current offline curriculum includes 710 developed chapters across 14 units and 96 subunits. Undeveloped topics are not listed in the active syllabus. Content and corrections may be provided through app updates. Internet is required for account sign-in, checkout, restoration and entitlement checks at least every 30 days, after device reboot where required, and at expiry. Access expires after the paid term. No examination result, score, qualification or employment is guaranteed.
 
             3. Payment and delivery
             Payments are processed on PayU's hosted checkout. The Academy receives checkout status and uses the signed-in account to activate membership. A browser return alone is not independent confirmation of settlement; discrepancies may require reconciliation with PayU. Access is normally enabled following checkout; if your account is not unlocked after debit, select Restore / Verify Purchase or contact Support. Keep your payment receipt. Do not make a duplicate payment. Access is linked to the original Google account and is not transferable. No additional payment or automatic renewal is required during the paid term.
