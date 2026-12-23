@@ -6,7 +6,7 @@ export const REDIRECT_PRICE_PAISE=DEFAULT_REDIRECT_PRICE_PAISE;
 export function redirectPricePaise(env={}) {
  const raw=env.PAYU_REDIRECT_PRICE_PAISE;
  if(raw===undefined||raw==="")return DEFAULT_REDIRECT_PRICE_PAISE;
- if(typeof raw!=="string"||!/^\\d+$/.test(raw))return null;
+ if(typeof raw!=="string"||!/^\d+$/.test(raw))return null;
  const amount=Number(raw);
  return Number.isSafeInteger(amount)&&amount>=100&&amount<=100000000?amount:null;
 }
