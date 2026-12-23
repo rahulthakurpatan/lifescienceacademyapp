@@ -43,6 +43,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.remote.LsaTargetPriceConfig
 import com.example.data.remote.ChapterStatus
 
 @Composable
@@ -301,6 +303,7 @@ fun LegalDocumentDialog(
     docType: LegalDocType,
     onDismiss: () -> Unit
 ) {
+    val targetIndiaPrice by LsaTargetPriceConfig.indiaTargetPrice.collectAsStateWithLifecycle()
     val body = when (docType) {
         LegalDocType.PRIVACY -> """
             Life Science Academy — Privacy Notice (India)
@@ -319,7 +322,7 @@ fun LegalDocumentDialog(
         LegalDocType.TERMS -> """
             Life Science Academy — Terms of Use, Payments and Refunds (India)
             
-            This is an independent educational app for personal study. Unit 1 is free without signing in; Units 2–14 are locked until verified paid access. This test build allows plan preview but no payment. Do not purchase anything in this test version. The intended commercial plan is a single 12-month prepaid Google Play subscription with no automatic renewal; the actual price appears at checkout. Target India price: INR 299. Payment is disabled in debug builds. Verified access ends at expiry; an online entitlement check is required at least every 30 days.
+            This is an independent educational app for personal study. Unit 1 is free without signing in; Units 2–14 are locked until verified paid access. This test build allows plan preview but no payment. Do not purchase anything in this test version. The intended commercial plan is a single 12-month prepaid Google Play subscription with no automatic renewal; the actual price appears at checkout. Target India price: ${LsaTargetPriceConfig.formatRupees(targetIndiaPrice)}. Payment is disabled in debug builds. Verified access ends at expiry; an online entitlement check is required at least every 30 days.
             
             When paid access is launched, the actual price, tax and product terms shown by Google Play at checkout will govern the purchase, subject to applicable consumer law. Refunds may be requested through Google Play or the publisher's confirmed support channel; statutory consumer remedies are not excluded. No blanket no-refund rule applies to defective or misdescribed services. Account deletion does not automatically refund a Google Play purchase. Restore access with the original linked app account and Google Play account.
             
