@@ -1,4 +1,4 @@
-name: LSA 4.5.2 permanent owner-signed release APK
+name: LSA 4.5.2 build and permanent owner signing
 
 on:
   workflow_dispatch:
@@ -17,17 +17,18 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: lsa-v452-permanent-release
   cancel-in-progress: false
 
 jobs:
-  build-sign:
-    name: Build and verify 4.5.2 with permanent owner certificate
-    environment: spark-release
+  build-candidate:
+    name: Build and verify unsigned 4.5.2 candidate
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
+    environment: spark-release
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,10 +48,8 @@ jobs:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           set -euo pipefail
-          if [ ! -f app/google-services.json ]; then
-            test -n "$GOOGLE_SERVICES_JSON"
-            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
-          fi
+          test -n "$GOOGLE_SERVICES_JSON"
+          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
           python3 - <<'PY'
           import json
           with open("app/google-services.json") as f:
@@ -68,23 +67,6 @@ jobs:
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install 'platforms;android-36.1' 'build-tools;36.0.0'
 
-      - name: Prepare permanent owner keystore
-        env:
-          KEY_B64: ${{ secrets.SPARK_KEYSTORE_BASE64 }}
-          STORE_PASS: ${{ secrets.SPARK_STORE_PASSWORD }}
-          KEY_PASS: ${{ secrets.SPARK_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          umask 077
-          test -n "$KEY_B64" && test -n "$STORE_PASS" && test -n "$KEY_PASS"
-          key="$RUNNER_TEMP/lsa-owner-upload.jks"
-          printf '%s' "$KEY_B64" | base64 --decode > "$key"
-          unset KEY_B64
-          echo "KEYSTORE_PATH=$key" >> "$GITHUB_ENV"
-          echo "STORE_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
-          echo "KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
-          keytool -list -keystore "$key" -storepass "$STORE_PASS" -alias upload
-
       - name: Bundle exact Academy source snapshot
         run: |
           set -euo pipefail
@@ -97,31 +79,109 @@ jobs:
       - name: Test annual entitlement logic
         run: node --test functions/*.test.js
 
-      - name: Build signed release APK
-        run: gradle :app:assembleRelease --no-daemon --no-configuration-cache
-
-      - name: Verify release identity and permanent signature
+      - name: Configure unsigned release build
         run: |
           set -euo pipefail
-          apk="app/build/outputs/apk/release/app-release.apk"
+          # Keep the repository's permanent signing configuration intact; only this CI checkout
+          # omits its assignment so Stage 1 produces an unsigned candidate.
+          sed -i '/signingConfig = signingConfigs.getByName("release")/d' app/build.gradle.kts
+
+      - name: Build release candidate
+        run: gradle :app:assembleRelease --no-daemon --no-configuration-cache
+
+      - name: Verify unsigned candidate identity and checksum
+        run: |
+          set -euo pipefail
+          apk="app/build/outputs/apk/release/app-release-unsigned.apk"
+          if [ ! -s "$apk" ]; then apk="app/build/outputs/apk/release/app-release.apk"; fi
           test -s "$apk"
           tools="$ANDROID_HOME/build-tools/36.0.0"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
           grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='22' versionName='4.5.2'" "$RUNNER_TEMP/badging.txt"
           ! grep -F "application-debuggable" "$RUNNER_TEMP/badging.txt"
-          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee "$RUNNER_TEMP/signature.txt"
+          if "$tools/apksigner" verify "$apk"; then
+            echo "::error::Stage 1 expected an unsigned APK candidate"
+            exit 1
+          fi
+          mkdir -p candidate
+          cp "$apk" candidate/LSA-4.5.2-unsigned.apk
+          sha256sum candidate/LSA-4.5.2-unsigned.apk | tee candidate/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LSA-4.5.2-unsigned-candidate
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 7
+
+  permanent-sign:
+    name: Sign exact candidate with permanent owner certificate
+    needs: build-candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: spark-release
+    steps:
+      - name: Download exact candidate from Stage 1
+        uses: actions/download-artifact@v4
+        with:
+          name: LSA-4.5.2-unsigned-candidate
+          path: unsigned
+
+      - name: Verify candidate checksum and identity, then align
+        run: |
+          set -euo pipefail
+          apk="unsigned/LSA-4.5.2-unsigned.apk"
+          test -s "$apk"
+          expected_apk_sha="$(awk '{ n=split($NF,p,"/"); if (p[n]=="LSA-4.5.2-unsigned.apk") { print $1; count++ } } END { if (count != 1) exit 1 }' unsigned/SHA256SUMS.txt)"
+          printf '%s  %s\n' "$expected_apk_sha" "$apk" | sha256sum -c -
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install 'build-tools;36.0.0'
+          tools="$SDK_ROOT/build-tools/36.0.0"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='22' versionName='4.5.2'" "$RUNNER_TEMP/badging.txt"
+          ! grep -F "application-debuggable" "$RUNNER_TEMP/badging.txt"
+          if "$tools/apksigner" verify "$apk"; then
+            echo "::error::Expected unsigned candidate, but APK is already signed"
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/signing"
+          "$tools/zipalign" -P 16 -f 4 "$apk" "$RUNNER_TEMP/signing/aligned.apk"
+
+      - name: Sign with existing permanent owner certificate
+        env:
+          KEY_B64: ${{ secrets.SPARK_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.SPARK_STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.SPARK_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$KEY_B64" && test -n "$STORE_PASS" && test -n "$KEY_PASS"
+          key="$(mktemp "$RUNNER_TEMP/lsa-key.XXXXXX")"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEY_B64" | base64 --decode > "$key"
+          unset KEY_B64
+          tools="${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/36.0.0"
+          mkdir -p signed
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias upload \
+            --ks-pass env:STORE_PASS --key-pass env:KEY_PASS \
+            --out signed/Life-Science-Academy-4.5.2.apk "$RUNNER_TEMP/signing/aligned.apk"
+          unset STORE_PASS KEY_PASS
+          "$tools/apksigner" verify --verbose --print-certs signed/Life-Science-Academy-4.5.2.apk | tee "$RUNNER_TEMP/signature.txt"
           grep -Fqi 'Signer #1 certificate SHA-256 digest: 5f3de6e48180dd0a45fc71bba02e0ca9dadd10467bfba12de6d66616d4063490' "$RUNNER_TEMP/signature.txt"
           grep -Fq 'Verified using v2 scheme (APK Signature Scheme v2): true' "$RUNNER_TEMP/signature.txt"
           grep -Fq 'Verified using v3 scheme (APK Signature Scheme v3): true' "$RUNNER_TEMP/signature.txt"
-          mkdir -p dist
-          cp "$apk" dist/Life-Science-Academy-4.5.2.apk
-          sha256sum dist/Life-Science-Academy-4.5.2.apk | tee dist/SHA256SUMS.txt
-          rm -f "$KEYSTORE_PATH"
-          echo "4.5.2 permanent owner certificate, package, version and signature checks passed."
+          "$tools/aapt" dump badging signed/Life-Science-Academy-4.5.2.apk > "$RUNNER_TEMP/signed-badging.txt"
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='22' versionName='4.5.2'" "$RUNNER_TEMP/signed-badging.txt"
+          ! grep -F "application-debuggable" "$RUNNER_TEMP/signed-badging.txt"
+          cp unsigned/SHA256SUMS.txt signed/unsigned-build-SHA256SUMS.txt
+          sha256sum signed/Life-Science-Academy-4.5.2.apk | tee signed/SHA256SUMS.txt
+          echo "Permanent certificate and package/version checks passed."
 
       - uses: actions/upload-artifact@v4
         with:
           name: LSA-4.5.2-permanent-owner-signed
-          path: dist/
+          path: signed/
           if-no-files-found: error
           retention-days: 30
