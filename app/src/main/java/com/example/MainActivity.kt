@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -68,6 +69,7 @@ import androidx.navigation.navArgument
 import com.example.auth.authStateFlow
 import com.example.auth.signOutSafely
 import com.example.data.local.UserPreferencesRepository
+import com.example.data.remote.LsaTargetPriceConfig
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.ChapterReaderScreen
 import com.example.ui.screens.HomeDashboardScreen
@@ -80,6 +82,7 @@ import com.example.ui.theme.ThemeMode
 import com.example.viewmodel.AcademyViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import kotlinx.coroutines.launch
 
 private const val ROUTE_HOME = "home"
 private const val ROUTE_SYLLABUS = "syllabus"
@@ -112,6 +115,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        lifecycleScope.launch { LsaTargetPriceConfig.initialize() }
         setContent {
             val prefsRepo = remember { UserPreferencesRepository(applicationContext) }
             val readerPrefs by prefsRepo.preferencesFlow.collectAsStateWithLifecycle(
