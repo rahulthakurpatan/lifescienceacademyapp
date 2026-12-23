@@ -28,7 +28,6 @@ jobs:
     name: Build and verify unsigned 4.5.2 candidate
     runs-on: ubuntu-latest
     timeout-minutes: 35
-    environment: spark-release
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,8 +63,14 @@ jobs:
           SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          test -x "$SDKMANAGER"
+          export ANDROID_HOME="$SDK_ROOT"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          set +o pipefail
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null
+          set -o pipefail
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install 'platforms;android-36.1' 'build-tools;36.0.0'
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --list_installed
 
       - name: Bundle exact Academy source snapshot
         run: |
