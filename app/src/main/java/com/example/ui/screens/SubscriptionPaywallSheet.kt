@@ -39,6 +39,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.remote.LsaTargetPriceConfig
 import com.example.data.billing.BillingUiState
 import com.example.data.billing.SubscriptionPlanOffer
 
@@ -53,6 +55,7 @@ fun SubscriptionPaywallSheet(
     onSignIn: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val targetIndiaPrice by LsaTargetPriceConfig.indiaTargetPrice.collectAsStateWithLifecycle()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var selectedProductId by remember(billingState.plans) {
         mutableStateOf(billingState.plans.firstOrNull()?.productId.orEmpty())
@@ -122,7 +125,7 @@ fun SubscriptionPaywallSheet(
                     PaywallBenefitRow("Misconceptions, high-yield revision, active recall and mastery checklists")
                     PaywallBenefitRow("Device-based progress, bookmarks, resume reading and personalised themes")
                     PaywallBenefitRow("Content updates during membership, contact support and ad-free learning")
-                    PaywallBenefitRow("Target India price ₹299 for 12 months; actual Play checkout price governs")
+                    PaywallBenefitRow("Target India price ${LsaTargetPriceConfig.formatRupees(targetIndiaPrice)} for 12 months; actual Play checkout price governs")
                     PaywallBenefitRow("One payment, no automatic renewal; manual renewal after expiry")
                     PaywallBenefitRow("Offline reading and syllabus search")
                     PaywallBenefitRow("Restore verified access with your original account")
