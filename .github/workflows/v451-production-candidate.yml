@@ -82,7 +82,7 @@ jobs:
           gradle :app:assembleSparkCandidate :app:bundleSparkCandidate \
             -PpayuLinks=true \
             -PpayuOrigin=https://lsa-payu-links.rahulyouthakuryou.workers.dev \
-            -PreleaseVersionCode=21 \
+            -PreleaseVersionCode=22 \
             -PreleaseVersionName=4.5.1 \
             --no-daemon --no-configuration-cache
       - name: Verify package, version and candidate is unsigned
@@ -95,7 +95,7 @@ jobs:
           cp "$APK" dist/LSA-4.5.1-PayU-unsigned.apk
           cp "$AAB" dist/LSA-4.5.1-PayU-unsigned.aab
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging dist/LSA-4.5.1-PayU-unsigned.apk > dist/apk-metadata.txt
-          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='21' versionName='4.5.1'" dist/apk-metadata.txt
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='22' versionName='4.5.1'" dist/apk-metadata.txt
           if "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify dist/LSA-4.5.1-PayU-unsigned.apk; then
             echo "::error::Candidate unexpectedly signed; expected owner signing step"
             exit 1
