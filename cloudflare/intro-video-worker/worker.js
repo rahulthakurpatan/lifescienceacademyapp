@@ -22,7 +22,6 @@ export default {
     try {
       object = await env.INTRO_VIDEO_BUCKET.get(OBJECT_KEY, {
         range: rangeHeaders,
-        onlyIf: request.headers,
       });
     } catch (error) {
       if (error instanceof Error && error.message.endsWith("(10039)")) {
