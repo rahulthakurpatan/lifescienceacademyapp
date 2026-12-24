@@ -1,5 +1,5 @@
-name: V4.5.1 PayU production candidate (unsigned)
-# Rebuild after approved V4.5.1 UI corrections
+name: V4.5.2 PayU production candidate (unsigned)
+# GitHub-hosted intro video migration; preserve the approved V4.5.1 PayU feature set.
 
 on:
   push:
@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: lsa-v451-production-candidate
+  group: lsa-v452-production-candidate
   cancel-in-progress: false
 
 jobs:
@@ -82,8 +82,8 @@ jobs:
           gradle :app:assembleSparkCandidate :app:bundleSparkCandidate \
             -PpayuLinks=true \
             -PpayuOrigin=https://lsa-payu-links.rahulyouthakuryou.workers.dev \
-            -PreleaseVersionCode=21 \
-            -PreleaseVersionName=4.5.1 \
+            -PreleaseVersionCode=23 \
+            -PreleaseVersionName=4.5.2 \
             --no-daemon --no-configuration-cache
       - name: Verify package, version and candidate is unsigned
         run: |
@@ -92,18 +92,18 @@ jobs:
           APK="$(find app/build/outputs/apk/sparkCandidate -maxdepth 1 -type f -name '*.apk' | head -n1)"
           AAB="$(find app/build/outputs/bundle/sparkCandidate -maxdepth 1 -type f -name '*.aab' | head -n1)"
           test -n "$APK" && test -n "$AAB"
-          cp "$APK" dist/LSA-4.5.1-PayU-unsigned.apk
-          cp "$AAB" dist/LSA-4.5.1-PayU-unsigned.aab
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging dist/LSA-4.5.1-PayU-unsigned.apk > dist/apk-metadata.txt
-          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='21' versionName='4.5.1'" dist/apk-metadata.txt
-          if "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify dist/LSA-4.5.1-PayU-unsigned.apk; then
+          cp "$APK" dist/LSA-4.5.2-PayU-unsigned.apk
+          cp "$AAB" dist/LSA-4.5.2-PayU-unsigned.aab
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging dist/LSA-4.5.2-PayU-unsigned.apk > dist/apk-metadata.txt
+          grep -F "name='com.aistudio.lifescienceacademy.kqvzbm' versionCode='23' versionName='4.5.2'" dist/apk-metadata.txt
+          if "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify dist/LSA-4.5.2-PayU-unsigned.apk; then
             echo "::error::Candidate unexpectedly signed; expected owner signing step"
             exit 1
           fi
-          sha256sum dist/LSA-4.5.1-PayU-unsigned.apk dist/LSA-4.5.1-PayU-unsigned.aab | tee dist/SHA256SUMS.txt
+          sha256sum dist/LSA-4.5.2-PayU-unsigned.apk dist/LSA-4.5.2-PayU-unsigned.aab | tee dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: LSA-4.5.1-PayU-production-candidate-unsigned
+          name: LSA-4.5.2-PayU-production-candidate-unsigned
           path: dist/
           if-no-files-found: error
           retention-days: 14

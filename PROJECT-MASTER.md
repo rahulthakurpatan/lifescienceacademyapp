@@ -209,3 +209,10 @@ Owner reports APK upload unsuccessful (error not supplied) and requests AAB. Ext
 - Test workflow now stamps debug candidate APK as `4.5.1-test`, versionCode 20. Backend, Firebase, authentication, entitlement, curriculum bundle, OneSignal, notification scheduling, payment code and signing configuration were not changed.
 - Latest source commit at this checkpoint: `6805a036aebbb390928bdcf62a4778496ebc9f9d`. GitHub Actions test build run 73: https://github.com/rahulthakurpatan/lifescienceacademyapp/actions/runs/50302582226 . At documentation time, Firebase setup, Android SDK install, test signing-key generation, 710-node curriculum bundling and all 9 annual entitlement tests had passed; Gradle APK compilation was still running. APK signature/artifact/device tests remain unverified until run completion.
 - No production merge, Play release, live payment test, Firebase deployment or device test is claimed.
+
+## Latest implementation decision — 2026-12-24: GitHub-hosted intro video
+
+- Remove the Cloudflare video-hosting/billing dependency from the Android intro flow.
+- The existing 1.95 MB approved intro clip was copied byte-for-byte to the public host repository at `media/intro_video.mp4`; source repository remains `lifescienceacademyapp`, branch `release/v4.5.1-production`.
+- App intro playback tries the stable `raw.githubusercontent.com/rahulthakurpatan/lifescienceacademyhost/main/media/intro_video.mp4` URL first and falls back to the bundled `R.raw.intro_video` resource on network/playback error. Skip and one-time completion behavior remain unchanged.
+- Planned app release is V4.5.2 / versionCode 23, retaining package ID and existing PayU/OneSignal/testimonial/notes behavior. Build and permanent signing must be verified separately; do not report a signed APK until the owner-sign workflow succeeds.

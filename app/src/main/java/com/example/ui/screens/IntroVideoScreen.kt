@@ -22,13 +22,25 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 
 /**
- * A one-time, locally packaged welcome video. Completion and Skip both persist
- * the first-launch decision in DataStore through [onFinished].
+ * One-time welcome video.
+ *
+ * The primary copy is hosted in the public Life Science Academy Host GitHub
+ * repository. The packaged resource remains as an offline/network-error
+ * fallback, so first launch still works without an internet connection.
  */
 @Composable
 fun IntroVideoScreen(onFinished: () -> Unit) {
     val context = LocalContext.current
     val finished = rememberSaveable { mutableStateOf(false) }
+    val usingLocalFallback = rememberSaveable { mutableStateOf(false) }
+    val localVideoUri = remember(context) {
+        Uri.parse("android.resource://${context.packageName}/${R.raw.intro_video}")
+    }
+    val remoteVideoUri = remember {
+        Uri.parse(
+            "https://raw.githubusercontent.com/rahulthakurpatan/lifescienceacademyhost/main/media/intro_video.mp4"
+        )
+    }
     val finishOnce = remember {
         {
             if (!finished.value) {
@@ -47,18 +59,21 @@ fun IntroVideoScreen(onFinished: () -> Unit) {
             modifier = Modifier.fillMaxSize(),
             factory = { viewContext ->
                 VideoView(viewContext).apply {
-                    setVideoURI(
-                        Uri.parse("android.resource://${viewContext.packageName}/${R.raw.intro_video}")
-                    )
                     setOnPreparedListener { player ->
                         player.isLooping = false
                         start()
                     }
                     setOnCompletionListener { finishOnce() }
                     setOnErrorListener { _, _, _ ->
-                        finishOnce()
+                        if (!usingLocalFallback.value) {
+                            usingLocalFallback.value = true
+                            setVideoURI(localVideoUri)
+                        } else {
+                            finishOnce()
+                        }
                         true
                     }
+                    setVideoURI(remoteVideoUri)
                 }
             }
         )
