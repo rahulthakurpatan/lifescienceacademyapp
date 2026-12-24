@@ -12,12 +12,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
 /**
- * Display-only premium price. PayU remains the payment authority.
- * Fetch is requested once per app process; Firebase's minimum interval caches
- * successful fetches for one hour and does not schedule background polling.
+ * Remote display configuration. Premium price is display-only; PayU remains
+ * the payment authority. Intro video URL is optional and falls back to the
+ * packaged video whenever it is empty or unavailable.
  */
 internal object PremiumPricing {
     const val REMOTE_KEY = "india_target_price"
+    const val INTRO_VIDEO_URL_KEY = "intro_video_url"
     const val DEFAULT_PRICE_RUPEES = 299L
     private const val MIN_PRICE_RUPEES = 1L
     private const val MAX_PRICE_RUPEES = 100_000L
@@ -26,29 +27,42 @@ internal object PremiumPricing {
     private val mutablePrice = MutableStateFlow(DEFAULT_PRICE_RUPEES.toInt())
     val priceRupees: StateFlow<Int> = mutablePrice.asStateFlow()
 
-    private fun applyCachedPrice(remote: FirebaseRemoteConfig) {
+    private val mutableIntroVideoUrl = MutableStateFlow("")
+    val introVideoUrl: StateFlow<String> = mutableIntroVideoUrl.asStateFlow()
+
+    private fun applyCachedConfig(remote: FirebaseRemoteConfig) {
         val value = remote.getLong(REMOTE_KEY)
         if (value in MIN_PRICE_RUPEES..MAX_PRICE_RUPEES) {
             mutablePrice.value = value.toInt()
         }
+
+        mutableIntroVideoUrl.value = remote.getString(INTRO_VIDEO_URL_KEY)
+            .trim()
+            .takeIf { it.startsWith("https://", ignoreCase = true) && it.length <= 2048 }
+            .orEmpty()
     }
 
     fun initialize() {
         val remote = FirebaseRemoteConfig.getInstance()
         scope.launch {
             try {
-                remote.setDefaultsAsync(mapOf(REMOTE_KEY to DEFAULT_PRICE_RUPEES)).await()
-                // Apply the last activated value immediately, even when the device is offline.
-                applyCachedPrice(remote)
+                remote.setDefaultsAsync(
+                    mapOf(
+                        REMOTE_KEY to DEFAULT_PRICE_RUPEES,
+                        INTRO_VIDEO_URL_KEY to ""
+                    )
+                ).await()
+                // Apply the last activated values immediately, including offline.
+                applyCachedConfig(remote)
                 remote.setConfigSettingsAsync(
                     FirebaseRemoteConfigSettings.Builder()
                         .setMinimumFetchIntervalInSeconds(3600)
                         .build()
                 ).await()
                 remote.fetchAndActivate().await()
-                applyCachedPrice(remote)
+                applyCachedConfig(remote)
             } catch (_: Exception) {
-                // Keep the last valid cached value or the safe ₹299 default.
+                // Keep the last valid cached values or safe defaults.
             }
         }
     }
