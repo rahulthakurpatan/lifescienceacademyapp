@@ -12,7 +12,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-private val PremiumPriceGreen = Color(0xFF69F0AE)
+// Public shared colors retained for compatibility with the legacy payment sheet.
+val PremiumPriceBlack = Color(0xFF000000)
+val PremiumPriceGreen = Color(0xFF69F0AE)
 
 @Composable
 internal fun PremiumPriceChip(modifier: Modifier = Modifier) {
