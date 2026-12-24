@@ -10,6 +10,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
@@ -19,15 +22,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.dp
+import com.example.PremiumPricing
 import com.example.R
 
 /**
- * A one-time, locally packaged welcome video. Completion and Skip both persist
- * the first-launch decision in DataStore through [onFinished].
+ * One-time welcome video.
+ *
+ * If Firebase Remote Config contains an HTTPS intro_video_url, stream that
+ * video. Otherwise use the packaged video. If remote playback fails, fall
+ * back to the packaged video without blocking the first-launch flow.
+ * The video view is created only while this screen is composed (lazy loading).
  */
 @Composable
 fun IntroVideoScreen(onFinished: () -> Unit) {
     val context = LocalContext.current
+    val remoteVideoUrl by PremiumPricing.introVideoUrl.collectAsState()
     val finished = rememberSaveable { mutableStateOf(false) }
     val finishOnce = remember {
         {
@@ -43,25 +52,40 @@ fun IntroVideoScreen(onFinished: () -> Unit) {
             .fillMaxSize()
             .background(Color(0xFFFFFDF7))
     ) {
-        AndroidView(
-            modifier = Modifier.fillMaxSize(),
-            factory = { viewContext ->
-                VideoView(viewContext).apply {
-                    setVideoURI(
-                        Uri.parse("android.resource://${viewContext.packageName}/${R.raw.intro_video}")
+        key(remoteVideoUrl) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = { viewContext ->
+                    val localUri = Uri.parse(
+                        "android.resource://${viewContext.packageName}/${R.raw.intro_video}"
                     )
-                    setOnPreparedListener { player ->
-                        player.isLooping = false
-                        start()
-                    }
-                    setOnCompletionListener { finishOnce() }
-                    setOnErrorListener { _, _, _ ->
-                        finishOnce()
-                        true
+                    val remoteUri = remoteVideoUrl
+                        .takeIf { it.startsWith("https://", ignoreCase = true) }
+                        ?.let(Uri::parse)
+
+                    VideoView(viewContext).apply {
+                        var triedLocalFallback = remoteUri == null
+
+                        setOnPreparedListener { player ->
+                            player.isLooping = false
+                            start()
+                        }
+                        setOnCompletionListener { finishOnce() }
+                        setOnErrorListener { _, _, _ ->
+                            if (!triedLocalFallback) {
+                                triedLocalFallback = true
+                                setVideoURI(localUri)
+                            } else {
+                                finishOnce()
+                            }
+                            true
+                        }
+
+                        setVideoURI(remoteUri ?: localUri)
                     }
                 }
-            }
-        )
+            )
+        }
 
         TextButton(
             onClick = { finishOnce() },
